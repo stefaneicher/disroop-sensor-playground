@@ -69,7 +69,9 @@ export class Arena {
   constructor(parent: HTMLElement) {
     const q = quality();
     this.q = q;
-    const r = new THREE.WebGLRenderer({ antialias: !q.low, powerPreference: 'high-performance' });
+    // preserveDrawingBuffer only for the smoke test, which reads the canvas back; it costs a full-screen copy per frame
+    const preserveDrawingBuffer = new URLSearchParams(location.search).has('preserve');
+    const r = new THREE.WebGLRenderer({ antialias: !q.low, powerPreference: 'high-performance', preserveDrawingBuffer });
     r.setPixelRatio(Math.min(window.devicePixelRatio, q.maxDpr));
     r.shadowMap.enabled = true;
     r.shadowMap.type = q.low ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
