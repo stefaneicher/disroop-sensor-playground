@@ -36,6 +36,30 @@ export function smoothPressure(previous: number | null, sample: number, alpha = 
   return previous === null ? sample : previous + alpha * (sample - previous);
 }
 
+export const MOVING_AVERAGE_MS = 5000;
+
+/** Time-based moving average: mean of all samples from the last windowMs (low-pass for the altimeter). */
+export class MovingAverage {
+  readonly #windowMs: number;
+  #samples: { t: number; v: number }[] = [];
+  #sum = 0;
+
+  constructor(windowMs = MOVING_AVERAGE_MS) { this.#windowMs = windowMs; }
+
+  push(t: number, v: number): number {
+    this.#samples.push({ t, v });
+    this.#sum += v;
+    while (this.#samples.length > 1 && this.#samples[0]!.t <= t - this.#windowMs) this.#sum -= this.#samples.shift()!.v;
+    return this.#sum / this.#samples.length;
+  }
+
+  value(): number | null { return this.#samples.length === 0 ? null : this.#sum / this.#samples.length; }
+
+  get size(): number { return this.#samples.length; }
+
+  reset(): void { this.#samples = []; this.#sum = 0; }
+}
+
 export function parseCalibration(raw: string | null): Calibration {
   try {
     const c = JSON.parse(raw ?? 'null') as { mode?: string; refHpa?: unknown; label?: unknown } | null;

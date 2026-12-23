@@ -17,7 +17,7 @@ const ELEMENTS = {
   'battery': HTMLElement, 'battery-icon': HTMLElement, 'battery-fill': HTMLElement, 'battery-pill': HTMLElement,
   'battery-trend': HTMLElement,
   'altitude': HTMLElement, 'alt-cal': HTMLElement, 'alt-known': HTMLInputElement,
-  'alt-calibrate': HTMLButtonElement, 'alt-zero': HTMLButtonElement, 'alt-reset': HTMLButtonElement,
+  'alt-calibrate': HTMLButtonElement, 'alt-zero': HTMLButtonElement, 'alt-reset': HTMLButtonElement, 'alt-filter': HTMLInputElement,
   'raw-stream': HTMLElement, 'raw-count': HTMLElement, 'raw-pause': HTMLInputElement,
   'temperature': HTMLElement, 'humidity': HTMLElement, 'pressure': HTMLElement, 'co2-tile': HTMLElement,
   'eco2': HTMLElement, 'co2-label': HTMLElement, 'co2-marker': HTMLElement, 'tvoc': HTMLElement,

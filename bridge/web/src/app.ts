@@ -11,7 +11,7 @@ import { bindChartToolbar } from './chart-toolbar.ts';
 import { CompassInstrument } from './compass-view.ts';
 import { bindInfo } from './info-view.ts';
 import { bindDom, renderConnection, renderSnapshot, renderLog } from './view.ts';
-import { altitudeM, calibrateKnown, calibrateZero, parseCalibration, smoothPressure, STANDARD, type Calibration } from './altitude.ts';
+import { altitudeM, calibrateKnown, calibrateZero, parseCalibration, MovingAverage, STANDARD, type Calibration } from './altitude.ts';
 import { DASH, fmtSigned, isNum } from './format.ts';
 import type { Snapshot } from './telemetry.ts';
 
@@ -93,7 +93,11 @@ const showRaw = throttle((snapshot: Snapshot) => {
 
 const CAL_KEY = 'thingy.altimeter';
 let calibration: Calibration = parseCalibration(localStorage.getItem(CAL_KEY));
+const FILTER_KEY = 'thingy.altimeter.filter';
+const average = new MovingAverage();
+let latestHpa: number | null = null;
 let smoothedHpa: number | null = null;
+dom.altFilter.checked = localStorage.getItem(FILTER_KEY) !== 'off';
 
 function renderAltitude(): void {
   dom.altCal.textContent = calibration.label;
@@ -112,9 +116,19 @@ function setCalibration(next: Calibration | null, what: string): void {
 
 function updateAltitude(snapshot: Snapshot): void {
   const p = snapshot.environment?.pressure_hpa;
-  if (isNum(p)) smoothedHpa = smoothPressure(smoothedHpa, p);
+  if (isNum(p)) {
+    latestHpa = p;
+    const avg = average.push(Date.now(), p);
+    smoothedHpa = dom.altFilter.checked ? avg : p;
+  }
   renderAltitude();
 }
+
+dom.altFilter.addEventListener('change', () => {
+  localStorage.setItem(FILTER_KEY, dom.altFilter.checked ? 'on' : 'off');
+  smoothedHpa = dom.altFilter.checked ? average.value() : latestHpa;
+  renderAltitude();
+});
 
 dom.altCalibrate.addEventListener('click', () => {
   const known = dom.altKnown.value.trim() === '' ? NaN : Number(dom.altKnown.value);

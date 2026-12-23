@@ -431,6 +431,8 @@ h1 span { color: var(--accent); }
 .alt-controls { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; }
 .alt-controls label { display: flex; flex-direction: column; gap: 4px; font-size: .78rem; color: var(--muted); }
 .alt-controls input { width: 11rem; padding: 6px 8px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, .18); background: #111827; color: inherit; font: inherit; }
+.alt-controls label.alt-filter { flex-direction: row; align-items: center; gap: 6px; align-self: center; font-size: .85rem; cursor: pointer; }
+.alt-controls label.alt-filter input { width: auto; padding: 0; accent-color: var(--lime-600); }
 .alt-controls button { padding: 7px 12px; border-radius: 8px; border: 1px solid rgba(255, 255, 255, .18); background: #1f2937; color: inherit; font: inherit; cursor: pointer; }
 .alt-controls button:hover:not(:disabled) { border-color: var(--lime-600); }
 .alt-controls button:disabled { opacity: .45; cursor: default; }

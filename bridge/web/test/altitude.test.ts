@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { altitudeM, seaLevelHpa, calibrateKnown, calibrateZero, smoothPressure, parseCalibration, STANDARD, STANDARD_HPA } from '../src/altitude.ts';
+import { altitudeM, seaLevelHpa, calibrateKnown, calibrateZero, smoothPressure, MovingAverage, parseCalibration, STANDARD, STANDARD_HPA } from '../src/altitude.ts';
 
 test('altitude is 0 at the reference pressure and ~110 m at 1000 hPa', () => {
   assert.equal(altitudeM(STANDARD_HPA, STANDARD_HPA), 0);
@@ -46,4 +46,16 @@ test('parseCalibration restores a saved value and falls back to standard on garb
   assert.equal(parseCalibration('nope'), STANDARD);
   assert.equal(parseCalibration(null), STANDARD);
   assert.equal(parseCalibration('{"mode":"known","refHpa":5,"label":"x"}'), STANDARD);
+});
+
+test('MovingAverage averages over the last 5 s and drops older samples', () => {
+  const ma = new MovingAverage(5000);
+  assert.equal(ma.value(), null);
+  assert.equal(ma.push(0, 1000), 1000);
+  assert.equal(ma.push(1000, 1002), 1001);
+  assert.equal(ma.push(4000, 1004), 1002);
+  assert.equal(ma.push(5000, 1010), (1002 + 1004 + 1010) / 3);
+  assert.equal(ma.size, 3);
+  ma.reset();
+  assert.equal(ma.value(), null);
 });
