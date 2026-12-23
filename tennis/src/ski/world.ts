@@ -13,6 +13,8 @@ const SNOW = new THREE.Color(0xf4f8ff);
 const FOG_END = 2400;
 /** Course length per instanced chunk (trees, posts, poles). */
 const CHUNK = 160;
+const LOD_NEAR = 170; // m: detailed trees inside, simple ones beyond
+const CROWD_NEAR = 120; // m: detailed spectators inside
 const OFFPISTE = new THREE.Color(0xe3ecf6);
 const ROCK = new THREE.Color(0x7c7f86);
 
@@ -90,6 +92,9 @@ interface Crowd {
   s: number;
   body: THREE.InstancedMesh;
   head: THREE.InstancedMesh;
+  /** Cheap stand-ins sharing the instance matrices and colours (shown beyond CROWD_NEAR). */
+  bodyLo: THREE.InstancedMesh;
+  headLo: THREE.InstancedMesh;
   base: { x: number; y: number; z: number; ph: number; f: number; yaw: number }[];
   cheer: number;
   flagged: boolean;
@@ -124,6 +129,8 @@ export class World {
   private clock = 0;
   private readonly dummy = new THREE.Object3D();
   private readonly culled: { obj: THREE.Object3D; c: THREE.Vector3; r: number }[] = [];
+  /** Level of detail: detailed mesh near the camera, cheap stand-in further away (trees). */
+  private readonly lods: { hi: THREE.Object3D; lo: THREE.Object3D; c: THREE.Vector3; r: number }[] = [];
 
   constructor(track: Track) {
     this.track = track;
@@ -278,19 +285,10 @@ export class World {
 
   private buildTrees(): void {
     const tr = this.track;
-    const trunk = new THREE.CylinderGeometry(0.22, 0.32, 3, 6).translate(0, 1.5, 0);
-    const parts: [THREE.BufferGeometry, number][] = [[trunk, 0x4b3a2a]];
-    const tiers: [number, number, number, number][] = [
-      [3.2, 2.2, 3.6, 0x1f4d34],
-      [5.3, 1.8, 3.2, 0x245a3b],
-      [7.2, 1.35, 2.8, 0x2b6844],
-      [8.8, 0.9, 2.4, 0x357a4f],
-    ];
-    for (const [y, r, h, hex] of tiers) parts.push([new THREE.ConeGeometry(r, h, 7).translate(0, y + h * 0.35, 0), hex]);
-    parts.push([new THREE.ConeGeometry(0.55, 1.4, 6).translate(0, 10.5, 0), 0xe9f1f8]);
-    const geo = mergeColoured(parts);
-    const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9 });
-    const spots: { s: number; m: THREE.Matrix4 }[] = [];
+    const geos = [conifer('fir'), conifer('spruce')];
+    const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, side: THREE.DoubleSide }); // open cones: undersides visible from below
+    const spots: { s: number; m: THREE.Matrix4; c: THREE.Color; v: number }[] = [];
+    const tint = new THREE.Color();
     const r = rand(77);
     const q = new THREE.Quaternion();
     tr.def.sections.forEach((sec, k) => {
@@ -309,27 +307,46 @@ export class World {
         const gp = this.groundAt(s, d);
         const sc = 0.7 + r() * 0.9;
         q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), r() * 6.28);
-        spots.push({ s, m: new THREE.Matrix4().compose(gp.setY(gp.y - 0.3), q, new THREE.Vector3(sc, sc * (0.9 + r() * 0.5), sc)) });
+        tint.setRGB(0.82 + r() * 0.18, 0.86 + r() * 0.14, 0.82 + r() * 0.16);
+        spots.push({ s, m: new THREE.Matrix4().compose(gp.setY(gp.y - 0.3), q, new THREE.Vector3(sc, sc * (0.9 + r() * 0.5), sc)), c: tint.clone(), v: r() < 0.62 ? 0 : 1 });
       }
     });
-    this.addChunked(geo, m, spots, true);
+    const lo = farConifer();
+    geos.forEach((geo, v) => this.addChunked(geo, m, spots.filter((x) => x.v === v), true, lo));
   }
 
   /**
    * Splits instances into short stretches of the course so that three.js can frustum-cull them (main and shadow pass)
    * and update() can drop chunks hidden in the fog. One InstancedMesh for the whole course was drawn in full every frame.
    */
-  private addChunked(geo: THREE.BufferGeometry, material: THREE.Material, items: { s: number; m: THREE.Matrix4 }[], shadow: boolean): void {
-    const buckets = new Map<number, THREE.Matrix4[]>();
+  private addChunked(geo: THREE.BufferGeometry, material: THREE.Material, items: { s: number; m: THREE.Matrix4; c?: THREE.Color }[], shadow: boolean, loGeo?: THREE.BufferGeometry): void {
+    const buckets = new Map<number, { m: THREE.Matrix4; c?: THREE.Color }[]>();
     for (const it of items) {
       const k = Math.floor(it.s / CHUNK);
       let b = buckets.get(k);
       if (!b) buckets.set(k, (b = []));
-      b.push(it.m);
+      b.push(it);
     }
     for (const list of buckets.values()) {
       const mesh = new THREE.InstancedMesh(geo, material, list.length);
-      list.forEach((mx, i) => mesh.setMatrixAt(i, mx));
+      list.forEach((it, i) => {
+        mesh.setMatrixAt(i, it.m);
+        if (it.c) mesh.setColorAt(i, it.c);
+      });
+      if (loGeo) {
+        const lo = new THREE.InstancedMesh(loGeo, material, list.length);
+        list.forEach((it, i) => {
+          lo.setMatrixAt(i, it.m);
+          if (it.c) lo.setColorAt(i, it.c);
+        });
+        mesh.castShadow = shadow;
+        mesh.computeBoundingSphere();
+        lo.computeBoundingSphere();
+        const bs = mesh.boundingSphere!;
+        this.lods.push({ hi: mesh, lo, c: bs.center.clone(), r: bs.radius });
+        this.scene.add(mesh, lo);
+        continue;
+      }
       mesh.castShadow = shadow;
       this.cullable(mesh);
     }
@@ -519,12 +536,13 @@ export class World {
   private buildCliff(prop: Prop, secIdx: number, n: number): void {
     const { g, s } = this.place(secIdx, prop, 6 + n);
     const r = rand(Math.floor(s) + 3);
-    const m = mat(0x80838a, 0.95, { flatShading: true });
+    const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, flatShading: true });
     for (let i = 0; i < 9; i++) {
-      const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(2 + r() * 3.5, 0), m);
+      const rock = new THREE.Mesh(boulder(2 + r() * 3.5, Math.floor(s) * 13 + i), m);
+      rock.receiveShadow = true;
       rock.position.set((r() - 0.5) * 22 * (prop.side ?? 1) + 4, r() * 4, (r() - 0.5) * 30);
       rock.scale.set(1, 0.8 + r() * 1.2, 1);
-      rock.rotation.set(r() * 3, r() * 3, r() * 3);
+      rock.rotation.set((r() - 0.5) * 0.4, r() * 6.28, (r() - 0.5) * 0.4); // keep the snow on top
       rock.castShadow = true;
       g.add(rock);
     }
@@ -538,8 +556,9 @@ export class World {
     const count = Math.min(520, Math.max(40, Math.round((prop.size ?? 40) * 3)));
     const r = rand(Math.floor(s0 * 7) + n * 31);
     const side = prop.side === 0 ? 1 : (prop.side ?? 1);
-    const body = new THREE.InstancedMesh(new THREE.CapsuleGeometry(0.27, 0.8, 3, 6), new THREE.MeshStandardMaterial({ roughness: 0.8 }), count);
-    const head = new THREE.InstancedMesh(new THREE.SphereGeometry(0.17, 8, 6), mat(0xe8b79a, 0.7), count);
+    const body = new THREE.InstancedMesh(SPECTATOR.jacket, new THREE.MeshStandardMaterial({ roughness: 0.85 }), count);
+    const head = new THREE.InstancedMesh(SPECTATOR.rest, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75 }), count);
+    head.castShadow = true;
     body.castShadow = true;
     const palette = [0xd62828, 0xf77f00, 0x1d4ed8, 0x15803d, 0xfacc15, 0xf1f5f9, 0x111827, 0x7c3aed, 0xe11d48];
     const base: Crowd['base'] = [];
@@ -552,11 +571,21 @@ export class World {
       base.push({ x: gp.x, y: gp.y, z: gp.z, ph: r() * 6.28, f: 2.5 + r() * 3, yaw: -p.heading + (side < 0 ? -Math.PI / 2 : Math.PI / 2) + (r() - 0.5) * 0.6 });
       body.setColorAt(i, new THREE.Color(palette[Math.floor(r() * palette.length)]!));
     }
-    const crowd: Crowd = { s: s0, body, head, base, cheer: 0, flagged: false };
+    const bodyLo = new THREE.InstancedMesh(SPECTATOR.jacketLo, body.material, count);
+    const headLo = new THREE.InstancedMesh(SPECTATOR.restLo, head.material, count);
+    bodyLo.instanceMatrix = body.instanceMatrix;
+    bodyLo.instanceColor = body.instanceColor;
+    headLo.instanceMatrix = head.instanceMatrix;
+    const crowd: Crowd = { s: s0, body, head, bodyLo, headLo, base, cheer: 0, flagged: false };
     this.crowds.push(crowd);
     this.poseCrowd(crowd, 0);
     this.cullable(body, 1);
     this.cullable(head, 1);
+    for (const lo of [bodyLo, headLo]) {
+      lo.boundingSphere = body.boundingSphere!.clone();
+      lo.frustumCulled = true;
+      this.scene.add(lo);
+    }
     // flags and an advertising board along the net
     const flagPole = new THREE.CylinderGeometry(0.04, 0.04, 5, 5).translate(0, 2.5, 0);
     const swiss = this.track.def.id === 'lauberhorn';
@@ -623,7 +652,8 @@ export class World {
     // chairs travel along the polyline from low to high end (uphill) in a loop
     const first = top[0]!;
     const last = top[top.length - 1]!;
-    const chairs = new THREE.InstancedMesh(new THREE.BoxGeometry(1.5, 0.9, 0.7), mat(0xe63946, 0.6), 14);
+    const chairs = new THREE.InstancedMesh(CHAIR, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0.2 }), 14);
+    chairs.castShadow = true;
     chairs.frustumCulled = false;
     this.scene.add(chairs);
     this.lifts.push({ chairs, a: last, b: first, n: 14 });
@@ -824,6 +854,11 @@ export class World {
     // drop chunks beyond the fog (frustum culling alone keeps everything straight ahead)
     const cp = camera.position;
     for (const o of this.culled) o.obj.visible = o.c.distanceTo(cp) - o.r < FOG_END;
+    for (const o of this.lods) {
+      const d = o.c.distanceTo(cp) - o.r;
+      o.hi.visible = d < LOD_NEAR;
+      o.lo.visible = d >= LOD_NEAR && d < FOG_END;
+    }
     // crowds
     let cheer = 0;
     let near = 0;
@@ -835,7 +870,12 @@ export class World {
         cheer = Math.max(cheer, 1);
       }
       if (c.cheer > 0) c.cheer = Math.max(0, c.cheer - dt * 0.22);
-      if (dist < 220 && c.body.visible) {
+      // spectators further than this are a few pixels: skip their ~1.4k triangles each
+      const inRange = c.body.visible && dist < 650;
+      const close = dist < CROWD_NEAR;
+      c.body.visible = c.head.visible = inRange && close;
+      c.bodyLo.visible = c.headLo.visible = inRange && !close;
+      if (dist < 220 && inRange) {
         this.poseCrowd(c, this.clock);
         near = Math.max(near, 1 - dist / 220);
       }
@@ -855,6 +895,139 @@ export class World {
     for (const c of this.crowds) c.cheer = 1;
   }
 }
+
+/**
+ * Snow-laden conifer, vertex coloured. Each branch tier is a cone whose rim alternates long drooping branch tips and
+ * short gaps; a flatter white cone sits on its upper side as the snow load. 'fir' is broad, 'spruce' slim and darker.
+ */
+function conifer(kind: 'fir' | 'spruce'): THREE.BufferGeometry {
+  const fir = kind === 'fir';
+  const tiers = fir ? 6 : 7;
+  const parts: [THREE.BufferGeometry, number][] = [[new THREE.CylinderGeometry(0.16, 0.3, 3.2, 5, 1, true).translate(0, 1.6, 0), 0x4a3626]];
+  const greens = fir ? [0x1c4630, 0x21523a, 0x275d41, 0x2d6847] : [0x173a2a, 0x1b4331, 0x204c37, 0x25553d];
+  const seg = 10;
+  const tier = (r: number, h: number, y: number, droop: number): THREE.BufferGeometry => {
+    const g = new THREE.ConeGeometry(r, h, seg, 1, true);
+    const pa = g.getAttribute('position') as THREE.BufferAttribute;
+    for (let i = 0; i < pa.count; i++) {
+      const vy = pa.getY(i);
+      const t = (h / 2 - vy) / h; // 0 at the apex .. 1 at the rim
+      if (t < 1e-3) continue;
+      const ang = Math.atan2(pa.getZ(i), pa.getX(i));
+      const k = Math.round(((ang + Math.PI) / (Math.PI * 2)) * seg);
+      const tip = k % 2 === 0 ? 1 : 0.68;
+      const rs = 1 + (tip - 1) * t * t;
+      pa.setXYZ(i, pa.getX(i) * rs, vy - (tip === 1 ? droop * t * t * h : 0), pa.getZ(i) * rs);
+    }
+    g.translate(0, y + h / 2, 0);
+    g.computeVertexNormals();
+    return g;
+  };
+  for (let i = 0; i < tiers; i++) {
+    const k = i / (tiers - 1);
+    const r = (fir ? 2.5 : 1.7) * (1 - k * 0.82);
+    const h = (fir ? 2.6 : 2.2) * (1 - k * 0.45);
+    const y = 1.7 + k * (fir ? 8.4 : 9.6);
+    parts.push([tier(r, h, y, 0.32), greens[Math.min(greens.length - 1, Math.floor(k * greens.length))]!]);
+    // snow load on the upper side of the tier, thinner on the slim spruce
+    parts.push([tier(r * (fir ? 0.86 : 0.78), h * 0.5, y + h * (fir ? 0.42 : 0.47), 0.2), 0xeef4fb]);
+  }
+  parts.push([new THREE.ConeGeometry(0.28, 1.1, 6).translate(0, 1.7 + (fir ? 8.4 : 9.6) + 1.6, 0), 0xeef4fb]);
+  return mergeColoured(parts);
+}
+
+/** Far-away stand-in for the conifers: three open cones and a snow cap, ~40 triangles. */
+function farConifer(): THREE.BufferGeometry {
+  return mergeColoured([
+    [new THREE.ConeGeometry(2.3, 4.2, 6, 1, true).translate(0, 1.4 + 2.1, 0), 0x1e4a33],
+    [new THREE.ConeGeometry(1.7, 3.6, 6, 1, true).translate(0, 4.4 + 1.8, 0), 0x245a3b],
+    [new THREE.ConeGeometry(1.1, 3.2, 6, 1, true).translate(0, 7.2 + 1.6, 0), 0x2b6844],
+    [new THREE.ConeGeometry(0.6, 2.0, 6, 1, true).translate(0, 10 + 1.0, 0), 0xeef4fb],
+  ]);
+}
+
+/** Weathered boulder: noise-displaced icosphere, grey rock with snow where the surface faces up. */
+function boulder(radius: number, seed: number): THREE.BufferGeometry {
+  const g = new THREE.IcosahedronGeometry(radius, 2);
+  const p = g.getAttribute('position') as THREE.BufferAttribute;
+  const v = new THREE.Vector3();
+  for (let i = 0; i < p.count; i++) {
+    v.fromBufferAttribute(p, i).normalize();
+    const n = vnoise(v.x * 2.2 + seed, v.y * 2.2 + v.z * 1.7) * 0.55 + vnoise(v.x * 5 + seed, v.z * 5 + v.y * 3) * 0.25;
+    const flat = v.y < -0.3 ? 0.55 : 1; // flattened base sits on the snow
+    v.multiplyScalar(radius * (0.72 + n) * (v.y < -0.3 ? flat + (1 - flat) * (1 + v.y) : 1));
+    p.setXYZ(i, v.x, v.y, v.z);
+  }
+  const ng = g.toNonIndexed();
+  ng.computeVertexNormals();
+  const np = ng.getAttribute('position') as THREE.BufferAttribute;
+  const nn = ng.getAttribute('normal') as THREE.BufferAttribute;
+  const col = new Float32Array(np.count * 3);
+  const rock = new THREE.Color(0x6e6a66);
+  const dark = new THREE.Color(0x4a4744);
+  const snow = new THREE.Color(0xf1f6fc);
+  const c = new THREE.Color();
+  for (let i = 0; i < np.count; i++) {
+    const up = nn.getY(i);
+    c.copy(dark).lerp(rock, vnoise(np.getX(i) * 0.8 + seed, np.getZ(i) * 0.8));
+    if (up > 0.55) c.lerp(snow, Math.min(1, (up - 0.55) * 4));
+    col[i * 3] = c.r;
+    col[i * 3 + 1] = c.g;
+    col[i * 3 + 2] = c.b;
+  }
+  ng.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  return ng;
+}
+
+/** Chair-lift chair (4 seats): hanger rod, frame, red seat and backrest, footrest and safety bar. Origin = cable grip. */
+const CHAIR = (() => {
+  const red = 0xd62828;
+  const steel = 0x9aa3ad;
+  const parts: [THREE.BufferGeometry, number][] = [
+    [new THREE.CylinderGeometry(0.04, 0.04, 1.5, 6).translate(0, -0.75, 0), steel], // hanger
+    [new THREE.BoxGeometry(1.9, 0.08, 0.08).translate(0, -1.5, 0.25), steel], // top frame
+    [new THREE.BoxGeometry(1.8, 0.12, 0.6).translate(0, -2.15, -0.05), red], // seat
+    [new THREE.BoxGeometry(1.8, 0.65, 0.1).translate(0, -1.8, 0.3), red], // backrest
+    [new THREE.BoxGeometry(0.06, 0.75, 0.06).translate(-0.9, -1.85, 0.27), steel],
+    [new THREE.BoxGeometry(0.06, 0.75, 0.06).translate(0.9, -1.85, 0.27), steel],
+    [new THREE.BoxGeometry(1.9, 0.05, 0.05).translate(0, -1.75, -0.6), steel], // safety bar
+    [new THREE.BoxGeometry(1.6, 0.05, 0.3).translate(0, -2.55, -0.55), steel], // footrest
+  ];
+  return mergeColoured(parts).translate(0, 1.6, 0);
+})();
+
+/** Spectator geometry for two instanced meshes: 'jacket' (white, tinted per instance) and 'rest' (vertex coloured). */
+const SPECTATOR = (() => {
+  // jacket mesh origin = 0.95 m above the ground, rest mesh origin = 1.78 m (head centre), see poseCrowd()
+  const torso = new THREE.CapsuleGeometry(0.23, 0.42, 2, 8).translate(0, 0.28, 0);
+  torso.scale(1, 1, 0.75);
+  const arm = (sx: number) => {
+    const g = new THREE.CapsuleGeometry(0.065, 0.48, 2, 6).translate(0, 0.3, 0);
+    g.rotateZ(sx * -0.55);
+    g.translate(sx * 0.24, 0.5, 0);
+    return g;
+  };
+  const beanie = new THREE.SphereGeometry(0.165, 9, 4, 0, Math.PI * 2, 0, Math.PI * 0.55).translate(0, 0.86, 0);
+  const pompom = new THREE.SphereGeometry(0.06, 5, 3).translate(0, 1.02, 0);
+  const jacket = mergeColoured([[torso, 0xffffff], [arm(-1), 0xffffff], [arm(1), 0xffffff], [beanie, 0xffffff], [pompom, 0xffffff]]);
+  const legs = (sx: number) => new THREE.CapsuleGeometry(0.095, 0.62, 2, 6).translate(sx * 0.11, -1.3, 0);
+  const boot = (sx: number) => new THREE.BoxGeometry(0.15, 0.13, 0.27).translate(sx * 0.11, -1.72, -0.04);
+  const face = new THREE.SphereGeometry(0.15, 10, 7);
+  face.scale(0.92, 1.08, 0.95);
+  const scarf = new THREE.TorusGeometry(0.12, 0.05, 4, 8).rotateX(Math.PI / 2).translate(0, -0.17, 0);
+  const rest = mergeColoured([[face, 0xe8b79a], [legs(-1), 0x1e293b], [legs(1), 0x1e293b], [boot(-1), 0x3b2a1e], [boot(1), 0x3b2a1e], [scarf, 0xd62828]]);
+  // far stand-ins: same silhouette from a few boxes / low spheres
+  const jacketLo = mergeColoured([
+    [new THREE.BoxGeometry(0.42, 0.9, 0.32).translate(0, 0.28, 0), 0xffffff],
+    [new THREE.BoxGeometry(0.11, 0.5, 0.11).rotateZ(0.55).translate(-0.3, 0.72, 0), 0xffffff],
+    [new THREE.BoxGeometry(0.11, 0.5, 0.11).rotateZ(-0.55).translate(0.3, 0.72, 0), 0xffffff],
+  ]);
+  const restLo = mergeColoured([
+    [new THREE.SphereGeometry(0.16, 6, 4), 0xe8b79a],
+    [new THREE.BoxGeometry(0.32, 0.8, 0.2).translate(0, -1.38, 0), 0x1e293b],
+  ]);
+  return { jacket, rest, jacketLo, restLo };
+})();
 
 /** Tileable snow maps: normal map from a wind-crust height field, roughness map with sparse glints. */
 function snowSurfaceMaps(): { normalMap: THREE.CanvasTexture; roughnessMap: THREE.CanvasTexture } {

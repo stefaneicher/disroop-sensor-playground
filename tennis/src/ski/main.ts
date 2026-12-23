@@ -10,6 +10,7 @@ import { COURSES } from './courses.ts';
 import { autopilot, newSkier, startSkier, stepSkier, type SkiInput, type SkierState, type World as PhysWorld } from './physics.ts';
 import { AlarmGate, checkSkiLimits, SKI_PITCH_DOWN_LIMIT_DEG, SKI_PITCH_UP_LIMIT_DEG, SKI_ROLL_LIMIT_DEG, type SkiLimitState } from './limits.ts';
 import { SkierModel } from './skier.ts';
+import { SkiTracks } from './tracks.ts';
 import { SkiSfx } from './sfx.ts';
 import { Track, type CourseDef } from './track.ts';
 import { World } from './world.ts';
@@ -53,17 +54,27 @@ resize();
 let slowFor = 0;
 let fastFor = 0;
 let frameAvg = 1 / 60;
-/** Lowers the resolution after 0.7 s below ~50 FPS, raises it again after 4 s with headroom. */
+let warmup = 2.5;
+/** Never below this: under ~65 % the picture turns to mush, a few FPS less look better. */
+const MIN_SCALE = Math.min(maxScale, 0.65);
+/**
+ * Lowers the resolution after 1 s below ~42 FPS, raises it again after 3 s at ~55 FPS or more (a 60 Hz screen never
+ * shows more than 60). The first seconds (shader compilation, uploads) are ignored, they used to pin the scale at 40 %.
+ */
 function adaptQuality(real: number): void {
   if (fixedScale || document.hidden) return;
+  if (warmup > 0) {
+    warmup -= real;
+    return;
+  }
   frameAvg += (real - frameAvg) * 0.1;
-  slowFor = frameAvg > 1 / 50 ? slowFor + real : 0;
-  fastFor = frameAvg < 1 / 75 || (frameAvg < 1 / 58 && scale < maxScale) ? fastFor + real : 0;
-  if (slowFor > 0.7 && scale > 0.4) {
-    scale = Math.max(0.4, +(scale - 0.15).toFixed(2));
+  slowFor = frameAvg > 1 / 42 ? slowFor + real : 0;
+  fastFor = frameAvg < 1 / 55 && scale < maxScale ? fastFor + real : 0;
+  if (slowFor > 1 && scale > MIN_SCALE) {
+    scale = Math.max(MIN_SCALE, +(scale - 0.1).toFixed(2));
     slowFor = 0;
     resize();
-  } else if (fastFor > 4 && scale < maxScale) {
+  } else if (fastFor > 3 && scale < maxScale) {
     scale = Math.min(maxScale, +(scale + 0.1).toFixed(2));
     fastFor = 0;
     resize();
@@ -105,13 +116,15 @@ let limitState: SkiLimitState | null = null;
 
 const spray = buildSpray();
 world.scene.add(spray.points);
+const skiTracks = new SkiTracks();
+world.scene.add(skiTracks.mesh);
 
 function buildSpray(): { points: THREE.Points; pos: Float32Array; vel: Float32Array; life: Float32Array; head: number } {
-  const n = 220;
+  const n = 900;
   const pos = new Float32Array(n * 3).fill(-9999);
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  const m = new THREE.PointsMaterial({ map: radialTexture([[0, 1], [0.5, 0.6], [1, 0]]), color: 0xffffff, size: 0.55, transparent: true, opacity: 0.8, depthWrite: false });
+  const m = new THREE.PointsMaterial({ map: radialTexture([[0, 1], [0.5, 0.6], [1, 0]]), color: 0xffffff, size: 0.75, transparent: true, opacity: 0.85, depthWrite: false });
   const points = new THREE.Points(g, m);
   points.frustumCulled = false;
   return { points, pos, vel: new Float32Array(n * 3), life: new Float32Array(n), head: 0 };
@@ -147,7 +160,8 @@ function loadCourse(i: number): void {
   track = new Track(def);
   phys = { track, gates: track.gates() };
   world = new World(track);
-  world.scene.add(model.root, spray.points);
+  warmup = 2.5; // building the new course stalls a few frames
+  world.scene.add(model.root, spray.points, skiTracks.mesh);
   buildGhost();
   profile();
   resetRun();
@@ -159,6 +173,7 @@ function loadCourse(i: number): void {
 
 function resetRun(): void {
   sk = startSkier(track);
+  skiTracks.clear();
   world.resetCrowds();
   tvAnchor = -1;
   camYaw = 0;
@@ -539,7 +554,7 @@ function placeSkier(): void {
 function emitSpray(dt: number): void {
   const s = spray;
   const carve = Math.abs(sk.lean) * Math.min(1, sk.v / 25) + Math.abs(sk.psi);
-  const rate = sk.air ? 0 : Math.min(160, carve * sk.v * 5 + sk.v * 0.8);
+  const rate = sk.air ? 0 : Math.min(420, carve * sk.v * 12 + sk.v * 1.6);
   const n = Math.floor(rate * dt + Math.random());
   const pos = skierPos();
   const h = track.sampleAt(sk.s).heading + sk.psi;
@@ -629,6 +644,10 @@ function frame(now: number): void {
   }
   placeSkier();
   emitSpray(real);
+  {
+    const tp = skierPos();
+    skiTracks.update(tp.x, tp.y, tp.z, track.sampleAt(sk.s).heading + sk.psi, sk.air, Math.abs(sk.lean) * Math.min(1, sk.v / 25));
+  }
   if (camPos.lengthSq() === 0) camPos.copy(skierPos());
   updateCamera(real);
   const fx = world.update(real, skierPos(), camera, sk.s);
