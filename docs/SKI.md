@@ -35,7 +35,8 @@ Quellen: Wikipedia (Lauberhornrennen, Streif), Kitzbüheler Ski Club (Rennstreck
 ## Technik
 
 - Physik (`physics.ts`): Hangabtrieb, Gleitreibung `MU = 0.02`, Luftwiderstand stehend/Hocke, Schwung kostet Tempo, Sprünge an Kanten. Kalibriert auf Siegerzeiten (Autopilot-Test in `tennis/test/ski.test.ts`).
-- Welt (`world.ts`): Gelände entlang der Mittellinie, Bäume, Netze, Tore, Zuschauer, Lifte, Tunnel, Panorama.
+- Welt (`world.ts`): Gelände entlang der Mittellinie, Bäume, Netze, Tore, Zuschauer, Lifte, Tunnel.
+- Kulisse (`scenery.ts`): 3D-Bergring mit Graten und benannten Gipfeln (Fels/Schnee/Wald nach Hang und Höhe, Licht und Dunst vorberechnet), Shader-Himmel mit Sonne und Wolken.
   Bäume, Netzpfosten und Randstangen sind in Abschnitte von 160 m geteilt, damit Frustum-Culling (auch im Schattenpass) wirkt; alles hinter dem Nebel (2400 m) wird nicht gezeichnet.
 - Bildrate (`main.ts`): Die Physik läuft in Teilschritten ≤ 1/60 s, die genau die Bildzeit ergeben (kein Ruckeln bei 75–144 Hz). Fällt die Bildrate unter ca. 50 FPS, sinkt die Render-Auflösung schrittweise (bis 60 %), mit Reserve steigt sie wieder. `?q=1` fixiert die Auflösung.
 - Smoke (`tennis/dev/ski-smoke.js`): rendert beide Strecken headless, prüft JS-Fehler, Fortschritt und ein Budget von höchstens 900 000 Dreiecken pro Bild.

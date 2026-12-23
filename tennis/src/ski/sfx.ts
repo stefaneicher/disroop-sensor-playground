@@ -1,11 +1,10 @@
-/** Synthesised sounds for the ski game: wind, cow bells, cheering, edge noise, gate ticks, crash (WebAudio, no files). */
+/** Synthesised sounds for the ski game: wind, cheering, edge noise, gate ticks, crash (WebAudio, no files). */
 export class SkiSfx {
   private ctx: AudioContext | null = null;
   private noise: AudioBuffer | null = null;
   private wind: { gain: GainNode; filter: BiquadFilterNode } | null = null;
   private edge: { gain: GainNode; filter: BiquadFilterNode } | null = null;
   private crowd: GainNode | null = null;
-  private nextBell = 0;
   muted = false;
 
   unlock(): void {
@@ -58,33 +57,6 @@ export class SkiSfx {
     this.edge?.gain.gain.setTargetAtTime(air ? 0 : 0.015 + 0.09 * Math.min(1, speed / 30) * (0.3 + 0.7 * carve), t, 0.08);
     this.edge?.filter.frequency.setTargetAtTime(1800 + 2200 * v, t, 0.1);
     this.crowd?.gain.setTargetAtTime(0.16 * crowd, t, 0.3);
-    if (crowd > 0.05 && t > this.nextBell) {
-      this.bell(0.05 + 0.1 * crowd);
-      this.nextBell = t + 0.12 + Math.random() * (0.45 - 0.3 * crowd);
-    }
-  }
-
-  /** One cow bell (two inharmonic partials). */
-  bell(level: number): void {
-    const c = this.ctx;
-    if (!c || this.muted) return;
-    const f = 520 + Math.random() * 560;
-    const t = c.currentTime;
-    const g = c.createGain();
-    g.gain.setValueAtTime(0, t);
-    g.gain.linearRampToValueAtTime(level, t + 0.004);
-    g.gain.exponentialRampToValueAtTime(0.0008, t + 0.45 + Math.random() * 0.3);
-    g.connect(c.destination);
-    for (const [mult, amp] of [[1, 1], [2.76, 0.5], [5.4, 0.2]] as const) {
-      const o = c.createOscillator();
-      o.type = 'sine';
-      o.frequency.value = f * mult;
-      const og = c.createGain();
-      og.gain.value = amp;
-      o.connect(og).connect(g);
-      o.start(t);
-      o.stop(t + 0.8);
-    }
   }
 
   /** Cheering swell with a few whoops. */

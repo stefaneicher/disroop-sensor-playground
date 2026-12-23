@@ -1,9 +1,10 @@
 /** 3D world of a downhill course: terrain ribbon along the centre line, trees, nets, gates, buildings, crowds, lifts, panorama, snowfall. */
 import * as THREE from 'three';
-import { canvas, radialTexture, rand, tex } from '../gfx/textures.ts';
+import { canvas, noiseField, radialTexture, rand, tex } from '../gfx/textures.ts';
+import { buildScenery, followCamera, SKY_HORIZON, type Scenery } from './scenery.ts';
 import type { Prop, Track } from './track.ts';
 
-export const FOG = 0xcfe0ee;
+export const FOG = SKY_HORIZON;
 const NET_MARGIN = 1.5;
 const OFFS = [1.5, 4, 9, 18, 32, 55, 90, 160, 300]; // distance outside the piste edge of the outer terrain columns
 
@@ -116,7 +117,7 @@ export class World {
   private readonly crowds: Crowd[] = [];
   private readonly lifts: LiftGroup[] = [];
   private readonly trains: TrainGroup[] = [];
-  private readonly panorama: THREE.Mesh;
+  private readonly scenery: Scenery;
   private readonly snow: THREE.Points;
   private readonly snowVel: Float32Array;
   readonly gateObjs: { pole: THREE.Mesh[]; flag: THREE.Mesh[] }[] = [];
@@ -129,17 +130,18 @@ export class World {
     const sc = this.scene;
     sc.background = new THREE.Color(FOG);
     sc.fog = new THREE.Fog(FOG, 120, FOG_END);
-    sc.add(new THREE.HemisphereLight(0xbcd6ff, 0xf2f6fb, 1.5));
-    this.sun.position.set(-60, 90, 40);
+    // blue sky light from above, warm bounce from the snow: shadows on snow read blue, sunlit snow warm white
+    sc.add(new THREE.HemisphereLight(0x9cc0f2, 0xfff6ea, 1.25));
+    this.sun.position.set(-55, 85, 35);
     this.sun.castShadow = true;
-    this.sun.shadow.mapSize.set(1024, 1024);
+    this.sun.shadow.mapSize.set(2048, 2048);
     this.sun.shadow.bias = -0.0005;
     this.sun.shadow.normalBias = 0.05;
     Object.assign(this.sun.shadow.camera, { left: -45, right: 45, top: 45, bottom: -45, near: 1, far: 260 });
     sc.add(this.sun, this.sun.target);
 
-    this.panorama = this.buildPanorama();
-    sc.add(this.panorama);
+    this.scenery = buildScenery(track, this.sun.position);
+    sc.add(this.scenery.sky, this.scenery.mountains);
     this.buildTerrain();
     this.buildTrees();
     this.buildNets();
@@ -243,10 +245,33 @@ export class World {
       tg.fillRect(r() * 256, r() * 256, 1 + r() * 2.2, 1 + r() * 2.2);
     }
     const map = tex(tc, true, true);
-    const m = new THREE.MeshStandardMaterial({ vertexColors: true, map, roughness: 0.92, metalness: 0 });
+    const { normalMap, roughnessMap } = snowSurfaceMaps();
+    const m = new THREE.MeshStandardMaterial({
+      vertexColors: true, map, normalMap, normalScale: new THREE.Vector2(0.55, 0.55), roughnessMap, roughness: 1, metalness: 0,
+    });
     const mesh = new THREE.Mesh(g, m);
     mesh.receiveShadow = true;
     this.scene.add(mesh);
+    this.scene.add(this.startPlateau(m));
+  }
+
+  /** Snow plateau behind the start house, so the view back uphill does not look past the end of the terrain ribbon. */
+  private startPlateau(m: THREE.Material): THREE.Mesh {
+    const p0 = this.track.samples[0]!;
+    const W = 900;
+    const D = 600;
+    const g = new THREE.PlaneGeometry(W, D, 1, 1);
+    g.rotateX(-Math.PI / 2);
+    g.translate(0, 0, D / 2); // +z = behind the start in the local frame (forward is -z); flush with the ribbon at s = 0
+    const uv = g.getAttribute('uv') as THREE.BufferAttribute;
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, (uv.getX(i) * W) / 9, (uv.getY(i) * D) / 9);
+    const c = new Float32Array(g.getAttribute('position').count * 3).fill(0.93);
+    g.setAttribute('color', new THREE.BufferAttribute(c, 3));
+    const mesh = new THREE.Mesh(g, m);
+    mesh.position.set(p0.x, p0.y - 0.03, p0.z);
+    mesh.rotation.y = -p0.heading;
+    mesh.receiveShadow = true;
+    return mesh;
   }
 
   // ---- trees -----------------------------------------------------------------
@@ -732,121 +757,6 @@ export class World {
 
   // ---- sky -------------------------------------------------------------------
 
-  private buildPanorama(): THREE.Mesh {
-    const W = 4096;
-    const H = 1024;
-    const [c, g] = canvas(W, H);
-    const horizon = H * 0.62;
-    const sky = g.createLinearGradient(0, 0, 0, horizon);
-    sky.addColorStop(0, '#3b78c4');
-    sky.addColorStop(0.55, '#8fbbe6');
-    sky.addColorStop(1, '#dbe9f4');
-    g.fillStyle = sky;
-    g.fillRect(0, 0, W, H);
-    g.fillStyle = '#dfe9f3';
-    g.fillRect(0, horizon, W, H - horizon);
-    const r = rand(this.track.def.id === 'streif' ? 11 : 4);
-    // a few clouds
-    for (let i = 0; i < 26; i++) {
-      const x = r() * W;
-      const y = H * 0.1 + r() * H * 0.3;
-      for (let k = 0; k < 7; k++) {
-        const rg = g.createRadialGradient(x + k * 40, y, 0, x + k * 40, y, 60 + r() * 60);
-        rg.addColorStop(0, 'rgba(255,255,255,.55)');
-        rg.addColorStop(1, 'rgba(255,255,255,0)');
-        g.fillStyle = rg;
-        g.fillRect(x + k * 40 - 130, y - 130, 260, 260);
-      }
-    }
-    const ridge = (base: number, amp: number, seed: number, colour: string, snowLine: number): void => {
-      const rr = rand(seed);
-      const pts: number[] = [];
-      for (let x = 0; x <= W; x += 8) pts.push(base - amp * (vnoise(x / 190 + seed, seed) * 0.75 + vnoise(x / 60 + seed, 3) * 0.25) - amp * 0.3 * Math.abs(Math.sin(x / 520 + seed)));
-      g.beginPath();
-      g.moveTo(0, H);
-      pts.forEach((y, i) => g.lineTo(i * 8, y));
-      g.lineTo(W, H);
-      g.closePath();
-      g.fillStyle = colour;
-      g.fill();
-      g.save();
-      g.clip();
-      g.fillStyle = 'rgba(255,255,255,.92)';
-      pts.forEach((y, i) => {
-        if (y < snowLine) g.fillRect(i * 8, y, 8, Math.min(60, (snowLine - y) * 1.4 + rr() * 6));
-      });
-      g.restore();
-    };
-    const peak = (cx: number, w: number, top: number, left: string, right: string, snow: number): void => {
-      g.beginPath();
-      g.moveTo(cx - w, horizon + 10);
-      g.lineTo(cx - w * 0.55, top + (horizon - top) * 0.45);
-      g.lineTo(cx - w * 0.12, top + 8);
-      g.lineTo(cx, top);
-      g.lineTo(cx + w * 0.18, top + 18);
-      g.lineTo(cx + w * 0.6, top + (horizon - top) * 0.5);
-      g.lineTo(cx + w, horizon + 10);
-      g.closePath();
-      const gr = g.createLinearGradient(cx - w, 0, cx + w, 0);
-      gr.addColorStop(0, left);
-      gr.addColorStop(0.5, right);
-      gr.addColorStop(1, left);
-      g.fillStyle = gr;
-      g.fill();
-      g.save();
-      g.clip();
-      g.fillStyle = 'rgba(250,252,255,.95)';
-      g.fillRect(cx - w, top - 2, w * 2, snow);
-      g.fillStyle = 'rgba(255,255,255,.8)';
-      for (let i = 0; i < 14; i++) g.fillRect(cx - w * 0.6 + r() * w * 1.2, top + snow * 0.6 + r() * 120, 6 + r() * 12, 40 + r() * 90);
-      g.restore();
-    };
-    if (this.track.def.skyline === 'bernese') {
-      ridge(horizon + 40, 150, 3, '#8aa3bf', 9999);
-      ridge(horizon + 18, 120, 8, '#6f8aa8', horizon - 70);
-      const x0 = W * 0.22;
-      peak(x0 - 600, 360, horizon - 330, '#8a8f9a', '#5d6470', 140); // Silberhorn / Tschuggen
-      peak(x0, 330, horizon - 390, '#45495a', '#2b2f3c', 60); // Eiger (dark north face)
-      peak(x0 + 520, 300, horizon - 410, '#9cb0c8', '#d8e4f0', 230); // Mönch
-      peak(x0 + 1050, 420, horizon - 440, '#a8bad0', '#e6eff8', 260); // Jungfrau
-      ridge(horizon + 55, 110, 21, '#8fa3a8', horizon + 10);
-    } else {
-      ridge(horizon + 40, 160, 5, '#9aa9bb', 9999);
-      // Wilder Kaiser: jagged pale limestone wall
-      const x0 = W * 0.3;
-      g.beginPath();
-      g.moveTo(x0 - 1200, horizon + 15);
-      let y = horizon - 150;
-      for (let x = x0 - 1200; x <= x0 + 1200; x += 24) {
-        y = horizon - 140 - 220 * Math.max(0, 1 - Math.abs(x - x0) / 1200) - r() * 90 - Math.abs(Math.sin(x / 70)) * 50;
-        g.lineTo(x, y);
-      }
-      g.lineTo(x0 + 1200, horizon + 15);
-      g.closePath();
-      const lg = g.createLinearGradient(0, horizon - 450, 0, horizon);
-      lg.addColorStop(0, '#f2f5f8');
-      lg.addColorStop(0.5, '#b3bac4');
-      lg.addColorStop(1, '#7e8794');
-      g.fillStyle = lg;
-      g.fill();
-      ridge(horizon + 38, 90, 17, '#8a9ea4', horizon + 6);
-    }
-    const haze = g.createLinearGradient(0, horizon - 90, 0, horizon + 40);
-    haze.addColorStop(0, 'rgba(223,233,243,0)');
-    haze.addColorStop(0.7, 'rgba(223,233,243,.75)');
-    haze.addColorStop(1, 'rgba(223,233,243,1)');
-    g.fillStyle = haze;
-    g.fillRect(0, horizon - 90, W, 130);
-    const geo = new THREE.CylinderGeometry(5200, 5200, 2600, 48, 1, true);
-    const m = new THREE.MeshBasicMaterial({ map: tex(c), side: THREE.BackSide, fog: false, depthWrite: false });
-    const mesh = new THREE.Mesh(geo, m);
-    mesh.renderOrder = -10;
-    mesh.frustumCulled = false;
-    // horizon (62 %) sits at the camera height
-    mesh.userData.offset = 2600 * (0.5 - 0.62);
-    return mesh;
-  }
-
   private buildSnowfall(): [THREE.Points, Float32Array] {
     const n = 2200;
     const pos = new Float32Array(n * 3);
@@ -873,7 +783,7 @@ export class World {
   /** Moves sky, sun shadow, snowfall, lifts, trains and crowds. `focus` is the skier (world), `sSkier` its distance along the course. */
   update(dt: number, focus: THREE.Vector3, camera: THREE.Camera, sSkier: number): { cheer: number; crowdNear: number } {
     this.clock += dt;
-    this.panorama.position.set(camera.position.x, camera.position.y + (this.panorama.userData.offset as number), camera.position.z);
+    followCamera(this.scenery, camera, this.clock);
     this.sun.position.set(focus.x - 55, focus.y + 85, focus.z + 35);
     this.sun.target.position.copy(focus);
     // snow
@@ -944,6 +854,43 @@ export class World {
   cheerAll(): void {
     for (const c of this.crowds) c.cheer = 1;
   }
+}
+
+/** Tileable snow maps: normal map from a wind-crust height field, roughness map with sparse glints. */
+function snowSurfaceMaps(): { normalMap: THREE.CanvasTexture; roughnessMap: THREE.CanvasTexture } {
+  const N = 256;
+  const h = noiseField(N, 8, 5, 21);
+  const fine = noiseField(N, 64, 2, 22);
+  const [nc, ng] = canvas(N, N);
+  const [rc, rg] = canvas(N, N);
+  const nimg = ng.createImageData(N, N);
+  const rimg = rg.createImageData(N, N);
+  const r = rand(23);
+  const at = (x: number, y: number) => {
+    const i = ((y + N) % N) * N + ((x + N) % N);
+    return h[i]! * 0.8 + fine[i]! * 0.2;
+  };
+  for (let y = 0; y < N; y++) {
+    for (let x = 0; x < N; x++) {
+      const dx = (at(x + 1, y) - at(x - 1, y)) * 6;
+      const dy = (at(x, y + 1) - at(x, y - 1)) * 6;
+      const l = Math.hypot(dx, dy, 1);
+      const k = (y * N + x) * 4;
+      nimg.data[k] = (0.5 - dx / l * 0.5) * 255;
+      nimg.data[k + 1] = (0.5 - dy / l * 0.5) * 255;
+      nimg.data[k + 2] = (0.5 + 0.5 / l) * 255;
+      nimg.data[k + 3] = 255;
+      const glint = r() < 0.012 ? 0.18 : 0.88 + r() * 0.1;
+      const v = glint * 255;
+      rimg.data[k] = v;
+      rimg.data[k + 1] = v;
+      rimg.data[k + 2] = v;
+      rimg.data[k + 3] = 255;
+    }
+  }
+  ng.putImageData(nimg, 0, 0);
+  rg.putImageData(rimg, 0, 0);
+  return { normalMap: tex(nc, false, true), roughnessMap: tex(rc, false, true) };
 }
 
 function wrap(v: number, half: number): number {

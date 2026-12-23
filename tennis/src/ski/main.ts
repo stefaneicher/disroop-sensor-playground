@@ -30,7 +30,7 @@ const renderer = new THREE.WebGLRenderer({ antialias: window.devicePixelRatio < 
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.05;
+renderer.toneMappingExposure = 0.95;
 stage.prepend(renderer.domElement);
 const camera = new THREE.PerspectiveCamera(62, 16 / 9, 0.3, 9000);
 

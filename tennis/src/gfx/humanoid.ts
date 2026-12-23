@@ -5,6 +5,16 @@
  */
 import * as THREE from 'three';
 import { makeRacket } from './racket.ts';
+import { clampArmDirection, clampJoint, FOREARM_TWIST, LIVE_ELBOW_BEND, SHOULDER_TWIST } from './anatomy.ts';
+
+const Y = new THREE.Vector3(0, 1, 0);
+const DOWN = new THREE.Vector3(0, -1, 0);
+const X = new THREE.Vector3(1, 0, 0);
+/** Splits q into swing * twist, twist about the local y axis (the limb's long axis). Returns the twist angle. */
+function twistAngleY(q: THREE.Quaternion): number {
+  return 2 * Math.atan2(q.y, q.w);
+}
+const wrapPi = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 
 export const JOINTS = [
   'spine', 'neck', 'shoulderL', 'shoulderR', 'elbowL', 'elbowR', 'wristL', 'wristR',
@@ -377,6 +387,8 @@ export class Humanoid {
     // head tracks the target
     P.neck[1] += this.lookYaw - P.spine[1] * 0.7;
     P.neck[0] += -this.lookPitch * 0.6;
+    // human range of motion: no hyperextended elbows/knees, no impossible shoulder or wrist angles
+    for (const jn of JOINTS) clampJoint(jn, P[jn]);
 
     this.hips.position.y = 0.95 + P.y;
     this.root.rotation.y = this.root.rotation.y; // root yaw set by the owner
@@ -387,18 +399,46 @@ export class Humanoid {
     if (this.live) this.applyLive();
   }
 
-  /** Right arm straight along the live racket direction; the racket keeps its pose relative to the arm. */
+  /**
+   * Live racket arm: the hand (and racket) follows the sensor orientation, distributed over the chain like a real arm:
+   * a relaxed elbow bend, the upper arm only where a shoulder can reach, humeral rotation limited, remaining twist in
+   * the forearm (pronation/supination) and the rest in the wrist, each clamped to human range. When the sensor asks
+   * for more than the anatomy allows, the racket stops at the limit instead of the arm breaking.
+   */
   private applyLive(): void {
     const sh = this.j.shoulderR;
-    this.j.elbowR.rotation.set(0, 0, 0);
-    this.j.wristR.rotation.set(0, 0, 0);
-    // desired: neutral = arm pointing forward (-z) with the string face horizontal
-    const want = new THREE.Quaternion().multiplyQuaternions(this.live!, new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI / 2));
+    const el = this.j.elbowR;
+    const wr = this.j.wristR;
+    // target hand orientation in the shoulder's parent (torso) frame; neutral = arm forward, string face horizontal
+    const want = new THREE.Quaternion().multiplyQuaternions(this.live!, new THREE.Quaternion().setFromAxisAngle(X, Math.PI / 2));
     const parent = new THREE.Quaternion();
     sh.parent!.getWorldQuaternion(parent);
     const rootQ = new THREE.Quaternion();
     this.root.getWorldQuaternion(rootQ);
-    // want is in the figure frame: world = rootQ * want; local = parent^-1 * world
-    sh.quaternion.copy(parent.invert().multiply(rootQ.multiply(want)));
+    const target = parent.invert().multiply(rootQ.multiply(want));
+
+    // 1) elbow: relaxed bend; the shoulder solves for the rest so the hand still points where the sensor points
+    const elQ = new THREE.Quaternion().setFromAxisAngle(X, LIVE_ELBOW_BEND);
+    let shQ = target.clone().multiply(elQ.clone().invert());
+
+    // 2) shoulder swing: keep the upper arm inside the reachable cone
+    const dir = DOWN.clone().applyQuaternion(shQ);
+    clampArmDirection(dir, 1);
+    const swing = new THREE.Quaternion().setFromUnitVectors(DOWN, dir);
+    // 3) humeral rotation (twist about the upper arm), limited; the excess goes to the forearm
+    const twistTotal = wrapPi(twistAngleY(swing.clone().invert().multiply(shQ)));
+    const shTwist = THREE.MathUtils.clamp(twistTotal, -SHOULDER_TWIST, SHOULDER_TWIST);
+    shQ = swing.multiply(new THREE.Quaternion().setFromAxisAngle(Y, shTwist));
+    const foreTwist = THREE.MathUtils.clamp(twistTotal - shTwist, -FOREARM_TWIST, FOREARM_TWIST);
+    elQ.multiply(new THREE.Quaternion().setFromAxisAngle(Y, foreTwist));
+
+    // 4) wrist takes what is left, within its range
+    const rest = shQ.clone().multiply(elQ).invert().multiply(target);
+    const e = new THREE.Euler().setFromQuaternion(rest, 'XYZ');
+    const we = clampJoint('wristR', [e.x, e.y, e.z]);
+
+    sh.quaternion.copy(shQ);
+    el.quaternion.copy(elQ);
+    wr.rotation.set(we[0], we[1], we[2]);
   }
 }
