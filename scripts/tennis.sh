@@ -9,7 +9,7 @@ if ! declare -F indev >/dev/null; then
       -w /workspace "$IMAGE" bash -c "$*"
   }
 fi
-EMBED=bridge/internal/tennisapp/dist
+EMBED=hardware/thingy-bridge/internal/tennisapp/dist
 
 # tsc (src -> dist/js) + static + vendored three.js -> tennis/dist, then copied into the Go embed folder.
 BUILD="cd tennis && export npm_config_cache=/opt/cache/npm npm_config_update_notifier=false npm_config_fund=false npm_config_audit=false \

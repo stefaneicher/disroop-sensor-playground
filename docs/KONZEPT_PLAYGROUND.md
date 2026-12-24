@@ -70,10 +70,10 @@ Hinweis: Ein eigener Ordner `pipeline/` ist nicht sinnvoll. Devcontainer, GitHub
 | `tennis/static/header.*` | `console/` | **Erledigt 2026-12-24** |
 | `tennis/` (ohne Ski) | `games/tennis/` | Pages-Workflow anpassen |
 | `tennis/src/ski/`, `tennis/static/ski/` | `games/ski/` | **Erledigt 2026-12-24**, gemeinsamer Build über `tennis/` |
-| `bridge/` | `hardware/thingy-bridge/` | Go-Modulpfad ändern (`…/bridge` → `…/hardware/thingy-bridge`) |
-| `android/` | `hardware/android/` | `applicationId` bleibt (siehe unten) |
+| `bridge/` | `hardware/thingy-bridge/` | **Erledigt 2026-12-24**, Go-Modulpfad angepasst |
+| `android/` | `hardware/android/` | **Erledigt 2026-12-24**, `applicationId` bleibt (siehe unten) |
 | `devices/motion-one/` | `hardware/motion-one/` | Rund 94 Dateien verweisen auf den Pfad, deshalb zuletzt |
-| `shared/` | `hardware/thingy-bridge/shared/` | Lied und Telemetrie-Beispiel gehören zur Bridge |
+| `shared/` | `hardware/thingy-bridge/shared/` | **Erledigt 2026-12-24** |
 | JOURNAL, PROGRESS, RESUME, GOAL | bleiben im Root | Historische Einträge nicht umschreiben |
 
 **Vorgehen:** Ein Schritt pro Commit, immer mit `git mv` (die Historie bleibt erhalten). Nach jedem Schritt laufen `./project <bereich> test` und die CI grün. Reihenfolge: `input/` → `games/` → `console/` → `hardware/thingy-bridge` und `hardware/android` → `relay/` neu → `hardware/motion-one` zuletzt.
@@ -86,7 +86,7 @@ Das ist schon einmal passiert (`disroop-thingy-arcade` → `disroop-sensor-playg
 
 1. **Zuerst eine eigene Domain für Pages** (z. B. `play.disroop.ch`). GitHub leitet Repo-URLs nach einer Umbenennung weiter, **Pages-URLs aber nicht**. Mit eigener Domain bleiben QR-Codes, Folien und Links gültig.
 2. **Umbenennung in GitHub** (Settings → Repository name). Danach die Remotes lokal nachziehen: `git remote set-url origin …`.
-3. **Namen im Code ersetzen:** `project` (Image `…-dev`, Cache-Volume), `t`, `tasks/_lib.py` (APK-Name), `tasks/release.py`, `.devcontainer/` (Name, Volume), `bridge/go.mod` (Modulpfad), `README.md`, Landingpage-Footer, `THREADS.json`, `RESUME.md`.
+3. **Namen im Code ersetzen:** `project` (Image `…-dev`, Cache-Volume), `t`, `tasks/_lib.py` (APK-Name), `tasks/release.py`, `.devcontainer/` (Name, Volume), `hardware/thingy-bridge/go.mod` (Modulpfad), `README.md`, Landingpage-Footer, `THREADS.json`, `RESUME.md`.
 4. **APK-Datei** heisst neu `disroop-playground-debug.apk`.
 5. **Bewusst nicht ändern:** Die Android-`applicationId` `ch.disroop.sensorplayground` bleibt. Sonst müsste man die App neu installieren und den NFC-Tag neu schreiben, und Nutzer sehen das ohnehin nicht.
 6. **Lokal:** WSL-Ordner umbenennen, Devcontainer-Image neu bauen (`./project image`).

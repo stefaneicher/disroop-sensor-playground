@@ -1,5 +1,10 @@
 # Journal
 
+## 2026-12-24 – Ordner-Umbau, Schritt 3: `hardware/`
+
+- `bridge/` → `hardware/thingy-bridge/` (mit `shared/`), `android/` → `hardware/android/`. Go-Modulpfad angepasst, App-Kennung unverändert. Alle `./project`-Befehle bleiben gleich.
+- Verweise in `devices/motion-one` zeigen noch auf die alten Pfade, sie kommen mit dem letzten Schritt.
+
 ## 2026-12-24 – Ordner-Umbau, Schritt 2: `games/ski/` und `console/`
 
 - Ski (Quellen, Seite, Tests) nach `games/ski/`, gemeinsame Kopfzeile nach `console/`. Build bleibt in `tennis/`, Adressen unverändert.

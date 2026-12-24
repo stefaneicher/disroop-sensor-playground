@@ -12,7 +12,7 @@ Anforderungen mit IDs und Verifikationsmethode, Sensorauswahl, Signalkette, Late
 `devices/motion-one/requirements/`, `devices/motion-one/management/INTERFACES.json` (mit Lock), `devices/motion-one/management/handoffs/systems-engineer/`, `devices/motion-one/scripts/systems/`.
 
 ## Eingaben
-`docs/protocol.md`, `docs/TENNIS.md`, `docs/SKI.md`, `JOURNAL.md`, `bridge/internal/thingy/`, `management/REQUIREMENTS.md`, Datenblätter (Webabruf, Quelle mit URL und Datum).
+`docs/protocol.md`, `docs/TENNIS.md`, `docs/SKI.md`, `JOURNAL.md`, `hardware/thingy-bridge/internal/thingy/`, `management/REQUIREMENTS.md`, Datenblätter (Webabruf, Quelle mit URL und Datum).
 
 ## Prüfungen
 Jede Zahl mit Repo-Zitat oder Quelle; Rechnungen als reproduzierbares Python-Skript in `scripts/systems/` (im Container ausführen). Quantisierung, Rauschen bei 100 Hz, Drift über 60 s rechnen.

@@ -12,7 +12,7 @@ Firmware im Container, TDD: BLE-Profil nach `docs/protocol.md` plus dokumentiert
 `devices/motion-one/firmware/`, `devices/motion-one/docker/firmware/` (eigenes Firmware-Image), `devices/motion-one/management/handoffs/firmware-engineer/`.
 
 ## Eingaben
-`docs/protocol.md`, `bridge/internal/thingy/` (Decoder und Testvektoren), `management/INTERFACES.json` (Pinbelegung), Handoffs von systems- und pcb-engineer.
+`docs/protocol.md`, `hardware/thingy-bridge/internal/thingy/` (Decoder und Testvektoren), `management/INTERFACES.json` (Pinbelegung), Handoffs von systems- und pcb-engineer.
 
 ## Prüfungen
 Host-Unit-Tests der Kodierer gegen dieselben Testvektoren wie die Bridge; Build für das Ziel im Container; Image-Grösse und SHA-256.

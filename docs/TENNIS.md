@@ -85,8 +85,8 @@ Thingy ──BLE 100 Hz──▶ thingy.exe ──WebSocket /api/motion──▶
   devicePixelRatio ≤ 2), `hud.ts`, `audio.ts` (WebAudio: Schlag, Aufsprung, Netz, Publikum), `main.ts`.
 - **Kein Bundler:** `tsc` übersetzt nach `tennis/dist/js`, `three` (npm, Version fest) wird nach `dist/vendor/three` kopiert
   und per Importmap geladen – das Spiel läuft offline.
-- **Bridge:** `./project tennis build` kopiert `tennis/dist` nach `bridge/internal/tennisapp/dist`, das per `go:embed` in die
-  exe kommt. Motion-Hub `bridge/internal/motion`, Endpunkte in [protocol.md](protocol.md).
+- **Bridge:** `./project tennis build` kopiert `tennis/dist` nach `hardware/thingy-bridge/internal/tennisapp/dist`, das per `go:embed` in die
+  exe kommt. Motion-Hub `hardware/thingy-bridge/internal/motion`, Endpunkte in [protocol.md](protocol.md).
 
 ## Entwickeln und testen
 

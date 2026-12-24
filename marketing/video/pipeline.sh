@@ -19,7 +19,7 @@ if [[ $step == all || $step == tts ]]; then python3 $V/tts.py; fi
 if [[ $step == all || $step == record ]]; then
   python3 $V/bom.py
   python3 -m http.server 8099 --bind 127.0.0.1 >/dev/null 2>&1 & HTTP=$!
-  node bridge/web/dev/mock-server.js --port 8053 >/dev/null 2>&1 & MOCK=$!
+  node hardware/thingy-bridge/web/dev/mock-server.js --port 8053 >/dev/null 2>&1 & MOCK=$!
   trap 'kill $HTTP $MOCK 2>/dev/null || true' EXIT
   sleep 2
   S=http://127.0.0.1:8099

@@ -67,14 +67,14 @@ Familienspiele unter `games/kids-*`, Startseite mit wöchentlichem Zeitkonto pro
 project                 CLI: ./project <befehl>, ruft scripts/<bereich>.sh auf
 scripts/                bridge.sh, web.sh, tennis.sh, android.sh (Builds und Tests im Devcontainer)
 .devcontainer/          Toolchain-Image (Go, Node, JDK 21, Android SDK, Chromium)
-bridge/                 Go: thingy.exe (BLE, Decoder, Telemetrie, TUI, HTTP/SSE, Lied, NFC)
-bridge/web/             Web-Dashboard (ES-Module ohne Build-Step), Tests, Mock-Server
+hardware/thingy-bridge/ Go: thingy.exe (BLE, Decoder, Telemetrie, TUI, HTTP/SSE, Lied, NFC)
+  web/                  Web-Dashboard (TypeScript, kein Bundler), Tests, Mock-Server
+  shared/               chorus.json (Lied), telemetry.example.json (Beispiel-Snapshot)
 input/                  Gemeinsame Steuerung der Spiele: Verbindung, Lage, Kalibrierung, Schwung
 games/ski/              Ski (Lauberhorn, Streif), gebaut zusammen mit Tennis
 console/                Gemeinsame Kopfzeile der Spiele, Kinder-Spielplatz
 tennis/                 Tennis: eigenes Spiel (TypeScript + three.js, kein Bundler), von der exe unter /tennis/ ausgeliefert
-android/                Android-App (Kotlin, Compose) + reines Kotlin-Modul :protocol
-shared/                 chorus.json (Lied), telemetry.example.json (Beispiel-Snapshot)
+hardware/android/       Android-App (Kotlin, Compose) + reines Kotlin-Modul :protocol
 docs/                   Protokoll-Vertrag, Schema, Architektur, Anleitungen
 devices/motion-one/     Eigener Controller „Disroop Motion One“: digitaler Entwurf, nicht hardwarevalidiert
 build/                  Build-Ausgaben (nicht im Git)
@@ -108,8 +108,8 @@ Die Übersicht findest du in [docs/index.md](docs/index.md):
 - [Protokoll-Vertrag](docs/protocol.md)
 - [Tennis](docs/TENNIS.md) und [Ski](docs/SKI.md)
 - [Konzept des Playgrounds](docs/KONZEPT_PLAYGROUND.md)
-- READMEs der Bereiche: [bridge](bridge/README.md), [web](bridge/web/README.md), [input](input/README.md), [tennis](tennis/README.md), [ski](games/ski/README.md), [android](android/README.md)
+- READMEs der Bereiche: [bridge](hardware/thingy-bridge/README.md), [web](hardware/thingy-bridge/web/README.md), [input](input/README.md), [tennis](tennis/README.md), [ski](games/ski/README.md), [android](hardware/android/README.md)
 
 ## Lizenz
 
-© 2026 Stefan Eicher. Alle Rechte vorbehalten, siehe [LICENSE](LICENSE). „Highway to Hell“ ist hier nur als grobe Tonfolge des Refrains enthalten (`shared/chorus.json`).
+© 2026 Stefan Eicher. Alle Rechte vorbehalten, siehe [LICENSE](LICENSE). „Highway to Hell“ ist hier nur als grobe Tonfolge des Refrains enthalten (`hardware/thingy-bridge/shared/chorus.json`).

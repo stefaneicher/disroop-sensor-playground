@@ -12,7 +12,7 @@ Parametrisches Gehäuse passend zu Board- und Akku-Revision, drei Varianten des 
 `devices/motion-one/mechanics/`, `devices/motion-one/manufacturing/print/`, `devices/motion-one/management/handoffs/mechanical-engineer/`, `devices/motion-one/scripts/mechanics/`.
 
 ## Eingaben
-`management/INTERFACES.json`, KiCad-Board (Umriss, Bauteilhöhen, STEP-Export), Akku- und Motor-Datenblätter, Disroop-Farben aus `bridge/web/static/styles.css`.
+`management/INTERFACES.json`, KiCad-Board (Umriss, Bauteilhöhen, STEP-Export), Akku- und Motor-Datenblätter, Disroop-Farben aus `hardware/thingy-bridge/web/static/styles.css`.
 
 ## Prüfungen
 STL wasserdicht (trimesh), Masse/Volumen, Überhänge, Kollisionen, FEM-Reaktionskräfte = Last, Slice-Lauf mit Druckzeit/Material/Schichten aus dem G-Code.

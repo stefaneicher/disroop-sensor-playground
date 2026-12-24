@@ -38,11 +38,11 @@ Lies zuerst `GOAL.md`, `PROGRESS.md`, `JOURNAL.md` und `docs/plan.html`. Danach 
 - **Android-Paket:** `ch.disroop.sensorplayground`
 - **Architektur:**
   - `thingy.exe` (Go, Windows, cross-compiled) verbindet BLE mit Terminal-Ausgabe, Webserver `:8052` mit SSE `/api/stream`, Lied und NFC-Schreiben.
-  - Web-GUI ist in die exe eingebettet (`bridge/web/`).
+  - Web-GUI ist in die exe eingebettet (`hardware/thingy-bridge/web/`).
   - Android-App in Kotlin.
 - **Aufteilung, damit sich die Agents nicht in die Quere kommen:**
   - `project` dispatcht auf `scripts/<bereich>.sh`.
-  - Ordner `bridge/`, `bridge/web/`, `android/`.
+  - Ordner `hardware/thingy-bridge/`, `hardware/thingy-bridge/web/`, `hardware/android/`.
   - Je Bereich ein eigener Workflow `.github/workflows/<bereich>.yml`.
   - Agents committen nicht, das macht der Manager.
 
@@ -91,7 +91,7 @@ Lies zuerst `GOAL.md`, `PROGRESS.md`, `JOURNAL.md` und `docs/plan.html`. Danach 
 - Default-Inhalt = AAR `no.nordicsemi.android.nrfthingy` + Text + URI.
 - Neuer Inhalt: AAR `ch.disroop.sensorplayground`.
 
-**Lied:** `shared/chorus.json` mit `{on_ms, off_ms, hz}` × 24 und `pause_ms` 1500.
+**Lied:** `hardware/thingy-bridge/shared/chorus.json` mit `{on_ms, off_ms, hz}` × 24 und `pause_ms` 1500.
 
 ## Hardware
 - Thingy:52 Adresse `E3:58:08:1B:53:5F`, Name „Thingy“, Werksfirmware sendet Advertising.
@@ -108,7 +108,7 @@ Lies zuerst `GOAL.md`, `PROGRESS.md`, `JOURNAL.md` und `docs/plan.html`. Danach 
 - Machbarkeits-Scanner: `C:\Users\stefa\AppData\Local\Temp\blescan\` (Go, `tinygo.org/x/bluetooth`, im `golang:1.27`-Container gebaut).
 
 ## Nächste Schritte
-Stand 2026-11-07 20:30. Alles gepusht. Apps im Repo: `bridge/` (thingy.exe + Dashboard), `android/`, `tennis/` und `games/ski/` (Steuerung in `input/`).
+Stand 2026-11-07 20:30. Alles gepusht. Apps im Repo: `hardware/thingy-bridge/` (thingy.exe + Dashboard), `hardware/android/`, `tennis/` und `games/ski/` (Steuerung in `input/`).
 - Demo starten: exe nach `%TEMP%\thingy-demo\` kopieren und dort laufen lassen, sonst ist `build/thingy.exe` für Builds gesperrt. Dashboard: `thingy.exe -no-tui`, Tennis: `/tennis/`, Ski: `/ski`.
 - Im Spielmodus sind Euler/Heading pausiert, sonst bricht BLE bei 100 Hz ab (siehe docs/TENNIS.md).
 - Lokaler Ordner und Repo heissen `disroop-sensor-playground`.

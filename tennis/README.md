@@ -4,7 +4,7 @@ Tennis-Spiel im Browser mit dem Thingy:52 als Schläger (three.js, TypeScript oh
 und Architektur: [docs/TENNIS.md](../docs/TENNIS.md).
 
 ```bash
-./project tennis build       # dist/ (tsc + static + three.js lokal) → bridge/internal/tennisapp/dist
+./project tennis build       # dist/ (tsc + static + three.js lokal) → hardware/thingy-bridge/internal/tennisapp/dist
 ./project tennis test        # build + typecheck + Unit-Tests + Smoke (headless Chromium)
 ./project tennis screenshot  # docs/img/tennis.png
 ./t tennis.play --sim        # Bridge im Simulator starten und das Spiel öffnen

@@ -1,21 +1,21 @@
 .lavish/
 build/
 *.apk
-bridge/internal/song/chorus.json
-bridge/.image-build.log
+hardware/thingy-bridge/internal/song/chorus.json
+hardware/thingy-bridge/.image-build.log
 # android
-android/.gradle/
-android/.kotlin/
-android/**/build/
-android/local.properties
-android/.idea/
+hardware/android/.gradle/
+hardware/android/.kotlin/
+hardware/android/**/build/
+hardware/android/local.properties
+hardware/android/.idea/
 
 # project CLI (./t): Invoke installed locally
 .tools/
 
 # tennis: build output embedded by the bridge (./project tennis build)
-bridge/internal/tennisapp/dist/*
-!bridge/internal/tennisapp/dist/.keep
+hardware/thingy-bridge/internal/tennisapp/dist/*
+!hardware/thingy-bridge/internal/tennisapp/dist/.keep
 devices/motion-one/logs/tools-smoke/
 devices/motion-one/firmware/build/
 devices/motion-one/logs/fw-smoke/

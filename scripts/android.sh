@@ -11,8 +11,8 @@ if ! declare -F indev >/dev/null; then
   export ROOT
 fi
 
-GRADLE="cd /workspace/android && ./gradlew --no-daemon --console=plain"
-APK_SRC="/workspace/android/app/build/outputs/apk/debug/app-debug.apk"
+GRADLE="cd /workspace/hardware/android && ./gradlew --no-daemon --console=plain"
+APK_SRC="/workspace/hardware/android/app/build/outputs/apk/debug/app-debug.apk"
 APK_DST="build/disroop-sensor-playground-debug.apk"
 
 usage() {
@@ -42,7 +42,7 @@ case "$cmd" in
     ls -l "$ROOT/$APK_DST"
     ;;
   screenshots)
-    rm -rf "$ROOT/android/app/build/screenshots"
+    rm -rf "$ROOT/hardware/android/app/build/screenshots"
     indev "$GRADLE -Pscreenshots :app:testDebugUnitTest && cp app/build/screenshots/android-*.png /workspace/docs/img/"
     ls -l "$ROOT"/docs/img/android-*.png
     ;;

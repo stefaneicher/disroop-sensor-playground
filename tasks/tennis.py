@@ -39,7 +39,7 @@ def open_(c, port=LIVE_PORT):
 
 @task
 def build(c):
-    """Baut tennis/dist (tsc + three.js lokal) und kopiert es für thingy.exe nach bridge/internal/tennisapp/dist."""
+    """Baut tennis/dist (tsc + three.js lokal) und kopiert es für thingy.exe nach hardware/thingy-bridge/internal/tennisapp/dist."""
     project(c, "tennis", "build")
 
 
