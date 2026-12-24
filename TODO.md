@@ -13,7 +13,7 @@ Konkrete, offene Aufgaben für das ganze Repo. Ideen ohne Entscheid stehen in [`
 - [ ] (Dashboard) Ausrichtung prüfen: Heading und Pitch-Vorzeichen, dann Würfel, LED-Position und 3D-Modell korrigieren.
 - [x] (NFC) Tag neu schreiben und Tap prüfen — 2026-11-09 gemäss PROGRESS, Meilenstein 11.
 - [ ] (Tennis/Ski) Mit echten Bewegungen live testen, Schwellen nachjustieren.
-- [ ] (Ski) Fels am Hundschopf verdeckt die Verfolgerkamera, Tanne verdeckt die TV-Kamera bei Langentrejen (gefunden 2026-12-24).
+- [x] (Ski, 2026-12-24) Fels am Hundschopf verdeckt die Verfolgerkamera, Tanne verdeckt die TV-Kamera bei Langentrejen (gefunden 2026-12-24).
 - [ ] (Release) Optional Release-Tag mit exe und apk.
 
 ### Android-App: WebViews, Spiele, Verbindung (User, 2026-11-08)
