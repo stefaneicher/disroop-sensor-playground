@@ -1,3 +1,5 @@
+> **Stand 2026-12-24:** Lager und Preise neu abgefragt, Rohdaten `raw/jlc_alle_2026-12-24.json`. Teile/Gerät: Hauptboard 18.28 USD (vorher 20.56), Bedienplatine 1.78 USD (vorher 1.65). ICM-45686 nur noch 163 Stück, E73 167. Zusammenfassung in [`ANGEBOTE_V1.md`](ANGEBOTE_V1.md), Abschnitt 000. Die Tabellen unten sind der Stand vom 2026-11-08.
+
 # BOM V1 Motion One – Board r3 (Stand 2026-11-08 11:45 CET)
 
 r3-Aenderung: J2 JST-PH C295747 -> JST-SH C160402 (Hoehe 2.9 mm). Akku-Gegenstecker: JST SHR-02V-S (nicht ueber JLC bestueckt). Neuabfrage J2/E73/ICM-45686 am 2026-11-08 10:39 UTC (Rohdaten `logs/sourcing-2026-11-08/`).

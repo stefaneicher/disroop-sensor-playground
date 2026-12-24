@@ -14,7 +14,7 @@ Die Android-App verbindet sich **direkt per BLE** mit dem Thingy:52 und zeigt di
 ./project android clean
 ```
 
-Installation: `adb install -r build\disroop-sensor-playground-debug.apk` (Windows) oder die APK per Sideload installieren. Siehe [README](../README.md#android-app-installieren).
+Installation: `adb install -r build\disroop-sensor-playground-debug.apk` (Windows) oder die APK per Sideload installieren. Siehe [THINGY.md](../docs/THINGY.md#android-app-installieren).
 
 ## Eckdaten
 

@@ -4,6 +4,50 @@ Board r3: 4 Lagen, 70 x 25 mm, 1.0 mm, HASL, einseitig bestückt, 59 Platzierung
 Druckteile (Gehäuse r3 **vorläufig**, Fügestelle/USB-C-Aussparung in Arbeit): Oberschale 19.35 cm³, Unterschale glatt 24.92 cm³, Tastenkappe 0.54 cm³, Lichtleiter 0.09 cm³ = **44.9 cm³/Satz** (BERECHNUNG trimesh aus `mechanics/print/*.stl`, alle wasserdicht; Bauraum max. 170 x 44 x 17 mm).
 Kennzeichnung: QUELLE (URL, Datum), BERECHNUNG, ANNAHME, NOT RUN. 1 USD ≈ 0.80 CHF (ANNAHME). MWST CH 8.1 % (QUELLE ESTV). Industriezoll CH = 0 seit 1.1.2024 (QUELLE allgemein). Verzollungsgebühr Kurier ≈ 18 USD (ANNAHME). Alle Preise ohne Login: Endpreise erst nach Upload durch den User (NOT RUN).
 
+## 000 Abgleich vor Bestellung, 2026-12-24 (aktuell gültig)
+
+Umfang: nur PCBA (Hauptboard r4 + Bedienplatine) bei JLCPCB, das Gehäuse druckt der User selbst. Alle Abfragen ohne Login, ohne Upload, nichts bestellt. Status: **PARTIAL**, das verbindliche Total zeigt erst der Warenkorb nach dem Upload.
+
+| Posten (USD) | 5 Geräte | 10 Geräte | Kennz. |
+|---|---|---|---|
+| PCB Hauptboard, 4 Lagen, 70 × 25 × 1.0 mm, HASL | 8.10 | 14.20 | QUELLE cart.jlcpcb.com/quote 2026-12-24 (Bauzeit 3–4 Tage) |
+| PCB Bedienplatine, 2 Lagen, 41 × 27 × 1.6 mm, HASL | 2.10 | 5.00 | 5 Stk QUELLE dito; 10 Stk ANNAHME |
+| Setup + Schablone, 2 Aufträge × (8.18 + 1.53) | 19.42 | 19.42 | QUELLE jlcpcb.com/help/article/pcb-assembly-price |
+| Extended 17 × 3.07 (13 Hauptboard, 4 Bedienplatine) | 52.19 | 52.19 | BERECHNUNG, Obergrenze: „Preferred Extended“ sind bei Economic befreit |
+| Lötstellen ≈ 280 × 0.0016 je Gerät | 2.24 | 4.48 | BERECHNUNG (246 Pads Hauptboard gezählt, Bedienplatine ≈ 34 ANNAHME) |
+| Handlöten Stick SW1 (14 THT-Pads) | 4.71 | 5.92 | BERECHNUNG, Satz 3.5 + 0.0173/Stelle vom 2026-11-08 |
+| Teile Hauptboard | 91.42 | 169.11 | BERECHNUNG aus `raw/jlc_alle_2026-12-24.json` mit Mengenstaffel |
+| Teile Bedienplatine | 8.88 | 15.78 | dito |
+| Motor M1 (Handbestückung) | 3.13 | 5.06 | dito |
+| Versand DHL Express Schweiz | 22.23 | 25.00 | 5 Stk: Listenpreis QUELLE (Aktionspreis 18.00, nur unbestückte Platinen 0.14 kg); 10 Stk ANNAHME |
+| MWST 8.1 % | 17.37 | 25.61 | BERECHNUNG |
+| Verzollung Kurier | 18.00 | 18.00 | ANNAHME |
+| **Total** | **≈ 250 USD ≈ 216 CHF** | **≈ 360 USD ≈ 311 CHF** | BERECHNUNG |
+| **pro Gerät** | **≈ 43 CHF** | **≈ 31 CHF** | BERECHNUNG |
+
+Kurs: 1 USD ≈ 0.865 CHF (QUELLE Marktkurs 2026-12-23), im November war 0.80 angenommen. Der Aufschlag in CHF gegenüber der früheren Zahl (≈ 178 CHF) kommt vom höheren Kurs und von der Bedienplatine, die dort noch nicht mitgezählt war (eigener Auftrag, vier Extended-Teile, Handlöten). Verschnitt- und Mindestmengen einzelner Teile sind nicht enthalten.
+
+**Lager (43 Teile abgefragt, 2026-12-24T06:58Z):** alle Positionen lieferbar. Zwei fallen schnell und bestimmen den Bestellzeitpunkt:
+
+| Teil | 2026-11-08 | 2026-12-24 | Reicht für |
+|---|---|---|---|
+| U6 ICM-45686 (C22459454) | 3061 | **163** | 163 Geräte |
+| U1 E73-2G4M08S1C (C356849) | 319 | **167** | 167 Geräte |
+
+Für 5 bis 10 Geräte reicht beides. Ohne U6 oder U1 lässt sich das Board nicht bestücken; der Ersatz LSM6DSV16X (C5267406) braucht ein neues Layout. C2764963 heisst E73-2G4M08S1C**X** und ist laut JLC-Beschreibung eine Variante mit IPEX-Antennenanschluss, also kein direkter Ersatz (Datenblatt nicht geprüft).
+
+**Fertigungsdaten (2026-12-24, KiCad 10.0.8, auf Kopie geprüft):**
+
+| Prüfung | Hauptboard | Bedienplatine |
+|---|---|---|
+| ERC / DRC | 0 / 2 Warnungen (Siebdruck am Rand), 0 unverbunden | 0 / 0, 0 unverbunden |
+| Gerber-ZIP gegen neu exportierte Gerber | alle Zeichenbefehle gleich, nur Netznamen-Attribute anders | gleich; Bohrdaten nicht verglichen |
+| BOM gegen CPL | 60 / 60 Bauteile, keine Abweichung | 10 / 10 |
+| CPL-Position gegen Board | keine Abweichung | keine Abweichung |
+| Drehwinkel in der JLC-Vorschau | **NOT RUN** (braucht Upload durch den User) | **NOT RUN** |
+
+Drehkorrekturen, die in der Vorschau zu kontrollieren sind: J1, J2, J5 (+180°), Q1–Q7 und U2–U5 (+270°); Bedienplatine J1 (+180°), U1 und U2 (+270°).
+
 ## 00 User-Entscheid 2026-11-09: Gehäuse druckt der User selbst
 Die 3D-Druckpositionen (SLS PA12, SLA Lichtleiter bei JLC3DP) entfallen aus der Bestellung. Bestellt wird nur PCBA (Hauptboard r4 + Bedienplatine) bei JLCPCB. Abzug 3D-Druck laut Abschnitt 2: 75 USD (5 Stk) bzw. 150 USD (10 Stk), also 5 Stk ≈ 297 − 75 = **≈ 222 USD ≈ 178 CHF** (BERECHNUNG, ANNAHMEN wie oben, Versand kann etwas sinken, nicht neu berechnet). Wegen FDM-Eigendruck gelten die SLS-Regeln (Wand ≥ 1.0, Spiel 0.2–0.4 mm) nicht mehr; Toleranzen vom eigenen Drucker prüfen.
 

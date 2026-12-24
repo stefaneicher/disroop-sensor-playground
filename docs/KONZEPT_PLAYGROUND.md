@@ -1,6 +1,15 @@
 # disroop Playground – Konzept
 
-Status: **Richtung entschieden, Umsetzung später** (User, 2026-11-08). Weitere Konzepte: [`KONZEPT_HANDY_CONTROLLER.md`](KONZEPT_HANDY_CONTROLLER.md), [`KONZEPT_LANDSCHAFT.md`](KONZEPT_LANDSCHAFT.md).
+Status: **in Umsetzung** (User, 2026-12-24; Richtung entschieden 2026-11-08).
+
+| Schritt | Stand |
+|---|---|
+| Startseite als Konsole (`index.html`) | umgesetzt 2026-12-24, ohne QR-Code (Handy-Controller fehlt noch) und ohne Kinderspiele (User-Entscheid) |
+| README nach dem Konsolen-Bild | umgesetzt 2026-12-24, Thingy-Teil liegt in [`THINGY.md`](THINGY.md) |
+| Eigene Domain, Repo umbenennen | offen, braucht den User |
+| Ordner umbauen (Tabelle unten) | offen, nach der Umbenennung |
+| Relay und Handy-Controller | offen, Hosting ist zu entscheiden |
+ Weitere Konzepte: [`KONZEPT_HANDY_CONTROLLER.md`](KONZEPT_HANDY_CONTROLLER.md), [`KONZEPT_LANDSCHAFT.md`](KONZEPT_LANDSCHAFT.md).
 
 ## Was es ist
 

@@ -1,5 +1,16 @@
 # Journal
 
+## 2026-12-24 – disroop Playground: Startseite als Konsole, neue README
+
+- `index.html` neu nach `docs/KONZEPT_PLAYGROUND.md`: Konsole mit Bildschirm und Kassetten (Demo läuft im Bildschirm), Controller-Leiter mit ehrlichem Stand, Weg der Bewegung, Making-of, Link für Firmen. Bilder in `tennis/static/vorschau/` und bei der Motion-One-Präsentation, beides veröffentlicht der Pages-Workflow schon.
+- README erzählt den Playground, der Thingy-Teil liegt neu in `docs/THINGY.md`.
+- Geprüft in Chrome (Desktop, 390 px Breite, Tennis-Demo). Kinderspiele bewusst nicht verlinkt (User). Offen: Domain, Repo-Umbenennung, Ordnerumbau, Handy-Controller.
+- Beim Erneuern der Ski-Bilder gefunden, noch nicht behoben: Am Hundschopf (Lauberhorn) hängt ein Fels ins Bild der Verfolgerkamera, in der TV-Ansicht (Langentrejen) verdeckt eine Tanne die Kamera.
+
+## 2026-12-24 – Motion One: Preise, Lager und Fertigungsdaten vor Bestellung
+
+- Alle 43 Teile neu abgefragt, Platinen- und Versandpreise ohne Login gelesen, Gerber/BOM/CPL gegen die KiCad-Quelle geprüft: `devices/motion-one/sourcing/ANGEBOTE_V1.md` Abschnitt 000. ICM-45686 nur noch 163 Stück, E73 167. Nichts bestellt.
+
 ## 2026-11-28 – Flutlicht-Kick neu (Three.js)
 
 - `games/kids-flutlicht-kick/index.html` neu geschrieben (three 0.160, Bloom): 7 gegen 7 auf Kleinfeld, Spielerwechsel, KI mit Formation/Pressing/Decken, Torhüter, Standardsituationen, Halbzeit, Einlauf, Tor-Wiederholung, Jubel-Effekte, Radar, Menü mit Demo-Spiel, drei Gegner und drei Hilfe-Stufen.

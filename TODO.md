@@ -13,6 +13,7 @@ Konkrete, offene Aufgaben für das ganze Repo. Ideen ohne Entscheid stehen in [`
 - [ ] (Dashboard) Ausrichtung prüfen: Heading und Pitch-Vorzeichen, dann Würfel, LED-Position und 3D-Modell korrigieren.
 - [x] (NFC) Tag neu schreiben und Tap prüfen — 2026-11-09 gemäss PROGRESS, Meilenstein 11.
 - [ ] (Tennis/Ski) Mit echten Bewegungen live testen, Schwellen nachjustieren.
+- [ ] (Ski) Fels am Hundschopf verdeckt die Verfolgerkamera, Tanne verdeckt die TV-Kamera bei Langentrejen (gefunden 2026-12-24).
 - [ ] (Release) Optional Release-Tag mit exe und apk.
 
 ### Android-App: WebViews, Spiele, Verbindung (User, 2026-11-08)
@@ -49,8 +50,8 @@ Status aller Punkte: **offen**.
 - [ ] (Skicross) Mehrspieler-Skicross bis 20 Handys: Lobby, Simulation auf dem Bildschirm, Strecke, Rangliste, optional Turnier.
 - [ ] (Umbau) Eigene Domain für Pages, dann Repo in `disroop-playground` umbenennen (Checkliste in `docs/KONZEPT_PLAYGROUND.md`).
 - [ ] (Umbau) Ordner schrittweise umbauen (Tabelle alt → neu in `docs/KONZEPT_PLAYGROUND.md`).
-- [ ] (Präsentation) Neue README und Konsolen-Startseite nach `docs/KONZEPT_PLAYGROUND.md`.
-- [ ] (Story) Animierte Übersichtszeichnung (Leiter + Architektur) für die Landingpage.
+- [x] (Präsentation) Neue README und Konsolen-Startseite nach `docs/KONZEPT_PLAYGROUND.md` — 2026-12-24. QR-Code folgt mit dem Handy-Controller.
+- [x] (Story) Animierte Übersichtszeichnung (Leiter + Architektur) für die Landingpage — 2026-12-24, vereinfacht als „Der Weg einer Bewegung“.
 - [ ] (Hosting) Relay-Hosting entscheiden (offene Frage im Konzept), Deployment in CI.
 
 ### IEC-62304-Gedankenspiel „Klasse C“ (User, 2026-11-08), siehe `devices/motion-one/regulatory/`
