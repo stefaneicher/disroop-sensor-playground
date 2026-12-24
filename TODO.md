@@ -54,7 +54,7 @@ Stand 2026-12-24: Ski läuft lokal mit simulierten Handys (`./project relay test
 - [x] (Umbau, 2026-12-24) Ordner schrittweise umbauen (Tabelle alt → neu in `docs/KONZEPT_PLAYGROUND.md`).
 - [x] (Präsentation) Neue README und Konsolen-Startseite nach `docs/KONZEPT_PLAYGROUND.md` — 2026-12-24. QR-Code folgt mit dem Handy-Controller.
 - [x] (Story) Animierte Übersichtszeichnung (Leiter + Architektur) für die Landingpage — 2026-12-24, vereinfacht als „Der Weg einer Bewegung“.
-- [ ] (Hosting) Relay-Hosting entscheiden (offene Frage im Konzept), Deployment in CI.
+- [ ] (Hosting) Entschieden (User, 2026-12-24): Google Cloud Run, Zürich. Skript `scripts/relay-deploy.sh` steht, Konto und erster Lauf offen, danach Adresse in `input/pad/relay.json`.
 
 ### IEC-62304-Gedankenspiel „Klasse C“ (User, 2026-11-08), siehe `hardware/motion-one/regulatory/`
 - [x] (Doku) SRS, SAD, SDD, SOUP, Risiko, Rückverfolgbarkeit, Lückenanalyse, Skill-Vorschläge und HTML-Seite mit Code-Links aus dem Code erstellt, 2026-11-08. Entwurf, nicht freigegeben. Am 2026-12-22 aus dem geschlossenen PR #2 zurückgeholt.

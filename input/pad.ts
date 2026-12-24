@@ -12,6 +12,7 @@ let ws: WebSocket | null = null;
 let playing = false;
 let screenOn = false;
 let take = false;
+let fresh = false; // started by the player, neutral position not sent yet
 let retry = 500;
 let sensors = false;
 let screenAngle = 0;
@@ -111,12 +112,15 @@ function connect(): void {
     if (m.type === 'ping') send({ type: 'pong', n: m.n });
     else if (m.type === 'buzz') navigator.vibrate?.(Math.min(400, Number(m.ms) || 0));
     else if (m.type === 'screen') {
-      const back = !screenOn && m.on === true;
       screenOn = m.on === true;
       retry = 500;
       take = true; // from now on a reconnect of this phone may replace its own old connection
       say(screenOn ? 'Verbunden' : 'Der Bildschirm ist weg, warte …', !screenOn);
-      if (back && playing) setTimeout(calibrate, 300); // the first sensor values need a moment
+      // only once: a reconnect in the middle of a turn must not change the neutral position
+      if (fresh && screenOn) {
+        fresh = false;
+        setTimeout(calibrate, 300); // the first sensor values need a moment
+      }
     }
   };
   mine.onclose = (e) => {
@@ -179,7 +183,7 @@ async function start(): Promise<void> {
   } catch { /* iPhone: turn it by hand */ }
   void keepAwake();
   screenAngle = angleNow();
-  playing = true;
+  playing = fresh = true;
   document.body.classList.add('playing');
   say('Verbinde …');
   connect();

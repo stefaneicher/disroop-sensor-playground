@@ -81,7 +81,7 @@ Bei 20 Leuten im Raum fahren alle gleichzeitig in einem Skicross-Rennen auf dem 
 
 ## Offene Fragen
 
-- Hosting des Relays: Fly.io, Cloud Run oder ein eigener Server? Was kostet es, und läuft es im disroop-Umfeld?
+- Hosting des Relays: **entschieden** (User, 2026-12-24), Google Cloud Run in Zürich, eine Instanz (`scripts/relay-deploy.sh`).
 - Reichen 60 Hz und die Handy-Sensorfusion für einen Tennis-Schwung, oder bleibt Tennis Thingy-exklusiv?
 - Halten Besucher das Handy hoch oder quer? Das entscheidet das Achsen-Mapping.
 - Wird Motion One später auch direkt per Web Bluetooth am Handy angebunden (Android Chrome)?

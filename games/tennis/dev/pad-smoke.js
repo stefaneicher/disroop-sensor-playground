@@ -30,6 +30,7 @@ async function open(url, width, height, mobile) {
   if (mobile) await page.send('Emulation.setTouchEmulationEnabled', { enabled: true });
   // this test is about control; the picture is checked by ski-smoke.js. Without drawing the game runs at full speed.
   await page.send('Page.addScriptToEvaluateOnNewDocument', { source: `for (const f of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced']) WebGL2RenderingContext.prototype[f] = () => {};` });
+  await page.send('Page.addScriptToEvaluateOnNewDocument', { source: `window.sockets = []; window.WebSocket = class extends WebSocket { constructor(...a) { super(...a); window.sockets.push(this); } };` });
   await page.send('Page.navigate', { url });
   page.js = async (expression) => {
     const { result, exceptionDetails } = await page.send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true, userGesture: true });
@@ -97,6 +98,9 @@ try {
   await touch('touchStart', 370);
   check(await ski.until(`window.ski.input().tuck > 0.9`), 'Finger halten ist die Hocke');
   await touch('touchEnd');
+  // connection lost in a turn: comes back by itself and keeps the neutral position
+  await pad.js(`window.hold.roll = 40; window.sockets.at(-1).close()`);
+  check((await pad.until(`window.sockets.length === 2 && document.getElementById('state').textContent === 'Verbunden'`)) && (await sleep(800), await ski.until(`window.ski.input().source === 'phone' && window.ski.input().steer > 0.9`, 3000)), 'nach einem Abbruch geht die Kurve weiter');
   await pad.js(`window.hold.roll = 25; document.getElementById('neutral').click()`);
   await sleep(600);
   check(await ski.until(`Math.abs(window.ski.input().steer) < 0.05`), 'Neutral stellen übernimmt die Haltung');
