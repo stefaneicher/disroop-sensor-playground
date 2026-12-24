@@ -2,7 +2,7 @@
 # ohne GUI. Bewusst getrennt vom Entwicklungs-Image (.devcontainer), damit Bridge-/App-CI schlank bleibt.
 # Versionen wie auf dem Windows-Rechner (KiCad 10, FreeCAD 1.1, Blender 5.2), damit Dateien austauschbar sind.
 # Bauen und benutzen: ./project hw image | ./project hw smoke | ./project hw sh
-FROM ubuntu:24.04
+FROM ubuntu:26.04
 
 ARG FREECAD_VERSION=1.1.4
 ARG BLENDER_SERIES=5.2
