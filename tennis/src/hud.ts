@@ -1,7 +1,7 @@
 /** HUD and menu DOM updates (German texts). */
 import type { Game, GameEvent, Timing } from './core/game.ts';
 import { pointLabel } from './core/scoring.ts';
-import type { Stroke } from './core/swing.ts';
+import type { Stroke } from '../../input/swing.ts';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string): T => {
   const el = document.getElementById(id);

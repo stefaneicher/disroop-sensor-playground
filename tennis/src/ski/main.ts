@@ -1,11 +1,11 @@
 /** Ski: Lauberhorn and Streif downhill, steered by tilting the Thingy:52 (roll = steer, nose down = tuck, shock = jump). */
 import * as THREE from 'three';
-import { MotionController } from '../core/controller.ts';
-import type { MotionFrame } from '../core/motion.ts';
-import { pitchDeg } from '../core/quat.ts';
+import { MotionController } from '../../../input/controller.ts';
+import type { MotionFrame } from '../../../input/motion.ts';
+import { pitchDeg } from '../../../input/quat.ts';
 import { showFps } from '../fps.ts';
 import { radialTexture } from '../gfx/textures.ts';
-import { MotionLink } from '../link.ts';
+import { MotionLink } from '../../../input/link.ts';
 import { COURSES } from './courses.ts';
 import { autopilot, newSkier, startSkier, stepSkier, type SkiInput, type SkierState, type World as PhysWorld } from './physics.ts';
 import { AlarmGate, checkSkiLimits, SKI_PITCH_DOWN_LIMIT_DEG, SKI_PITCH_UP_LIMIT_DEG, SKI_ROLL_LIMIT_DEG, type SkiLimitState } from './limits.ts';

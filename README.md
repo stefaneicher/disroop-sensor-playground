@@ -69,7 +69,8 @@ scripts/                bridge.sh, web.sh, tennis.sh, android.sh (Builds und Tes
 .devcontainer/          Toolchain-Image (Go, Node, JDK 21, Android SDK, Chromium)
 bridge/                 Go: thingy.exe (BLE, Decoder, Telemetrie, TUI, HTTP/SSE, Lied, NFC)
 bridge/web/             Web-Dashboard (ES-Module ohne Build-Step), Tests, Mock-Server
-tennis/                 Tennis: eigenes Spiel (TypeScript + three.js, kein Bundler), von der exe unter /tennis/ ausgeliefert
+input/                  Gemeinsame Steuerung der Spiele: Verbindung, Lage, Kalibrierung, Schwung
+tennis/                 Tennis und Ski: eigene Spiele (TypeScript + three.js, kein Bundler), von der exe unter /tennis/ ausgeliefert
 android/                Android-App (Kotlin, Compose) + reines Kotlin-Modul :protocol
 shared/                 chorus.json (Lied), telemetry.example.json (Beispiel-Snapshot)
 docs/                   Protokoll-Vertrag, Schema, Architektur, Anleitungen
@@ -79,8 +80,7 @@ build/                  Build-Ausgaben (nicht im Git)
 
 ## Motion One: aktueller Stand und Archiv
 
-PCB/Firmware liegen auf r4; die Mechanikquellen enthalten r5-Änderungen, aber noch
-keine gespeicherten r5-Prüfergebnisse. Verbindlich ist der
+PCB/Firmware liegen auf r4, das Gehäuse auf r5: digital geprüft, noch nicht gedruckt. Verbindlich ist der
 [Projektstand](devices/motion-one/management/PROJECT_STATE.md), visuell aufbereitet im
 [aktuellen Überblick](devices/motion-one/media/presentation/index.html).
 Die [V1-Baseline](devices/motion-one/releases/V1_BASELINE/VERIFIKATIONSMATRIX.md) und
@@ -106,7 +106,7 @@ Die Übersicht findest du in [docs/index.md](docs/index.md):
 - [Protokoll-Vertrag](docs/protocol.md)
 - [Tennis](docs/TENNIS.md) und [Ski](docs/SKI.md)
 - [Konzept des Playgrounds](docs/KONZEPT_PLAYGROUND.md)
-- READMEs der Bereiche: [bridge](bridge/README.md), [web](bridge/web/README.md), [tennis](tennis/README.md), [android](android/README.md)
+- READMEs der Bereiche: [bridge](bridge/README.md), [web](bridge/web/README.md), [input](input/README.md), [tennis](tennis/README.md), [android](android/README.md)
 
 ## Lizenz
 

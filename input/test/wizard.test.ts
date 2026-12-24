@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { MotionController } from '../src/core/controller.ts';
-import { axisAngle, mul, rotate } from '../src/core/quat.ts';
-import { CalibrationWizard, DriftMonitor, POSE_MS, STILL_MS, TILT_DEG, DONE_DELAY_MS, heading, levelled } from '../src/core/wizard.ts';
-import type { WizardInput } from '../src/core/wizard.ts';
+import { MotionController } from '../controller.ts';
+import { axisAngle, mul, rotate } from '../quat.ts';
+import { CalibrationWizard, DriftMonitor, POSE_MS, STILL_MS, TILT_DEG, DONE_DELAY_MS, heading, levelled } from '../wizard.ts';
+import type { WizardInput } from '../wizard.ts';
 
 const quiet = (t: number, extra: Partial<WizardInput> = {}): WizardInput => ({ t, gyro: [0, 0, 0], accel: [0, 0, 1], ...extra });
 

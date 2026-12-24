@@ -1,5 +1,11 @@
 # Journal
 
+## 2026-12-24 – Ordner-Umbau, Schritt 1: `input/`
+
+- Entscheid: vorerst keine eigene Domain, GitHub Pages reicht. Repo-Name bleibt deshalb, der Ordner-Umbau läuft trotzdem.
+- Verbindung, Lage, Kalibrierung und Schwung aus `tennis/src` nach `input/` verschoben, Tests mitgezogen. Tennis und Ski nutzen es gemeinsam. Der Einstieg im Build heisst neu `js/tennis/src/main.js`, die Adressen der Spiele sind gleich.
+- Bridge-Smoke misst die Dauer des Ereignis-Stroms, statt 3 s anzunehmen (`curl` brauchte lokal 3.3 s, 33 Ereignisse waren korrekt).
+
 ## 2026-12-24 – disroop Playground: Startseite als Konsole, neue README
 
 - `index.html` neu nach `docs/KONZEPT_PLAYGROUND.md`: Konsole mit Bildschirm und Kassetten (Demo läuft im Bildschirm), Controller-Leiter mit ehrlichem Stand, Weg der Bewegung, Making-of, Link für Firmen. Bilder in `tennis/static/vorschau/` und bei der Motion-One-Präsentation, beides veröffentlicht der Pages-Workflow schon.

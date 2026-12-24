@@ -12,8 +12,9 @@ und Architektur: [docs/TENNIS.md](../docs/TENNIS.md).
 
 | Ordner | Inhalt |
 |---|---|
-| `src/core/` | deterministischer Spielkern ohne three.js (Physik, Schwung, Regeln, CPU) |
-| `src/` | Browser: Szene, HUD, Audio, WebSocket-Link, `main.ts` |
+| `src/core/` | deterministischer Spielkern ohne three.js (Physik, Regeln, CPU) |
+| [`../input/`](../input/README.md) | gemeinsame Steuerung: Verbindung, Kalibrierung, Schwung |
+| `src/` | Browser: Szene, HUD, Audio, `main.ts` |
 | `static/` | `index.html` (Importmap), `style.css`, Logo |
 | `test/` | `node --test` Unit-Tests (`.ts` direkt per Type-Stripping) |
 | `dev/` | `build.js`, `smoke.js` (headless Chromium, Screenshot), `motion-rate.js`, `stats.ts` |

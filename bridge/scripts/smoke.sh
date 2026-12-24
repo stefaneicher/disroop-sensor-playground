@@ -42,10 +42,13 @@ poll 50 level '(.sound.mic_enabled | not) and .sound.level_dbfs == null' || fail
 [[ "$(mic '{"enabled":"yes"}')" == 400 ]] || fail "POST /api/mic with bad body not rejected"
 ok "POST /api/mic on/off/400"
 
-# The sim changes values every 100 ms; 10 Hz throttle → ≤ 31 events in 3 s. Lower bound kept low for loaded machines.
+# The sim changes values every 100 ms; 10 Hz throttle → one event per 100 ms, plus the first one and one of tolerance.
+# curl may overrun --max-time, so the limit follows the measured time. Lower bound kept low for loaded machines.
+T0="$(date +%s%3N)"
 N="$(curl -sN --max-time 3 "$BASE/api/stream" | grep -c '^event: telemetry' || true)"
-(( N >= 3 && N <= 32 )) || fail "SSE delivered $N telemetry events in 3 s (want 3..32)"
-ok "SSE: $N telemetry events in 3 s"
+MS=$(( $(date +%s%3N) - T0 )); MAX=$(( MS / 100 + 2 ))
+(( N >= 3 && N <= MAX )) || fail "SSE delivered $N telemetry events in $MS ms (want 3..$MAX)"
+ok "SSE: $N telemetry events in $MS ms"
 
 code="$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'Content-Type: application/json' -d '{"action":"play","volume":0}' "$BASE/api/song")"
 [[ "$code" == 202 ]] || fail "POST /api/song play → $code"

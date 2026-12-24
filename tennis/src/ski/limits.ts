@@ -1,5 +1,5 @@
 /** Wrist limits while holding the Thingy like handlebars; `rel` is the orientation relative to the calibrated neutral pose. */
-import { pitchDeg, rollDeg, type Quat } from '../core/quat.ts';
+import { pitchDeg, rollDeg, type Quat } from '../../../input/quat.ts';
 
 export const SKI_ROLL_LIMIT_DEG = 75;
 export const SKI_PITCH_UP_LIMIT_DEG = 70;

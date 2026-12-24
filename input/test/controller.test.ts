@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { MotionController } from '../src/core/controller.ts';
-import { axisAngle } from '../src/core/quat.ts';
-import type { MotionFrame } from '../src/core/motion.ts';
+import { MotionController } from '../controller.ts';
+import { axisAngle } from '../quat.ts';
+import type { MotionFrame } from '../motion.ts';
 
 const frame = (t: number, extra: Partial<MotionFrame> = {}): MotionFrame => ({ t, q: [1, 0, 0, 0], gyro: [0, 0, 0], accel: [0, 0, 1], button: false, ...extra });
 

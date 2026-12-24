@@ -39,7 +39,7 @@ diesem Ordner, auch im Devcontainer.
 | Bridge-Smoke | `./project bridge smoke` | [bridge/scripts/smoke.sh](../bridge/scripts/smoke.sh): siehe unten |
 | Web-Unit | `./project web unit` | `node --test bridge/web/test/` |
 | Web-Smoke | `./project web smoke` | [dev/smoke.js](../bridge/web/dev/smoke.js): Mock-Server + headless Chromium (CDP) |
-| Tennis | `./project tennis test` | Build, `tsc` strikt, `node --test tennis/test/`, Smoke im headless Chromium (Software-WebGL) |
+| Tennis | `./project tennis test` | Build, `tsc` strikt, `node --test` in `input/test/` und `tennis/test/`, Smoke im headless Chromium (Software-WebGL) |
 | Android | `./project android test` | `./gradlew test :app:lintDebug` (JUnit `:protocol` + `:app`, Lint mit `abortOnError`) |
 
 Einzelne Go-Tests im Container:

@@ -69,19 +69,20 @@ Thingy-Achsen: Z nach oben, für three.js wird `(w,x,y,z)` zu `(w,x,z,−y)`.
 ## Architektur
 
 ```
-Thingy ──BLE 100 Hz──▶ thingy.exe ──WebSocket /api/motion──▶ link.ts ──▶ core/controller.ts (Kalibrierung, Schwung, Taster)
+Thingy ──BLE 100 Hz──▶ thingy.exe ──WebSocket /api/motion──▶ input/link.ts ──▶ input/controller.ts (Kalibrierung, Schwung, Taster)
                                   ◀──POST /api/beep──────────           │
                                   ──GET /tennis/ (embed)──▶ Browser     ▼
                                                               core/game.ts (Physik, Regeln, CPU)  ──▶ scene.ts (three.js) + hud.ts + audio.ts
 ```
 
+- **`input/`**: gemeinsame Steuerung aller Spiele, siehe [input](../input/README.md): `link` (WebSocket mit Reconnect,
+  LIVE/SIM-Badge aus `/api/state`), `motion` (Frame-Parser), `quat`, `calibration`, `wizard`, `swing` (Schwungdetektor), `controller`.
 - **`tennis/src/core/`**: reiner, deterministischer TypeScript-Spielkern ohne three.js (Unit-Tests in `tennis/test/`):
-  `quat` · `motion` (Frame-Parser) · `calibration` · `swing` (Schwungdetektor) · `controller` · `physics`
+  `court` · `limits` · `physics`
   (Schwerkraft, Luftwiderstand, Magnus/Drall, Absprung, Netz, Bisektion für Zielschläge) · `scoring` · `cpu` · `game`
   (Zustandsmaschine Aufschlag → Rally → Punkt, Autopilot für Demo/Menü) · `rng`.
 - **`tennis/src/`**: Browser-Teil – `scene.ts` (Flutlicht-Platz, Schatten, ACES-Tonemapping, Ballspur, 3 Kameras,
-  devicePixelRatio ≤ 2), `hud.ts`, `audio.ts` (WebAudio: Schlag, Aufsprung, Netz, Publikum), `link.ts`
-  (WebSocket mit Reconnect, LIVE/SIM-Badge aus `/api/state`), `main.ts`.
+  devicePixelRatio ≤ 2), `hud.ts`, `audio.ts` (WebAudio: Schlag, Aufsprung, Netz, Publikum), `main.ts`.
 - **Kein Bundler:** `tsc` übersetzt nach `tennis/dist/js`, `three` (npm, Version fest) wird nach `dist/vendor/three` kopiert
   und per Importmap geladen – das Spiel läuft offline.
 - **Bridge:** `./project tennis build` kopiert `tennis/dist` nach `bridge/internal/tennisapp/dist`, das per `go:embed` in die

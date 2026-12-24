@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { axisAngle, conj, mul, rotate, rollDeg, toThree } from '../src/core/quat.ts';
+import { axisAngle, conj, mul, rotate, rollDeg, toThree } from '../quat.ts';
 
 const near = (a: number, b: number, eps = 1e-9) => assert.ok(Math.abs(a - b) < eps, `${a} != ${b}`);
 

@@ -66,7 +66,7 @@ Hinweis: Ein eigener Ordner `pipeline/` ist nicht sinnvoll. Devcontainer, GitHub
 | Heute | Neu | Bemerkung |
 |---|---|---|
 | `index.html` (Landingpage) | `console/index.html` | Pages-Workflow anpassen |
-| `tennis/src/link.ts`, `core/motion.ts`, `quat.ts`, `calibration.ts` | `input/` | Wird das Gesten-SDK, Tests ziehen mit |
+| `tennis/src/link.ts`, `core/` (`motion`, `quat`, `calibration`, `controller`, `swing`, `wizard`) | `input/` | **Erledigt 2026-12-24**, Tests sind mitgezogen |
 | `tennis/static/header.*` | `console/` | Gemeinsamer Header aller Spiele |
 | `tennis/` (ohne Ski) | `games/tennis/` | |
 | `tennis/src/ski/`, `tennis/static/ski/` | `games/ski/` | Eigenes `package.json` oder gemeinsamer Build |
@@ -81,6 +81,8 @@ Hinweis: Ein eigener Ordner `pipeline/` ist nicht sinnvoll. Devcontainer, GitHub
 ## Repo umbenennen: `disroop-sensor-playground` → `disroop-playground`
 
 Das ist schon einmal passiert (`disroop-thingy-arcade` → `disroop-sensor-playground`, 2026-11-07, siehe JOURNAL). Checkliste:
+
+**Entscheid 2026-12-24:** Vorerst keine eigene Domain, GitHub Pages reicht. Der Repo-Name bleibt deshalb, bis die Domain kommt.
 
 1. **Zuerst eine eigene Domain für Pages** (z. B. `play.disroop.ch`). GitHub leitet Repo-URLs nach einer Umbenennung weiter, **Pages-URLs aber nicht**. Mit eigener Domain bleiben QR-Codes, Folien und Links gültig.
 2. **Umbenennung in GitHub** (Settings → Repository name). Danach die Remotes lokal nachziehen: `git remote set-url origin …`.

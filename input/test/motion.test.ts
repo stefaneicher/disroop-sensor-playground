@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseFrame } from '../src/core/motion.ts';
-import { Calibration, steer } from '../src/core/calibration.ts';
-import { SwingDetector, speedKmh } from '../src/core/swing.ts';
-import { axisAngle, mul, type Quat, type Vec3 } from '../src/core/quat.ts';
+import { parseFrame } from '../motion.ts';
+import { Calibration, steer } from '../calibration.ts';
+import { SwingDetector, speedKmh } from '../swing.ts';
+import { axisAngle, mul, type Quat, type Vec3 } from '../quat.ts';
 
 test('parseFrame accepts the /api/motion JSON and rejects garbage', () => {
   const f = parseFrame('{"t":1000,"q":[1,0,0,0],"gyro":[1,2,3],"accel":[0,0,1],"button":true,"tap":{"dir":"x+","count":2}}');

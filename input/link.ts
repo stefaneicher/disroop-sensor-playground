@@ -1,5 +1,5 @@
 /** Connection to the bridge (or, inside the Android app, to the native BLE bridge `window.ThingyNative`): /api/motion (WebSocket), /api/state (source), /api/beep (hit feedback). */
-import { parseFrame, type MotionFrame } from './core/motion.ts';
+import { parseFrame, type MotionFrame } from './motion.ts';
 
 export type LinkStatus = 'connecting' | 'open' | 'closed';
 export type Source = 'ble' | 'sim' | null;

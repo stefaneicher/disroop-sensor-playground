@@ -7,7 +7,7 @@ import { CPU, cpuServe, cpuShot, type Difficulty, type ShotPlan } from './cpu.ts
 import { DT, launch, predictPoint, step, type Ball, type V3 } from './physics.ts';
 import { mulberry32, type Rng } from './rng.ts';
 import { newScore, scorePoint, servingSide, type Score } from './scoring.ts';
-import type { Side, Stroke } from './swing.ts';
+import type { Side, Stroke } from '../../../input/swing.ts';
 
 export const WINDOW = 0.25; // s, hit window around the ball arrival
 export const REACH = 1.5; // m, lateral racket reach of the player

@@ -26,7 +26,7 @@ Warum das wichtig ist:
 
 1. Das Spiel auf dem Bildschirm öffnet einen Raum beim Relay und zeigt den QR-Code mit `…/pad?room=K7Q2` und dem Code als Text.
 2. Das Handy öffnet die Pad-Seite. Ein Tipp holt die Sensor-Freigabe (iOS verlangt `DeviceMotionEvent.requestPermission()` nach einer Benutzergeste) und sperrt das Querformat.
-3. Das Handy schickt Frames im bestehenden `MotionFrame`-Format (siehe `tennis/src/core/motion.ts`, `docs/protocol.md`).
+3. Das Handy schickt Frames im bestehenden `MotionFrame`-Format (siehe `input/motion.ts`, `docs/protocol.md`).
 4. Der Bildschirm bekommt die Frames über dieselbe `MotionLink`-Schnittstelle wie vom Thingy, nur mit der neuen Quelle `phone`.
 
 ## Technik

@@ -1,0 +1,6 @@
+{
+  "name": "playground-input",
+  "private": true,
+  "type": "module",
+  "description": "Gemeinsame Steuerung der Spiele: Verbindung, Lage, Kalibrierung, Schwung. Gebaut und geprüft über ./project tennis"
+}
