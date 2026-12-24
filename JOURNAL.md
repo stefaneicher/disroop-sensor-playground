@@ -1,5 +1,13 @@
 # Journal
 
+## 2026-12-25 – Lauberhorn mit echtem Gelände, Sensoren und Motion One auf der Webseite, v0.4.0
+
+- Ski: Das Lauberhorn folgt der echten Rennlinie. Höhen, Wald, 822 Gebäude, Wengernalpbahn und drei Sessellifte kommen aus offenen Daten von swisstopo und OpenStreetMap (`games/ski/dev/terrain.mjs`). Eiger, Mönch und Jungfrau stehen in ihrer echten Richtung.
+- Ski-Physik: In Kurven, die enger sind als der Kantengriff erlaubt, driften die Ski und verlieren Tempo. Der Autopilot fährt das Lauberhorn in 136,5 s ohne Sturz und trifft alle 52 Tore (Rekord 142,6 s).
+- Startseite: dritter Platz «Sensoren» öffnet das Dashboard mit simulierten Werten, die Karten Thingy:52 und Motion One sind anklickbar.
+- Motion-One-Seite neu: 3D-Modell zum Drehen und Auseinanderziehen aus den r5-Gehäusedaten, Blockschaltbild, Leiterplatte mit erklärten Bauteilen, drei Kurven aus den ngspice-Simulationen. Offene Punkte bleiben sichtbar.
+- Kopfzeile der Spiele: In schmalen Fenstern überlappte die Navigation den Spielstand.
+
 ## 2026-12-24 – Review des ganzen Projekts und Aufräumen
 
 - Review aus sieben Rollen in `docs/REVIEW_2026-12-24.md`, Mission, Ziele und Anforderungen neu in `docs/MISSION.md`.

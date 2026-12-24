@@ -14,6 +14,11 @@ mkdir -p "$OUT/docs/img"
 cp docs/DATEI_AUDIT.html docs/sensoren.html "$OUT/docs/"
 cp docs/img/dashboard.png "$OUT/docs/img/"
 cp -r games/tennis/dist "$OUT/tennis/static"
+# Dashboard mit simulierten Werten; auf einem frischen Checkout (CI) erst bauen
+if [[ ! -f hardware/thingy-bridge/web/static/js/app.js || ! -d hardware/thingy-bridge/web/static/vendor/three ]]; then
+  (cd hardware/thingy-bridge/web && npm ci --no-audit --no-fund && npm run build && node dev/vendor.js)
+fi
+node scripts/sensoren-seite.mjs "$OUT/sensoren"
 cp -r hardware/motion-one/media/presentation "$OUT/devices/motion-one/media/presentation"
 node scripts/kids-catalog.mjs
 cp -r console/kinder "$OUT/console/kinder"

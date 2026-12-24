@@ -83,12 +83,16 @@ export function stepSkier(w: World, k: SkierState, input: SkiInput, dt: number):
   const c = (C_STAND + (C_TUCK - C_STAND) * tuck) * (tr.def.drag ?? 1);
   const carve = k.air ? 0 : 0.35 * Math.abs(input.steer) * Math.min(1, k.v / 25) + 2.2 * (1 - Math.cos(k.psi));
   let a = G * sinT - MU * G - c * k.v * k.v - carve;
+  // bend tighter than the edges can hold at this speed: the skis drift and scrub off speed
+  const over = Math.abs(p.curv) * k.v * k.v - A_LAT;
+  const drift = !k.air && over > 0 && input.steer * p.curv > 0 ? Math.min(1, Math.abs(input.steer) * 1.3) : 0;
+  a -= drift * Math.min(9, 2 + over);
   if (k.s < 6 && k.v < 6) a += 3.5; // start push
   k.v = Math.max(0, k.v + a * dt);
   k.maxV = Math.max(k.maxV, k.v);
 
   // steering: heading relative to the piste
-  const rateMax = Math.min(1.1, A_LAT / Math.max(k.v, 6));
+  const rateMax = Math.min(1.1, (A_LAT * (1 + 0.45 * drift)) / Math.max(k.v, 6));
   const control = k.air ? 0.25 : 1;
   k.psi += (input.steer * rateMax * control - p.curv * k.v * Math.cos(k.psi)) * dt;
   k.psi = Math.max(-1.25, Math.min(1.25, k.psi));
@@ -177,7 +181,8 @@ export function autopilot(w: World, k: SkierState, skill = 1): SkiInput {
   const rateMax = Math.min(1.1, A_LAT / Math.max(k.v, 6));
   const ff = (p.curv * k.v) / rateMax;
   const ahead = w.track.sampleAt(Math.min(w.track.length, k.s + k.v * 1.2));
-  const target = Math.max(-1, Math.min(1, -ahead.curv * 400)) * p.width * 0.15;
+  const gate = w.gates[k.nextGate];
+  const target = gate && gate.s - k.s < 80 ? gate.offset : 0;
   const desired = Math.max(-0.5, Math.min(0.5, (target - k.d) * 0.04));
   const steer = ff + (desired - k.psi) * 3.5 * skill;
   const bendy = Math.abs(ahead.curv) * k.v > 0.25;

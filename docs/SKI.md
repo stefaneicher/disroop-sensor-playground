@@ -23,18 +23,24 @@ Knopf lang drücken kalibriert die Neutrallage. Unten links steht die Bildrate u
 
 | | Lauberhorn (Wengen) | Streif (Kitzbühel) |
 |---|---|---|
-| Länge | 4480 m | 3312 m |
+| Länge | 4480 m (im Spiel 3850 m waagrecht gemessen, entlang der Pistenmitte) | 3312 m |
 | Höhendifferenz | 1028 m | 860 m |
 | Rekord | 2:22,58 | 1:51,58 |
 | Schlüsselstellen | Russisprung, Hundschopf, Minsch-Kante, Canadian Corner, Kernen-S, Wasserstation (Tunnel), Hanneggschuss, Silberhornsprung, Österreicherloch, Ziel-S, Zielsprung | Mausefalle, Karussell, Steilhang, Brückenschuss, Gschöss, Alte Schneise, Seidlalmsprung, Lärchenschuss, Hausbergkante, Traverse, Zielschuss |
 | Umgebung | Eiger, Mönch, Jungfrau, Sessellift „Wixi“ beim Start, Wengernalpbahn | Wilder Kaiser, Hahnenkammbahn |
 
-Die Positionen der Schlüsselstellen sind aus Pistenplänen geschätzt. Der Hundschopf ist im Spiel 10 m breit (real deutlich enger), damit er spielbar bleibt.
-Quellen: Wikipedia (Lauberhornrennen, Streif), Kitzbüheler Ski Club (Rennstrecke Streif, PDF), bergbahnen.org (Wixi).
+**Lauberhorn: echtes Gelände.** Linie, Höhen, Wald, 822 Gebäude, die Wengernalpbahn und drei Sessellifte stammen aus offenen Geodaten (swisstopo, OpenStreetMap). Die Linie weicht höchstens 16 m von der Karte ab, weil enge Ecken zu fahrbaren Bögen geglättet sind. Die Schlüsselstellen liegen auf ihrer veröffentlichten Höhe, ein Test prüft das auf 14 m genau. Eiger, Mönch und Jungfrau stehen in ihrer echten Himmelsrichtung.
+
+Pistenbreiten sind mit Luftbild und Karte geschätzt, veröffentlicht sind nur drei: Hundschopf 5 m (im Spiel 9 m), Alpweg 3 m (im Spiel 7 m), Wasserstation 9 m.
+
+**Streif:** Die Positionen der Schlüsselstellen sind aus Pistenplänen geschätzt, das Gelände ist frei gestaltet.
+Quellen: © swisstopo (swissALTI3D, swissTLM3D), © OpenStreetMap-Mitwirkende (ODbL), lauberhorn.ch, bluewin.ch, Wikipedia (Lauberhornrennen, Streif), Kitzbüheler Ski Club (Rennstrecke Streif, PDF), bergbahnen.org (Wixi).
 
 ## Technik
 
 - Physik (`physics.ts`): Hangabtrieb, Gleitreibung `MU = 0.02`, Luftwiderstand stehend/Hocke, Schwung kostet Tempo, Sprünge an Kanten. Kalibriert auf Siegerzeiten (Autopilot-Test in `games/tennis/test/ski.test.ts`).
+- Gelände (`terrain.ts`, erzeugt mit `node games/ski/dev/terrain.mjs`): Höhenraster 8 m über 4 × 4 km, in Kacheln mit drei Feinheitsstufen; die Piste liegt als feines Band darin.
+- Physik in engen Kurven: Reicht der Kantengriff nicht, driften die Ski und verlieren Tempo.
 - Welt (`world.ts`): Gelände entlang der Mittellinie, Bäume, Netze, Tore, Zuschauer, Lifte, Tunnel.
 - Kulisse (`scenery.ts`): echte Berge aus Höhendaten (Berner Alpen, Wilder Kaiser), Fels/Schnee/Wald nach Hang und Höhe, dazu ein Himmelsfoto, das auch das Licht liefert.
 - Material (`materials.ts`): Schnee, Fels und Tannen aus Fotos. Quellen und Lizenzen: [games/ski](../games/ski/README.md).

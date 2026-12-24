@@ -1,6 +1,8 @@
 # Präsentationen
 
-**Aktueller Einstieg:** [Projektüberblick](index.html), abgeglichen am 2026-11-13.
+**Aktueller Einstieg:** [Projektüberblick](index.html), abgeglichen am 2026-12-24. 3D-Modell und Kurven
+(`modell.bin`, `modell.json`, `simulation.json`) erzeugt `node hardware/motion-one/scripts/presentation.mjs` aus den
+STL- und ngspice-Dateien; `platine-*.webp` sind Renderings aus der KiCad-Datei (`kicad-cli pcb render`).
 Verbindlicher Status: [PROJECT_STATE.md](../../management/PROJECT_STATE.md).
 Die folgenden datierten Seiten bleiben als historische Dokumente erreichbar.
 

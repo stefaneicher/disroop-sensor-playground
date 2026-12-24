@@ -3,64 +3,347 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Motion One · Aktueller Projektstand</title>
+<title>Motion One · eigener Controller</title>
+<meta name="description" content="Motion One zum Drehen und Auseinanderziehen: Gehäuse, Leiterplatte, Schaltung und Simulationen eines von KI entworfenen Bewegungs-Controllers.">
 <style>
-:root{color-scheme:dark;--bg:#111827;--card:#1f2937;--line:#374151;--lime:#a3e635;--teal:#2aa5a1;--muted:#aab5c2;--warn:#fbbf24}
-*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:#f9fafb;font:16px/1.6 Inter,system-ui,sans-serif}
-main{max-width:1080px;margin:auto;padding:56px 24px}h1{font-size:clamp(2.4rem,7vw,4.7rem);line-height:1.04;letter-spacing:-.04em;margin:20px 0}h1 span,a{color:var(--lime)}
-h2{font-size:1.7rem;margin:0 0 14px}h3{margin:0 0 8px}p{margin:8px 0}section{margin-top:38px}a,code{overflow-wrap:anywhere}
-.badge{display:inline-block;padding:4px 11px;border:1px solid var(--line);border-radius:30px;color:var(--lime);font-size:.8rem}
-.lead,.muted{color:var(--muted)}.lead{max-width:820px;font-size:1.15rem}.notice,.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
-.notice{border-left:4px solid var(--warn);margin-top:22px}.notice strong,.status{color:var(--warn)}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.card small{color:var(--teal);font-weight:700}
-.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px}table{width:100%;border-collapse:collapse;text-align:left}th,td{padding:13px;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}th{background:var(--card);color:var(--muted)}tr:last-child td{border-bottom:0}
-nav{display:flex;flex-wrap:wrap;gap:12px}nav a{background:var(--card);padding:9px 13px;border:1px solid var(--line);border-radius:9px}
-footer{margin-top:42px;padding-top:18px;border-top:1px solid var(--line);color:var(--muted);font-size:.85rem}
-@media(max-width:680px){main{padding:32px 16px}.grid{grid-template-columns:1fr}td,th{padding:9px}}
+:root{color-scheme:dark;--bg:#111827;--deep:#0b1120;--card:#1f2937;--line:#374151;--lime:#a3e635;--teal:#4fc3bf;--txt:#f9fafb;--mut:#aab5c2;--warn:#fbbf24}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.55}
+a{color:var(--lime)}p{margin:0}
+:focus-visible{outline:3px solid var(--lime);outline-offset:3px}
+.wrap{max-width:1120px;margin-inline:auto;padding-inline:24px}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px 16px;flex-wrap:wrap;padding-block:22px}
+header .marke{font-weight:700;color:var(--txt);text-decoration:none}
+header nav{display:flex;gap:8px 20px;font-size:.92rem;flex-wrap:wrap}
+header nav a{color:var(--mut);text-decoration:none}header nav a:hover,header nav a[aria-current]{color:var(--txt)}
+h1{font-size:clamp(2.2rem,6vw,3.8rem);line-height:1.05;letter-spacing:-.03em;margin:12px 0 12px}
+h2{font-size:clamp(1.5rem,3.4vw,2.1rem);line-height:1.15;letter-spacing:-.02em;margin:0 0 10px;text-wrap:balance}
+h3{margin:0;font-size:1.05rem}
+section{padding-block:34px}
+.lead{max-width:62ch;color:var(--mut);font-size:1.1rem}
+button{font:inherit;cursor:pointer}
+.schalter{display:flex;gap:8px;flex-wrap:wrap}
+.schalter button{background:var(--card);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:9px 14px;min-height:42px}
+.schalter button[aria-pressed=true]{border-color:var(--lime);background:#26331a}
+/* model */
+.buehne{position:relative;margin-top:22px;border-radius:20px;overflow:hidden;background:radial-gradient(ellipse at 50% 35%,#33425a,#131c2d 72%);height:min(64vh,560px)}
+.buehne canvas{display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab}.buehne canvas:active{cursor:grabbing}
+.buehne img{width:100%;height:100%;object-fit:contain}
+.pult{display:flex;gap:14px 26px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.pult label{display:flex;gap:12px;align-items:center;flex:1 1 300px;font-weight:600}
+.pult input{flex:1;accent-color:var(--lime);height:30px}
+.teile{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:2px 26px;margin-top:16px}
+.teile button{display:flex;gap:10px;align-items:baseline;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);color:var(--txt);padding:11px 2px}
+.teile i{width:12px;height:12px;border-radius:3px;flex:none;align-self:center}
+.teile small{display:none;color:var(--mut);font-size:.9rem}
+.teile button[aria-pressed=true]{color:var(--lime)}
+.teiltext{min-height:3.2em;margin-top:12px;color:var(--mut)}
+/* steps */
+.weg{list-style:none;margin:22px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:26px 34px}
+.weg b{display:block;font-size:2.1rem;line-height:1.1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.weg h3{margin-top:4px}.weg p{color:var(--mut);margin-top:4px;font-size:.97rem}
+.weg .offen b{color:var(--warn)}
+/* schematic */
+.schema{overflow-x:auto;margin-top:20px;background:var(--deep);border-radius:18px;padding:14px}
+.schema svg{display:block;min-width:820px;width:100%;height:auto}
+.schema .b rect{fill:var(--card);stroke:var(--line);stroke-width:1.5}
+.schema .b text{fill:var(--txt);font-size:15px;font-weight:650}.schema .b .k{fill:var(--mut);font-size:12.5px;font-weight:400}
+.schema .p{stroke:var(--warn);stroke-width:2.5;fill:none}.schema .d{stroke:var(--teal);stroke-width:2.5;fill:none}
+.schema .l{fill:var(--mut);font-size:12.5px}
+.leg{display:flex;gap:20px;flex-wrap:wrap;color:var(--mut);font-size:.92rem;margin-top:10px}.leg i{display:inline-block;width:22px;height:3px;vertical-align:middle;margin-right:7px}
+/* board */
+.platine{position:relative;margin-top:18px;overflow-x:auto;background:var(--deep);border-radius:18px;padding:18px}
+.platine>div{position:relative;min-width:720px}
+.platine img{display:block;width:100%;height:auto}
+.punkt{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:2px solid #fff;background:#111827e6;color:#fff;font-weight:800;font-size:.85rem;padding:0;display:grid;place-items:center}
+.punkt:hover,.punkt[aria-pressed=true]{background:var(--lime);color:#132003;border-color:#132003}
+.bauteil{margin-top:12px;min-height:3.4em}.bauteil b{color:var(--lime)}
+/* simulation */
+.sim{margin-top:18px;background:var(--deep);border-radius:18px;padding:20px}
+.sim .erg{font-size:1.25rem;font-weight:700;margin-top:8px}
+.sim figure{margin:18px 0 0}.sim figcaption{display:flex;justify-content:space-between;gap:12px;font-size:.95rem;color:var(--mut)}
+.sim figcaption output{white-space:nowrap;color:var(--txt);font-variant-numeric:tabular-nums;font-weight:650}
+.sim svg{display:block;width:100%;height:118px;touch-action:pan-y}
+.sim .gr{stroke:var(--line);stroke-width:1}.sim .ku{fill:none;stroke:var(--teal);stroke-width:2;vector-effect:non-scaling-stroke;stroke-linejoin:round}.sim .fa{stroke:var(--mut);stroke-width:1}
+.sim text{fill:var(--mut);font-size:12px}
+.hinweis{border-left:4px solid var(--warn);background:var(--card);border-radius:0 14px 14px 0;padding:16px 20px}
+.hinweis b{color:var(--warn)}
+details{border-top:1px solid var(--line)}details:last-of-type{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;padding:14px 0;font-weight:650}
+.tab{overflow-x:auto;margin-bottom:18px}table{width:100%;min-width:680px;border-collapse:collapse;font-size:.95rem}th,td{text-align:left;vertical-align:top;padding:10px 12px 10px 0;border-bottom:1px solid var(--line)}th{color:var(--mut)}
+.links{margin:0 0 18px;padding-left:18px}.links li{margin:5px 0}
+footer{border-top:1px solid var(--line);padding-block:24px 40px;color:var(--mut);font-size:.9rem;margin-top:20px}
+@media(max-width:560px){.buehne{height:52vh}.sim{padding:16px 14px}}
 </style>
 </head>
-<body><main>
-<header>
-<nav aria-label="Seiten"><a href="../../../../">Spielen</a><a href="../../../../projekt.html">Projekt</a></nav>
-<p style="margin-top:28px"><span class="badge">Stand 24. Dezember 2026 · PARTIAL</span></p>
-<h1>Motion One.<br><span>Entwurf, nicht Freigabe.</span></h1>
-<p class="lead">Ein geplanter Einhand-Motion-Controller mit Thingy-kompatiblem BLE-Profil.
-Leiterplatte und Firmware liegen auf Revision r4, das Gehäuse auf r5.
-Alles ist digital geprüft, gebaut ist noch nichts.</p>
-<div class="notice"><strong>Keine Fertigungs- oder Betriebsfreigabe.</strong> Hardwaretests sind
-NOT RUN. Nach letztem dokumentiertem Stand wurde nichts bestellt, gedruckt oder geflasht.
-Alte Renderings, Preise und eingebettete 3D-Modelle sind keine r5-Belege.</div>
-</header>
-<section><h2>Was vorliegt und was fehlt</h2>
-<div class="tablewrap"><table>
-<thead><tr><th>Bereich</th><th>Was vorliegt</th><th>Was noch fehlt</th></tr></thead>
-<tbody>
-<tr><td>PCB · r4 / Schaltplan r4-C</td><td>Gespeicherter Netzlistenvergleich, ERC- und DRC-Belege; optionale UI-Platine separat.</td><td>Drehung der Bauteile in der Vorschau des Bestückers; elektrische Prüfung am Muster.</td></tr>
-<tr><td>Firmware · r4</td><td>69 Host-Tests ohne Fehler und Pinchecks; sie laufen bei jeder Änderung in der CI.</td><td>SPI, BLE, Aktoren und Flashweg an echter Hardware NOT RUN.</td></tr>
-<tr><td>Mechanik · r5</td><td>Neu gebaut am 24.12.: 0 Kollisionen, Wände mindestens 1,0 mm (eine Stelle am Lippenende 0,78 mm), Druckdaten ohne Warnung. <small>SIMULATION: collision_r5, wall_schnitt_r5, final_checks_r5</small></td><td>Druck, Messung der Toleranzen und Passprobe NOT RUN.</td></tr>
-<tr><td>Beschaffung</td><td>Preise und Lager geprüft am 24.12.: rund 250 USD für 5 und 360 USD für 10 Geräte. <small>ANNAHME, siehe sourcing/ANGEBOTE_V1.md</small></td><td>Verbindliches Total erst nach dem Hochladen beim Bestücker.</td></tr>
-<tr><td>Release · r4-Snapshot</td><td>V1_BASELINE mit Manifest, PDFs, Renderings und bekannten Widersprüchen.</td><td>Keine automatische Aktualisierung auf r5 und keine pauschale Hardwarefreigabe.</td></tr>
-</tbody></table></div></section>
-<section><h2>Die entscheidenden offenen Befunde</h2><div class="grid">
-<article class="card"><small>NOT RUN · DRUCK</small><h3>Toleranzen am Druck messen</h3><p>Die r5-Passungen stimmen in der Simulation. Ob Lippe, Nut und Schieber auch gedruckt passen, zeigt erst der Toleranzkörper.</p><p class="muted">SIMULATION: Lippenspiel mindestens 0,257 mm.</p></article>
-<article class="card"><small>PARTIAL · PROVENIENZ</small><h3>Manifest der V1-Baseline klären</h3><p>Das Manifest der historischen V1-Baseline passt nicht zu allen Dateien darin. Es wird nicht nachträglich angepasst, die Ursache ist offen.</p><p class="muted">BERECHNUNG: SHA-256-Abgleich durch scripts/audit-files.mjs.</p></article>
-<article class="card"><small>PARTIAL · DOKUMENTATION</small><h3>Ältere Unterlagen bleiben erkennbar</h3><p>r3-Präsentation, PCB-r3-Bilder, r4-Erweiterungsvorschlag und Fertigungsvergleich bleiben als historische Dokumente zugänglich.</p><p class="muted">Preise, Bestand und Laufzeitrechnungen sind keine aktuellen Angebote oder Messungen.</p></article>
-<article class="card"><small>NOT RUN · MUSTER</small><h3>Digital ist nicht physisch getestet</h3><p>Laden, Temperatur, Passung, Ergonomie, BLE-Latenz und Fallfestigkeit müssen am Muster nachgewiesen werden.</p><p class="muted">Keine neue Messung oder Bestellfreigabe aus diesem Statusabgleich.</p></article>
-</div></section>
-<section><h2>Verbindlicher Stand und Belege</h2><nav aria-label="Aktuelle Belege">
-<a href="https://github.com/stefaneicher/disroop-sensor-playground/blob/main/hardware/motion-one/management/PROJECT_STATE.md">Verbindlicher Projektstand</a>
-<a href="../../../../docs/DATEI_AUDIT.html">Dateiaudit · alle Projektpfade</a>
-<a href="https://github.com/stefaneicher/disroop-sensor-playground/blob/main/hardware/motion-one/releases/V1_BASELINE/BEKANNTE_WIDERSPRUECHE.md">Baseline-Widersprüche</a>
-<a href="https://github.com/stefaneicher/disroop-sensor-playground/blob/main/hardware/motion-one/logs/fw-pinmap/unit-tests.log">Firmware-Testlog</a>
-<a href="https://github.com/stefaneicher/disroop-sensor-playground/blob/main/hardware/motion-one/electronics/exports/pruefbelege_schaltplan_r4/hierarchy-integration.json">PCB-Integrationsbeleg</a>
-</nav></section>
-<section><h2>Historisches Archiv</h2><p class="muted">Bewusst unveränderte Fachinhalte früherer Entwicklungsstände; nicht als aktuellen Bau- oder Bestellstand verwenden.</p>
-<nav aria-label="Historische Dokumente">
-<a href="ZWISCHENBERICHT_2026-11-08_r3.html">Zwischenbericht r3 · 08.11.</a>
-<a href="pcb_r3/">PCB-Präsentation r3</a>
-<a href="erweiterung_r4/">Erweiterung r4 · damaliger Vorschlag</a>
-<a href="GEHAEUSE_FERTIGUNG_SLS_2026-11-08.html">SLS-Vergleich · 08.11.</a>
-</nav></section>
-<footer>Gestaltung aus der bestehenden Playground-Startseite (Grau/Lime/Teal).
-Statusquelle: management/PROJECT_STATE.md. <a href="../../../../">Zur Startseite</a></footer>
-</main></body></html>
+<body>
+<header class="wrap"><a class="marke" href="../../../../">disroop Playground</a><nav aria-label="Seiten"><a href="../../../../">Spielen</a><a href="../../../../projekt.html">Projekt</a><a href="./" aria-current="page">Motion One</a><a href="https://github.com/stefaneicher/disroop-sensor-playground/tree/main/hardware/motion-one">Quellcode</a></nav></header>
+<main>
+
+<div class="wrap">
+<h1>Motion One</h1>
+<p class="lead">Ein eigener Controller für die Hand, von KI entworfen: Schaltung, Leiterplatte, Firmware und Gehäuse. Modell, Platine und Kurven stammen aus den echten Konstruktionsdaten. Gebaut ist er noch nicht.</p>
+<div class="buehne" id="buehne"><img src="motion-one.webp" alt="Render des Gehäuses von Motion One" id="ersatz"></div>
+<div class="pult"><label>Zu <input type="range" id="auf" min="0" max="100" value="0" aria-label="Auseinanderziehen"> Offen</label>
+<div class="schalter"><button type="button" id="durch" aria-pressed="false">Gehäuse durchsichtig</button><button type="button" id="dreh" aria-pressed="true">Dreht sich</button></div></div>
+<div class="teile" id="teile"></div>
+<p class="teiltext" id="teiltext" aria-live="polite">Ziehen dreht das Modell. Wähle ein Teil, um es hervorzuheben.</p>
+</div>
+
+<section class="wrap">
+<h2>Von der Anforderung zur Fertigungsdatei</h2>
+<p class="lead">Jeder Schritt hat ein Ergebnis, das sich nachprüfen lässt.</p>
+<ol class="weg">
+<li><b>43</b><h3>Anforderungen</h3><p>Zum Beispiel: Bewegung 100-mal pro Sekunde senden und mit einer Akkuladung mindestens 6 Stunden spielen.</p></li>
+<li><b>19</b><h3>Entscheide</h3><p>Funkmodul, Bewegungssensor, Lader, Gehäusematerial: jeder mit Alternativen und Begründung.</p></li>
+<li><b>60</b><h3>Bauteile auf vier Lagen</h3><p>Schaltplan und Leiterplatte stimmen überein, die elektrische Regelprüfung meldet keinen Fehler.</p></li>
+<li><b>69</b><h3>Firmware-Tests</h3><p>Sie laufen am PC, bei jeder Änderung automatisch. Getestet sind Funkprotokoll, Lageberechnung und Motorsteuerung.</p></li>
+<li><b>0</b><h3>Kollisionen im Gehäuse</h3><p>16 Teilepaare gegeneinander gerechnet. Die Wände sind mindestens 1,0 mm dick, an einer kurzen Stelle 0,78 mm.</p></li>
+<li class="offen"><b>offen</b><h3>Erstes Muster</h3><p>Drucken, bestücken, einschalten. Erst dann zeigt sich, ob die Rechnung stimmt.</p></li>
+</ol>
+</section>
+
+<section class="wrap">
+<h2>So ist die Schaltung aufgebaut</h2>
+<p class="lead">Strom kommt vom Akku oder vom USB-Kabel, Bewegung geht per Bluetooth hinaus.</p>
+<div class="schema" tabindex="0" role="region" aria-label="Blockschaltbild"><svg viewBox="0 0 1000 400" role="img" aria-label="USB-C speist den Lader und die Umschaltung. Akku mit Schutzschaltung. Der Spannungsregler versorgt Funkmodul und Bewegungssensor mit 3,3 Volt. Der Sensor liefert Daten per SPI an das Funkmodul, das LED, Summer und Motor steuert und per Bluetooth sendet.">
+<path class="p" d="M170 65H230M360 65H420M295 100V165M170 200H230M360 200C392 200 390 65 420 65M550 65H610M740 65C770 65 772 120 772 160"/>
+<path class="p" d="M675 100V140H465V235"/>
+<path class="d" d="M550 265H610V205H690M854 160V100M854 250V300M170 340H650V235H690"/>
+<g class="b">
+<g><rect x="30" y="30" width="140" height="70" rx="12"/><text x="46" y="60">USB-C</text><text class="k" x="46" y="82">laden und aufspielen</text></g>
+<g><rect x="230" y="30" width="130" height="70" rx="12"/><text x="246" y="60">Lader</text><text class="k" x="246" y="82">TP4056</text></g>
+<g><rect x="30" y="165" width="140" height="70" rx="12"/><text x="46" y="195">Akku</text><text class="k" x="46" y="217">LiPo, 500 mAh</text></g>
+<g><rect x="230" y="165" width="130" height="70" rx="12"/><text x="246" y="195">Akkuschutz</text><text class="k" x="246" y="217">DW01A, FS8205A</text></g>
+<g><rect x="420" y="30" width="130" height="70" rx="12"/><text x="436" y="60">Umschaltung</text><text class="k" x="436" y="82">USB oder Akku</text></g>
+<g><rect x="610" y="30" width="130" height="70" rx="12"/><text x="626" y="60">Regler</text><text class="k" x="626" y="82">XC6206, 3,3 V</text></g>
+<g><rect x="380" y="235" width="170" height="80" rx="12"/><text x="396" y="268">Bewegungssensor</text><text class="k" x="396" y="291">ICM-45686, 6 Achsen</text></g>
+<g><rect x="690" y="160" width="180" height="90" rx="12" style="stroke:var(--lime)"/><text x="708" y="196">Funkmodul</text><text class="k" x="708" y="219">E73 mit nRF52840</text></g>
+<g><rect x="790" y="30" width="180" height="70" rx="12"/><text x="806" y="60">Bluetooth LE</text><text class="k" x="806" y="82">Sprache des Thingy:52</text></g>
+<g><rect x="740" y="300" width="230" height="65" rx="12"/><text x="756" y="328">LED, Summer, Motor</text><text class="k" x="756" y="350">Rückmeldung an den Spieler</text></g>
+<g><rect x="30" y="295" width="140" height="70" rx="12"/><text x="46" y="325">Taste</text><text class="k" x="46" y="347">unter dem Daumen</text></g>
+</g>
+<text class="l" x="560" y="257">SPI</text></svg></div>
+<p class="leg"><span><i style="background:var(--warn)"></i>Strom</span><span><i style="background:var(--teal)"></i>Daten und Signale</span><a href="https://github.com/stefaneicher/disroop-sensor-playground/blob/main/hardware/motion-one/electronics/exports/SCHALTPLAN_r4.pdf">Vollständiger Schaltplan (PDF)</a></p>
+</section>
+
+<section class="wrap">
+<h2>Die Leiterplatte</h2>
+<p class="lead">70 × 25 mm. Tippe auf eine Nummer.</p>
+<div class="schalter" style="margin-top:14px"><button type="button" data-seite="oben" aria-pressed="true">Vorderseite</button><button type="button" data-seite="unten" aria-pressed="false">Rückseite</button></div>
+<div class="platine" tabindex="0" role="region" aria-label="Leiterplatte"><div id="platine"><img src="platine-oben.webp" alt="Vorderseite der Leiterplatte, gerendert aus den KiCad-Daten" width="1600" height="590"></div></div>
+<p class="bauteil" id="bauteil" aria-live="polite"></p>
+<p class="leg">Gerendert aus den KiCad-Daten, Stand r4. Teile ohne 3D-Modell erscheinen als Lötflächen.</p>
+</section>
+
+<section class="wrap">
+<h2>Simuliert, bevor es Material kostet</h2>
+<p class="lead">Drei kritische Momente der Stromversorgung, gerechnet mit ngspice.</p>
+<div class="schalter" id="faelle" style="margin-top:14px"></div>
+<div class="sim" id="sim"></div>
+</section>
+
+<section class="wrap">
+<h2>Was noch fehlt</h2>
+<div class="hinweis"><b>Keine Freigabe zum Bauen.</b> Nach letztem dokumentiertem Stand wurde nichts bestellt, gedruckt oder geflasht. Laden, Temperatur, Passung, Funkverzögerung und Sturzfestigkeit muss ein echtes Muster zeigen. Fünf Geräte kosten geschätzt rund 250 USD, zehn rund 360 USD.</div>
+<div style="margin-top:26px">
+<details><summary>Stand je Bereich</summary><div class="tab"><table>
+<thead><tr><th>Bereich</th><th>Was vorliegt</th><th>Was noch fehlt</th></tr></thead><tbody>
+<tr><td>Leiterplatte r4</td><td>Netzlistenvergleich, elektrische Regelprüfung ohne Fehler, zwei Warnungen der Layoutprüfung.</td><td>Drehung der Bauteile in der Vorschau des Bestückers, elektrische Prüfung am Muster.</td></tr>
+<tr><td>Firmware r4</td><td>69 Tests am PC, Pinbelegung gegen den Schaltplan geprüft.</td><td>Sensor, Funk, Motor und Aufspielen an echter Hardware.</td></tr>
+<tr><td>Gehäuse r5</td><td>Am 24.12.2026 neu gebaut: 0 Kollisionen, Lippenspiel mindestens 0,257 mm, Druckdaten ohne Warnung (3,9 Stunden, 81 g).</td><td>Toleranzkörper drucken und messen, Passprobe.</td></tr>
+<tr><td>Beschaffung</td><td>Preise und Lager am 24.12.2026 geprüft, alle Teile lieferbar.</td><td>Verbindliches Total nach dem Hochladen beim Bestücker.</td></tr>
+</tbody></table></div></details>
+<details><summary>Belege</summary><ul class="links">
+<li><a href="https://github.com/stefaneicher/disroop-sensor-playground/blob/main/hardware/motion-one/management/PROJECT_STATE.md">Verbindlicher Projektstand</a></li>
+<li><a href="https://github.com/stefaneicher/disroop-sensor-playground/blob/main/hardware/motion-one/management/REQUIREMENTS.md">Anforderungen</a> und <a href="https://github.com/stefaneicher/disroop-sensor-playground/blob/main/hardware/motion-one/adr/README.md">Entscheide</a></li>
+<li><a href="https://github.com/stefaneicher/disroop-sensor-playground/tree/main/hardware/motion-one/electronics/spice">Simulationen mit Eingabedateien</a></li>
+<li><a href="https://github.com/stefaneicher/disroop-sensor-playground/blob/main/hardware/motion-one/mechanics/cad/collision_r5.json">Kollisionsprüfung</a></li>
+<li><a href="https://github.com/stefaneicher/disroop-sensor-playground/blob/main/hardware/motion-one/releases/V1_BASELINE/BEKANNTE_WIDERSPRUECHE.md">Bekannte Widersprüche der V1-Baseline</a></li>
+<li><a href="../../../../docs/DATEI_AUDIT.html">Alle Projektdateien</a></li></ul></details>
+<details><summary>Frühere Stände</summary><ul class="links">
+<li><a href="ZWISCHENBERICHT_2026-11-08_r3.html">Zwischenbericht r3 vom 8. November</a></li>
+<li><a href="pcb_r3/">Leiterplatte r3</a></li>
+<li><a href="erweiterung_r4/">Vorschlag zur Erweiterung r4</a></li>
+<li><a href="GEHAEUSE_FERTIGUNG_SLS_2026-11-08.html">Vergleich der Gehäusefertigung</a></li></ul></details>
+</div>
+</section>
+</main>
+<footer class="wrap">© disroop Playground</footer>
+
+<script type="module">
+const $ = (id) => document.getElementById(id);
+const holen = (n) => fetch(n).then((r) => { if (!r.ok) throw new Error(n); return r; });
+
+// ---- Leiterplatte: Orte aus der Bestückungsliste in mm ab der linken oberen Ecke ----
+const ORTE = [
+  [3.5, 12.5, 'USB-C-Buchse', 'Lädt den Akku und spielt neue Firmware auf.'],
+  [20, 1.8, 'Schiebeschalter', 'Trennt den Akku vollständig.'],
+  [20, 8, 'Lader TP4056', 'Lädt den Lithium-Akku mit begrenztem Strom.'],
+  [19.8, 21.7, 'Akkuschutz DW01A', 'Schaltet bei Tiefentladung, Überladung und Kurzschluss ab.'],
+  [32.5, 12.5, 'Bewegungssensor ICM-45686', 'Misst Drehung und Beschleunigung in je drei Achsen.'],
+  [27.2, 12.6, 'Summer', 'Töne bei Treffer und Verbindung.'],
+  [48, 12.5, 'Taste', 'Liegt genau unter der Daumenmulde.'],
+  [60.6, 11.5, 'Funkmodul E73 mit nRF52840', 'Prozessor und Bluetooth in einem. Rechts ragt die Antenne ins Freie, darunter liegt kein Kupfer.'],
+  [58.5, 21.6, 'Stecker für Erweiterungen', 'Für eine spätere Platine mit Daumenstick und Touch.'],
+];
+const punkte = ORTE.map(([x, y, name, text], i) => {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'punkt'; b.textContent = i + 1; b.setAttribute('aria-label', name);
+  b.style.left = `${(x / 70) * 100}%`; b.style.top = `${((y + 0.8) / 25.8) * 100}%`;
+  b.onclick = () => {
+    punkte.forEach((p) => p.setAttribute('aria-pressed', p === b));
+    $('bauteil').innerHTML = `<b>${name}</b><br>${text}`;
+  };
+  $('platine').append(b);
+  return b;
+});
+punkte[0].click();
+document.querySelectorAll('[data-seite]').forEach((b) => b.onclick = () => {
+  const oben = b.dataset.seite === 'oben';
+  document.querySelectorAll('[data-seite]').forEach((x) => x.setAttribute('aria-pressed', x === b));
+  const img = $('platine').querySelector('img');
+  img.src = `platine-${b.dataset.seite}.webp`; img.alt = `${oben ? 'Vorderseite' : 'Rückseite'} der Leiterplatte, gerendert aus den KiCad-Daten`;
+  punkte.forEach((p) => p.hidden = !oben); punkte.forEach((p) => p.style.display = oben ? '' : 'none');
+  $('bauteil').style.visibility = oben ? '' : 'hidden';
+});
+
+// ---- Simulationen: ein Diagramm je Grösse, gemeinsamer Zeitzeiger ----
+const zahl = (v, n = 2) => v.toFixed(n).replace('.', ',');
+holen('simulation.json').then((r) => r.json()).then((faelle) => {
+  const W = 1000, H = 118, L = 44, R = 8, O = 10, U = 22;
+  function zeige(f) {
+    $('faelle').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.id === f.id));
+    const ende = Math.max(...f.kurven.map(([, p]) => p.at(-1)[0]));
+    $('sim').innerHTML = `<p>${f.text}</p><p class="erg">${f.ergebnis}</p>` + f.kurven.map(([name], i) => `<figure><figcaption><span>${name}</span><output id="w${i}"></output></figcaption><svg data-i="${i}" role="img" aria-label="${name}, Verlauf über ${zahl(ende, 1)} Millisekunden"></svg></figure>`).join('');
+    const bilder = [...$('sim').querySelectorAll('svg')].map((svg, i) => {
+      const p = f.kurven[i][1], b = svg.clientWidth || W;
+      let lo = Math.min(...p.map((q) => q[1])), hi = Math.max(...p.map((q) => q[1]));
+      if (hi - lo < 0.4) { const m = (hi + lo) / 2; lo = m - 0.2; hi = m + 0.2; }
+      const x = (t) => L + (t / ende) * (b - L - R), y = (v) => O + ((hi - v) / (hi - lo)) * (H - O - U);
+      svg.setAttribute('viewBox', `0 0 ${b} ${H}`);
+      const schritt = ende > 4 ? 1 : 0.2;
+      let zeit = `<text x="${b - R}" y="${H - 5}" text-anchor="end">ms</text>`;
+      for (let t = 0; t <= ende && x(t) < b - R - 26; t += schritt) zeit += `<text x="${x(t)}" y="${H - 5}" text-anchor="middle">${zahl(t, schritt < 1 ? 1 : 0)}</text>`;
+      svg.innerHTML = [hi, lo].map((v) => `<line class="gr" x1="${L}" x2="${b - R}" y1="${y(v)}" y2="${y(v)}"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${zahl(v, 1)}</text>`).join('') + zeit + `<polyline class="ku" points="${p.map((q) => `${x(q[0]).toFixed(1)},${y(q[1]).toFixed(1)}`).join(' ')}"/><line class="fa" y1="${O}" y2="${H - U}" visibility="hidden"/>`;
+      return { svg, p, x, b, i };
+    });
+    const stand = (t) => bilder.forEach(({ svg, p, x, i }) => {
+      const z = svg.querySelector('.fa');
+      if (t === null) { z.setAttribute('visibility', 'hidden'); $(`w${i}`).textContent = `${zahl(Math.min(...p.map((q) => q[1])))} bis ${zahl(Math.max(...p.map((q) => q[1])))} V`; return; }
+      const q = p.reduce((a, c) => (Math.abs(c[0] - t) < Math.abs(a[0] - t) ? c : a));
+      z.setAttribute('visibility', 'visible'); z.setAttribute('x1', x(q[0])); z.setAttribute('x2', x(q[0]));
+      $(`w${i}`).textContent = `${zahl(q[1])} V bei ${zahl(q[0], 2)} ms`;
+    });
+    bilder.forEach(({ svg, b }) => {
+      svg.onpointermove = (e) => { const r = svg.getBoundingClientRect(); stand(Math.max(0, Math.min(ende, (((e.clientX - r.left) / r.width) * b - L) / (b - L - R) * ende))); };
+      svg.onpointerleave = () => stand(null);
+    });
+    stand(null);
+  }
+  let jetzt = faelle[0];
+  for (const f of faelle) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.dataset.id = f.id; b.textContent = f.titel; b.onclick = () => zeige(jetzt = f);
+    $('faelle').append(b);
+  }
+  zeige(jetzt);
+  let breit = innerWidth;
+  addEventListener('resize', () => { if (innerWidth !== breit) { breit = innerWidth; zeige(jetzt); } });
+}).catch(() => { $('sim').textContent = 'Die Messkurven liessen sich nicht laden.'; });
+
+// ---- 3D-Modell ----
+async function modell() {
+  const V = '../../../../tennis/static/vendor/three/';
+  const [THREE, teile, bin] = await Promise.all([import(`${V}three.module.js`), holen('modell.json').then((r) => r.json()), holen('modell.bin').then((r) => r.arrayBuffer())]);
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  const szene = new THREE.Scene(), kamera = new THREE.PerspectiveCamera(30, 1, 10, 2000);
+  szene.add(new THREE.HemisphereLight(0xffffff, 0x3a4660, 1.5));
+  for (const [x, y, z, s] of [[120, 200, 160, 2.4], [-180, 80, 60, 0.9], [0, -120, -160, 0.5]]) { const l = new THREE.DirectionalLight(0xffffff, s); l.position.set(x, y, z); szene.add(l); }
+  const dreh = new THREE.Group(), geraet = new THREE.Group();
+  geraet.rotation.x = -Math.PI / 2; // Konstruktion: z nach oben
+  geraet.position.set(-85, 0, 0);
+  dreh.add(geraet); szene.add(dreh);
+
+  /** Kanten ab 35 Grad bleiben scharf, Rundungen werden weich schattiert. */
+  function form(t) {
+    const pos = new Int16Array(bin, t.position, t.vertices * 3), ix = t.wide ? new Uint32Array(bin, t.index, t.indices) : new Uint16Array(bin, t.index, t.indices);
+    const n = t.indices, P = new Float32Array(n * 3), N = new Float32Array(n * 3), F = new Float32Array(n), an = Array.from({ length: t.vertices }, () => []);
+    const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
+    for (let i = 0; i < n; i++) { for (let k = 0; k < 3; k++) P[i * 3 + k] = pos[ix[i] * 3 + k] / 100; }
+    for (let i = 0; i < n; i += 3) {
+      a.fromArray(P, i * 3); b.fromArray(P, i * 3 + 3).sub(a); c.fromArray(P, i * 3 + 6).sub(a); b.cross(c);
+      for (let k = 0; k < 3; k++) { F[i + k] = b.toArray()[k]; an[ix[i + k]].push(i); }
+    }
+    const cos = Math.cos(THREE.MathUtils.degToRad(35));
+    for (let i = 0; i < n; i++) {
+      const f = i - (i % 3); a.set(F[f], F[f + 1], F[f + 2]); const la = a.length() || 1; c.set(0, 0, 0);
+      for (const g of an[ix[i]]) { b.set(F[g], F[g + 1], F[g + 2]); if (a.dot(b) >= cos * la * b.length()) c.add(b); }
+      c.normalize().toArray(N, i * 3);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 3));
+    if (t.file === 'pcb_r4') { // Bauteile heben sich von der Platine ab
+      const C = new Float32Array(n * 3), gruen = new THREE.Color('#1f7a4d'), teil = new THREE.Color('#c9ced6'), dunkel = new THREE.Color('#30363f');
+      for (let i = 0; i < n; i += 3) { const m = Math.max(P[i * 3 + 2], P[i * 3 + 5], P[i * 3 + 8]); const f = m > 1.2 ? teil : m > 0.03 ? dunkel : gruen; for (let k = 0; k < 3; k++) f.toArray(C, (i + k) * 3); }
+      g.setAttribute('color', new THREE.BufferAttribute(C, 3));
+    }
+    return g;
+  }
+  let auf = 0, ziel = 0, wahl = null, durch = false, selbst = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const netze = teile.map((t) => {
+    const pcb = t.file === 'pcb_r4';
+    const m = new THREE.Mesh(form(t), new THREE.MeshStandardMaterial({ color: pcb ? 0xffffff : t.colour, vertexColors: pcb, roughness: 0.55, metalness: 0.02, side: THREE.DoubleSide }));
+    geraet.add(m);
+    const k = document.createElement('button');
+    k.type = 'button'; k.setAttribute('aria-pressed', 'false'); k.innerHTML = `<i style="background:${t.colour}"></i>${t.name}`;
+    k.onclick = () => { wahl = wahl === t ? null : t; if (wahl && ziel < 40) { ziel = 70; $('auf').value = 70; } faerben(); };
+    $('teile').append(k);
+    return { t, m, k };
+  });
+  function faerben() {
+    for (const { t, m, k } of netze) {
+      const schale = /schale/.test(t.file), blass = (wahl && wahl !== t) || (!wahl && durch && schale);
+      m.material.transparent = !!blass; m.material.opacity = blass ? (wahl ? 0.16 : 0.22) : 1; m.material.depthWrite = !blass; m.material.needsUpdate = true;
+      k.setAttribute('aria-pressed', wahl === t);
+    }
+    $('teiltext').textContent = wahl ? wahl.text : 'Ziehen dreht das Modell. Wähle ein Teil, um es hervorzuheben.';
+  }
+  let gier = -0.55, nick = 0.42;
+  const c = renderer.domElement;
+  c.setAttribute('role', 'img'); c.setAttribute('aria-label', '3D-Modell von Motion One, drehbar');
+  $('ersatz').remove(); $('buehne').append(c);
+  const drehen = (an) => { selbst = an; $('dreh').setAttribute('aria-pressed', an); };
+  drehen(selbst);
+  let greif = null;
+  c.onpointerdown = (e) => { greif = [e.clientX, e.clientY]; c.setPointerCapture(e.pointerId); drehen(false); };
+  c.onpointermove = (e) => { if (!greif) return; gier += (e.clientX - greif[0]) * 0.008; nick = Math.max(-1.3, Math.min(1.4, nick + (e.clientY - greif[1]) * 0.006)); greif = [e.clientX, e.clientY]; };
+  c.onpointerup = c.onpointercancel = () => { greif = null; };
+  $('auf').oninput = (e) => { ziel = Number(e.target.value); };
+  $('durch').onclick = () => { durch = !durch; $('durch').setAttribute('aria-pressed', durch); faerben(); };
+  $('dreh').onclick = () => drehen(!selbst);
+  new ResizeObserver(() => { const b = $('buehne'); renderer.setSize(b.clientWidth, b.clientHeight, false); kamera.aspect = b.clientWidth / b.clientHeight; kamera.updateProjectionMatrix(); }).observe($('buehne'));
+  let da = true, zuletzt = performance.now();
+  new IntersectionObserver(([e]) => { da = e.isIntersecting; }).observe($('buehne'));
+  function bild(jetzt) {
+    requestAnimationFrame(bild);
+    const dt = Math.min(0.05, Math.max(0, jetzt - zuletzt) / 1000); zuletzt = jetzt;
+    if (!da) return;
+    if (selbst) gier += dt * 0.35;
+    auf += (ziel - auf) * (1 - Math.exp(-dt * 7));
+    for (const { t, m } of netze) m.position.fromArray(t.explode).multiplyScalar(auf / 100);
+    dreh.rotation.set(nick, gier, 0, 'XYZ');
+    // immer ganz im Bild: Abstand aus Breite und Öffnung
+    const weit = Math.max(205 / kamera.aspect, 95 + auf * 0.75);
+    kamera.position.set(0, auf * 0.1, weit / 2 / Math.tan((kamera.fov * Math.PI) / 360) + 45); kamera.lookAt(0, auf * 0.1, 0);
+    renderer.render(szene, kamera);
+  }
+  requestAnimationFrame(bild);
+  window.motionOne = { oeffnen: (v) => { ziel = v; $('auf').value = v; } };
+}
+modell().catch((e) => { console.warn(e); document.querySelector('.pult').hidden = true; $('teiltext').textContent = 'Das 3D-Modell liess sich hier nicht laden, das Bild zeigt das geschlossene Gehäuse.'; });
+</script>
+</body>
+</html>

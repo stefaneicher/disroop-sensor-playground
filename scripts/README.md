@@ -12,6 +12,7 @@
 | `repo.sh` | das Repo selbst: Links, Familienspiele, Firmware-Tests von Motion One, `./t` |
 | `video.sh` | Erklärvideo |
 | `site.sh` | stellt die Webseite zusammen |
+| `sensoren-seite.mjs` | Teil von `site.sh`: Dashboard mit Simulator statt Bridge |
 | `check-links.mjs` | findet tote Links in Dokumenten und Seiten |
 | `audit-files.mjs` | erzeugt das [Dateiverzeichnis](../docs/DATEI_AUDIT.html) |
 | `kids-catalog.mjs` | erzeugt den Katalog der Familienspiele |

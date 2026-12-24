@@ -31,6 +31,7 @@ const PAGES = [
   ['start', '', ''],
   ['projekt', 'projekt.html', ''],
   ['motion-one', 'devices/motion-one/media/presentation/', ''],
+  ['sensoren', 'sensoren/', ''],
   ['tennis', 'tennis/static/', 'window.tennis'],
   ['ski', 'tennis/static/ski/?at=1500', 'window.ski'],
 ];
@@ -38,11 +39,13 @@ const PAGES = [
 const CHECK = `(() => {
   const vis = (e) => { const c = getComputedStyle(e), r = e.getBoundingClientRect(); return c.display !== 'none' && c.visibility !== 'hidden' && +c.opacity > .05 && r.width > 1 && r.height > 1 && (e.textContent.trim() || e.querySelector('img,canvas')); };
   const sel = ['#thingy-header .brand', '#thingy-header nav', '#thingy-header .st .pill', '#thingy-header .tomenu', '#thingy-header .score', '#thingy-header .badge', '.swing', '.hint', '.msg', '.infobox', '.keys', '#fps'];
-  const box = sel.flatMap((s) => [...document.querySelectorAll(s)].filter(vis).map((e) => ({ s, r: e.getBoundingClientRect() })));
+  // Spielanzeigen gibt es nur in Tennis und Ski; Seiten zum Scrollen dürfen bloss seitlich nicht herausragen
+  const box = !document.querySelector('#thingy-header') ? [] : sel.flatMap((s) => [...document.querySelectorAll(s)].filter(vis).map((e) => ({ s, r: e.getBoundingClientRect() })));
   const bad = [];
   const hit = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1;
   box.forEach((a, i) => { box.slice(i + 1).forEach((b) => { if (hit(a.r, b.r)) bad.push(a.s + ' × ' + b.s); });
     if (a.r.left < -1 || a.r.top < -1 || a.r.right > innerWidth + 1 || a.r.bottom > innerHeight + 1) bad.push(a.s + ' ragt aus dem Bild'); });
+  [...document.querySelectorAll('header nav a')].filter(vis).forEach((e) => { if (e.getBoundingClientRect().right > innerWidth + 1) bad.push('Menüpunkt ' + e.textContent + ' abgeschnitten'); });
   if (document.documentElement.scrollWidth > innerWidth + 1) bad.push('Seite breiter als das Handy');
   // die Spielfigur steht unten in der Mitte: dort darf keine Anzeige liegen
   const c = { left: innerWidth * .35, right: innerWidth * .65, top: innerHeight * .55, bottom: innerHeight * .88 };

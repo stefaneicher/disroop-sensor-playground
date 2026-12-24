@@ -2,7 +2,7 @@
 
 **Die Spielkonsole, die KI gebaut hat.** Tennis und Ski laufen im Browser. Gesteuert wird mit Tastatur, Touch oder dem Sensor-Würfel Thingy:52, bald auch mit dem Handy, später mit dem eigenen Controller Motion One. Spiele, Bridge, App und der Entwurf des Controllers stammen von KI-Agenten, ein Mensch gibt die Richtung vor.
 
-<img src="docs/img/ski-streif.png" width="49%" alt="Ski: Streif mit verschneiten Tannen und Netzen"> <img src="docs/img/tennis.png" width="49%" alt="Tennis bei Tageslicht in 3rd-Person-Ansicht">
+<img src="docs/img/ski-lauberhorn.png" width="49%" alt="Ski: Lauberhorn mit echtem Gelände, unten Wengen und das Lauterbrunnental"> <img src="docs/img/tennis.png" width="49%" alt="Tennis bei Tageslicht in 3rd-Person-Ansicht">
 
 | Du willst … | Hier entlang |
 |---|---|
@@ -13,7 +13,7 @@
 
 ## In einer Minute spielen
 
-**[Playground öffnen](https://stefaneicher.github.io/disroop-sensor-playground/)**, Spiel wählen, mit der Tastatur oder auf dem Handy mit dem Finger spielen. Es braucht keine Installation. Die Steuerung steht in [Tennis](docs/TENNIS.md) und [Ski](docs/SKI.md).
+**[Playground öffnen](https://stefaneicher.github.io/disroop-sensor-playground/)**, Spiel wählen, mit der Tastatur oder auf dem Handy mit dem Finger spielen. Es braucht keine Installation. Dort gibt es auch das [Sensor-Dashboard mit simulierten Werten](https://stefaneicher.github.io/disroop-sensor-playground/sensoren/) und [Motion One als 3D-Modell](https://stefaneicher.github.io/disroop-sensor-playground/devices/motion-one/media/presentation/). Die Steuerung steht in [Tennis](docs/TENNIS.md) und [Ski](docs/SKI.md).
 
 ## Die Controller
 

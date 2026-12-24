@@ -51,6 +51,11 @@ section{padding-top:72px}
 .leiter{list-style:none;margin:28px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:16px;align-items:end}
 .leiter li{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:8px}
 .leiter li:nth-child(1){min-height:212px}.leiter li:nth-child(2){min-height:248px}.leiter li:nth-child(3){min-height:284px}.leiter li:nth-child(4){min-height:320px}
+.leiter li{position:relative}
+.leiter h3 a{color:inherit;text-decoration:none}
+.leiter h3 a::after{content:"";position:absolute;inset:0;border-radius:14px}
+.leiter li:has(a):hover{border-color:var(--b)}
+.leiter .mehr{color:var(--b);font-weight:650;font-size:.95rem}
 .leiter p{color:var(--mut);font-size:.95rem}
 .stand{margin-top:auto;font-size:.86rem;color:var(--b)}
 .stand.plan{color:#fbbf24}
@@ -97,7 +102,7 @@ footer span{margin-right:auto}
 <main>
 <div class="wrap">
 <h1>Die Spielkonsole, die KI gebaut hat</h1>
-<p class="lead">Spiel wählen und losspielen. Im Browser genügt die Tastatur, auf dem Handy der Finger. Mit dem Sensor-Würfel Thingy:52 wird deine Handbewegung zum Schläger oder zum Skifahrer.</p>
+<p class="lead">Wähle aus und leg los. Im Browser genügt die Tastatur, auf dem Handy der Finger. Mit dem Sensor-Würfel Thingy:52 wird deine Handbewegung zum Schläger oder zum Skifahrer.</p>
 
 <div class="konsole" id="konsole">
   <div class="schirm" id="schirm">
@@ -106,7 +111,7 @@ footer span{margin-right:auto}
   </div>
   <div class="pult">
     <i class="led" aria-hidden="true"></i>
-    <div class="slots" role="group" aria-label="Spiel wählen" id="slots"></div>
+    <div class="slots" role="group" aria-label="Auswahl" id="slots"></div>
     <button class="knopf leise" id="demo" type="button">Demo ansehen</button>
     <output id="status">Bereit</output>
   </div>
@@ -119,8 +124,8 @@ footer span{margin-right:auto}
 <ol class="leiter">
   <li><h3>Tastatur und Touch</h3><p>Seite öffnen und losspielen, ohne Installation.</p><span class="stand">Läuft</span></li>
   <li><h3>Handy per QR-Code</h3><p>Code scannen, das Handy kippen und auf dem grossen Bildschirm mitfahren.</p><span class="stand plan">Gebaut, noch nicht online</span></li>
-  <li><h3>Thingy:52</h3><p>Sensor-Würfel von Nordic Semiconductor. Er schickt seine Bewegung per Bluetooth an den PC oder an die Android-App.</p><span class="stand">Läuft</span></li>
-  <li><img src="devices/motion-one/media/presentation/motion-one.webp" alt="Render des Motion-One-Gehäuses: länglicher Handgriff mit Taster" width="900" height="370" loading="lazy"><h3>Motion One</h3><p>Unser eigener Controller mit Leiterplatte, Firmware und Gehäuse.</p><span class="stand plan">Digitaler Entwurf, noch nicht gebaut</span></li>
+  <li><h3><a href="sensoren/">Thingy:52</a></h3><p>Sensor-Würfel von Nordic Semiconductor. Er schickt seine Bewegung per Bluetooth an den PC oder an die Android-App.</p><span class="mehr" aria-hidden="true">Sensoren ansehen</span><span class="stand">Läuft</span></li>
+  <li><img src="devices/motion-one/media/presentation/motion-one.webp" alt="Render des Motion-One-Gehäuses: länglicher Handgriff mit Taster" width="900" height="370" loading="lazy"><h3><a href="devices/motion-one/media/presentation/">Motion One</a></h3><p>Unser eigener Controller mit Leiterplatte, Firmware und Gehäuse, als 3D-Modell zum Auseinanderziehen.</p><span class="mehr" aria-hidden="true">Motion One ansehen</span><span class="stand plan">Digitaler Entwurf, noch nicht gebaut</span></li>
 </ol>
 </section>
 
@@ -163,12 +168,13 @@ footer span{margin-right:auto}
 <div class="firmen" id="firmen"><div class="wrap"><div><h2>Von der Idee zum Gerät</h2><p>Der Playground zeigt, wie weit KI in der Entwicklung heute trägt: bis in Funk, Firmware und Hardware. Wenn du so etwas für dein Unternehmen suchst, sprich mit uns.</p></div><a class="knopf" href="https://disroop.ch">Zu disroop</a></div></div>
 </main>
 
-<footer class="wrap"><span>© disroop Playground</span><a href="projekt.html">Projekt</a><a href="devices/motion-one/media/presentation/">Motion One</a><a href="docs/sensoren.html">Sensoren</a><a href="https://github.com/stefaneicher/disroop-sensor-playground/releases">Download</a></footer>
+<footer class="wrap"><span>© disroop Playground</span><a href="projekt.html">Projekt</a><a href="devices/motion-one/media/presentation/">Motion One</a><a href="docs/sensoren.html">Sensor-Katalog</a><a href="https://github.com/stefaneicher/disroop-sensor-playground/releases">Download</a></footer>
 
 <script>
 const SPIELE = [
-  { id: 'ski', name: 'Ski', kurz: 'Lauberhorn und Streif', text: 'Kippen lenkt, Nase runter ist die Hocke, ein Ruck ist der Sprung.', url: 'tennis/static/ski/', demo: '?demo=1&nohint&at=2300' },
+  { id: 'ski', name: 'Ski', kurz: 'Lauberhorn und Streif', text: 'Kippen lenkt, Nase runter ist die Hocke, ein Ruck ist der Sprung.', url: 'tennis/static/ski/', demo: '?demo=1&nohint&at=2740' },
   { id: 'tennis', name: 'Tennis', kurz: 'Gegen die CPU', text: 'Ausholen und durchschwingen. Der Sensor ist dein Schläger.', url: 'tennis/static/', demo: '?demo=1&nohint' },
+  { id: 'sensoren', name: 'Sensoren', kurz: 'Dashboard zum Thingy:52', text: 'Temperatur, Luft, Lage und Bewegung auf einen Blick. Hier mit simulierten Werten.', url: 'sensoren/', demo: '', knopf: 'Öffnen', laeuft: 'Sensoren mit simulierten Werten' },
 ];
 const $ = (id) => document.getElementById(id);
 let spiel = SPIELE[0], frame = null;
@@ -181,7 +187,7 @@ function stopp() {
 }
 function waehle(s) {
   stopp(); spiel = s;
-  $('bild').src = `tennis/static/vorschau/${s.id}.webp`; $('titel').textContent = s.name; $('text').textContent = s.text; $('spielen').href = s.url;
+  $('bild').src = `tennis/static/vorschau/${s.id}.webp`; $('titel').textContent = s.name; $('text').textContent = s.text; $('spielen').href = s.url; $('spielen').textContent = s.knopf ?? 'Spielen';
   for (const b of $('slots').children) b.setAttribute('aria-pressed', b.dataset.id === s.id);
 }
 for (const s of SPIELE) {
@@ -197,7 +203,7 @@ $('demo').onclick = () => {
   frame.src = spiel.url + spiel.demo; frame.title = `Demo: ${spiel.name}`;
   $('schirm').append(frame); $('an').style.display = 'none';
   $('konsole').classList.add('laeuft');
-  $('demo').textContent = 'Demo beenden'; $('status').textContent = `${spiel.name} spielt von selbst`;
+  $('demo').textContent = 'Demo beenden'; $('status').textContent = spiel.laeuft ?? `${spiel.name} spielt von selbst`;
 };
 waehle(SPIELE[0]);
 document.querySelectorAll('.sprache button').forEach((b) => b.onclick = () => {

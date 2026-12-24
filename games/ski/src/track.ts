@@ -59,6 +59,8 @@ export interface CourseDef {
   goldTime: number;
   /** Mountain skyline: names of the peaks seen from the course. */
   skyline: 'bernese' | 'kaiser';
+  /** Real centre line (x, height, z every 5 m). Slopes and turns come from it, the section values are ignored. */
+  line?: readonly number[];
 }
 
 export interface Sample {
@@ -113,6 +115,11 @@ export class Track {
     }
     this.length = total;
     this.finish = total - def.runout;
+    if (def.line) {
+      this.followLine(def.line);
+      this.applyJumps();
+      return;
+    }
     const n = Math.floor(total / STEP) + 1;
     const grad = new Float64Array(n);
     const curv = new Float64Array(n);
@@ -150,6 +157,34 @@ export class Track {
     this.applyJumps();
   }
 
+  /** Samples along the surveyed line; heights and bends are smoothed like a groomed race course. */
+  private followLine(line: readonly number[]): void {
+    const pts = line.length / 3;
+    const n = Math.floor(this.length / STEP) + 1;
+    const at = (i: number, c: number): number => line[Math.max(0, Math.min(pts - 1, i)) * 3 + c]!;
+    const spline = (f: number, c: number): number => {
+      const i = Math.floor(f);
+      const t = f - i;
+      const [a, b, d, e] = [at(i - 1, c), at(i, c), at(i + 1, c), at(i + 2, c)];
+      return b + 0.5 * t * (d - a + t * (2 * a - 5 * b + 4 * d - e + t * (3 * (b - d) + e - a)));
+    };
+    const f = (i: number): number => (i / (n - 1)) * (pts - 1);
+    const height = boxFilter(boxFilter(Float64Array.from({ length: n }, (_, i) => spline(f(i), 1)), 4), 4);
+    const width = boxFilter(Float64Array.from({ length: n }, (_, i) => this.def.sections[this.sectionAt(i * STEP)]!.width), 9);
+    const heading = new Float64Array(n);
+    for (let i = 0; i < n; i++) {
+      const a = f(Math.max(0, i - 1));
+      const b = f(Math.min(n - 1, i + 1));
+      const h = Math.atan2(spline(b, 0) - spline(a, 0), -(spline(b, 2) - spline(a, 2)));
+      const last = i ? heading[i - 1]! : h;
+      heading[i] = last + Math.atan2(Math.sin(h - last), Math.cos(h - last));
+    }
+    const curv = boxFilter(heading.map((_, i) => (heading[Math.min(n - 1, i + 1)]! - heading[Math.max(0, i - 1)]!) / (2 * STEP)), 4);
+    for (let i = 0; i < n; i++) {
+      this.samples.push({ s: i * STEP, x: spline(f(i), 0), y: height[i]!, z: spline(f(i), 2), heading: heading[i]!, curv: curv[i]!, grad: 0, width: width[i]!, section: this.sectionAt(i * STEP) });
+    }
+  }
+
   /** Jumps lower the ground over `gap` metres; a small kicker rises just before the lip. */
   private applyJumps(): void {
     const sm = this.samples;
@@ -162,7 +197,9 @@ export class Track {
       for (let i = 0; i < sm.length; i++) {
         const s = sm[i]!.s;
         const kicker = 0.7 * smoothstep((s - (s0 - 7)) / 7) * (1 - smoothstep((s - s0) / 1.5));
-        offset[i] = (offset[i] ?? 0) + kicker - j.drop * smoothstep((s - s0) / j.gap);
+        // on the real line the hill itself falls away: the dug-out landing runs back into the ground
+        const back = this.def.line ? 1 - smoothstep((s - s0 - j.gap) / 50) : 1;
+        offset[i] = (offset[i] ?? 0) + kicker - j.drop * smoothstep((s - s0) / j.gap) * back;
       }
     });
     for (let i = 0; i < sm.length; i++) sm[i]!.y += offset[i]!;

@@ -185,6 +185,7 @@ function loadCourse(i: number): void {
   record = Number(localStorage.getItem(`ski-${def.id}`) ?? 0);
   $('m-course-v').textContent = def.title;
   $('m-facts').innerHTML = def.facts.map((f) => `<li>${f}</li>`).join('');
+  $('m-source').hidden = !def.line;
   $('course-label').textContent = def.title;
 }
 
@@ -199,6 +200,7 @@ function resetRun(): void {
     sk.s = at;
     sk.y = track.sampleAt(at).y;
     sk.v = 33;
+    sk.vy = -33 * track.sampleAt(at).grad;
     sk.t = ghostAt(at);
     while (sk.nextGate < phys.gates.length && phys.gates[sk.nextGate]!.s < at) sk.nextGate++;
   }
@@ -577,6 +579,7 @@ const tmp = new THREE.Vector3();
 const fwd = new THREE.Vector3();
 /** Test hook: fixed camera offset from the racer (right, up, forward). */
 let lookFrom: THREE.Vector3 | null = null;
+let gaze: { a: number; up: number; height: number } | null = null;
 let pitchSmooth = 0;
 let frameDt = 1 / 60;
 
@@ -655,7 +658,7 @@ function updateCamera(dt: number): void {
     target.y = Math.max(pos.y + 2.5 - 0.4 * tuckSmooth, ground + 2.2);
     camPos.lerp(target, Math.min(1, dt * 7));
     camLook.copy(pos).addScaledVector(fwd, 10);
-    camLook.y = pos.y + 1.0 - track.sampleAt(sk.s).grad * 6;
+    camLook.y = pos.y + 1.2 - track.sampleAt(sk.s).grad * (def.line ? 4 : 6); // real landscape: leave room for the skyline
   } else if (camMode === 'cockpit') {
     const eye = pos.clone().addScaledVector(fwd, 0.15);
     eye.y += 1.55 - 0.75 * tuckSmooth;
@@ -682,6 +685,11 @@ function updateCamera(dt: number): void {
     camLook.copy(pos).y += 0.7;
     fov = 40;
   }
+  if (gaze) {
+    camPos.copy(pos).y += gaze.height;
+    camLook.copy(camPos).add(tmp.set(Math.sin(gaze.a), gaze.up, -Math.cos(gaze.a)).multiplyScalar(50));
+    fov = 60;
+  }
   if (!Number.isFinite(camPos.x)) camPos.copy(pos);
   camera.position.copy(camPos);
   camera.lookAt(camLook);
@@ -694,7 +702,7 @@ function updateCamera(dt: number): void {
 
 let last = performance.now();
 function frame(now: number): void {
-  const real = Math.min(0.1, (now - last) / 1000);
+  const real = Math.max(0, Math.min(0.1, (now - last) / 1000)); // the first frame can carry a time before `last`
   last = now;
   frameDt = real;
   adaptQuality(real);
@@ -769,6 +777,8 @@ window.ski = {
   course: (i: number) => loadCourse(i),
   cam: (m: CamMode) => (camMode = m),
   cheer: () => world.cheerAll(),
+  /** Test hook: free view from the racer, compass bearing in degrees. */
+  gaze: (bearing: number, up = 0, height = 12) => (gaze = { a: (bearing * Math.PI) / 180, up, height }),
   look: (x: number, y: number, z: number) => (lookFrom = new THREE.Vector3(x, y, z)),
   stats: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, scale }),
   link,

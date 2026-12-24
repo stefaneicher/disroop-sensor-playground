@@ -14,7 +14,9 @@ Konkrete, offene Aufgaben für das ganze Repo. Ideen ohne Entscheid stehen in [`
 - [x] (NFC) Tag neu schreiben und Tap prüfen — 2026-11-09 gemäss PROGRESS, Meilenstein 11.
 - [ ] (Tennis/Ski) Mit echten Bewegungen live testen, Schwellen nachjustieren.
 - [x] (Ski, 2026-12-24) Fels am Hundschopf verdeckt die Verfolgerkamera, Tanne verdeckt die TV-Kamera bei Langentrejen (gefunden 2026-12-24).
-- [ ] (Release) Optional Release-Tag mit exe und apk.
+- [x] (Release, 2026-12-25) Version v0.4.0 mit exe und apk.
+- [x] (Ski, 2026-12-25) Lauberhorn mit echtem Gelände, Pistenbreiten und Bergen in der richtigen Richtung.
+- [ ] (Ski) Streif ebenso aus offenen Geodaten bauen (Tirol, Generator `games/ski/dev/terrain.mjs`).
 
 ### Android-App: WebViews, Spiele, Verbindung (User, 2026-11-08)
 Status aller Punkte: **offen**.

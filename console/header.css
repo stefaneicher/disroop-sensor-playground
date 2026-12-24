@@ -26,6 +26,8 @@
 #thingy-header.playing .tomenu{display:block}
 body.has-thingy-header #stage{top:var(--hdr-h)}
 @media (max-width:1100px){#thingy-header .name,#thingy-header .badge.cam,#thingy-header .tomenu span{display:none}}
+/* schmales Fenster: während des Spiels zählt der Spielstand, die Navigation steht im Menü */
+@media (max-width:1000px){#thingy-header.playing nav{display:none}}
 /* Handy: im Menü die Navigation, während des Spiels an derselben Stelle der Spielstand */
 @media (max-width:760px),(orientation:landscape) and (max-height:520px){
 #thingy-header{grid-template-columns:auto minmax(0,1fr) auto;gap:8px;padding:0 10px}

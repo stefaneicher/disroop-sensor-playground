@@ -5,15 +5,18 @@ import { canvas, radialTexture, rand, tex } from '../../tennis/src/gfx/textures.
 import type { SkiAssets } from './assets.ts';
 import { rockMaterial, snowMaterial, treeCard, treeMaterials } from './materials.ts';
 import { buildScenery, followCamera, SKY_HORIZON, type Scenery } from './scenery.ts';
+import { forest, houses, landscape, railway, RIBBON, shoulder, type Terrain } from './terrain.ts';
 import type { Prop, Track } from './track.ts';
 
 export const FOG = SKY_HORIZON;
 const NET_MARGIN = 1.5;
 const OFFS = [1.5, 4, 9, 18, 32, 55, 90, 160, 300]; // distance outside the piste edge of the outer terrain columns
+const OFFS_REAL = [1.5, 4, 8, 13, 20, 28, 38, RIBBON, RIBBON + 5];
 
 const SNOW = new THREE.Color(0xf4f8ff);
 /** Fog end in metres; nothing beyond is drawn. */
 const FOG_END = 2400;
+const FOG_END_REAL = 7000; // clear winter day over the real valley
 /** Course length per instanced chunk (trees, posts, poles). */
 const CHUNK = 160;
 const CROWD_NEAR = 26; // m from the camera: detailed spectators inside, simple ones beyond
@@ -106,9 +109,11 @@ interface Crowd {
 
 interface LiftGroup {
   chairs: THREE.InstancedMesh;
-  a: THREE.Vector3;
-  b: THREE.Vector3;
+  /** Cable from the lower to the upper station, points at equal distances. */
+  cable: THREE.Vector3[];
   n: number;
+  /** Full loops per second. */
+  speed: number;
 }
 
 interface TrainGroup {
@@ -117,6 +122,8 @@ interface TrainGroup {
   to: THREE.Vector3;
   phase: number;
   speed: number;
+  /** Real railway: rides along this line instead. */
+  line?: THREE.Vector3[];
 }
 
 export class World {
@@ -124,6 +131,9 @@ export class World {
   readonly sun = new THREE.DirectionalLight(0xffeccf, 3.3);
   private readonly assets: SkiAssets;
   readonly track: Track;
+  /** Real ground, if the course has one. */
+  private readonly real: Terrain | null;
+  private readonly fogEnd: number;
   private readonly crowds: Crowd[] = [];
   private readonly lifts: LiftGroup[] = [];
   private readonly trains: TrainGroup[] = [];
@@ -141,9 +151,11 @@ export class World {
   constructor(track: Track, assets: SkiAssets, env: THREE.Texture) {
     this.track = track;
     this.assets = assets;
+    this.real = track.def.line ? assets.terrain.lauberhorn : null;
+    this.fogEnd = this.real ? FOG_END_REAL : FOG_END;
     const sc = this.scene;
     sc.background = new THREE.Color(FOG);
-    sc.fog = new THREE.Fog(FOG, 120, FOG_END);
+    sc.fog = new THREE.Fog(FOG, this.real ? 350 : 120, this.fogEnd);
     // the photographed sky lights the shadows blue, the sun is warm
     sc.environment = env;
     sc.environmentIntensity = 0.62;
@@ -164,6 +176,7 @@ export class World {
     this.buildGates();
     track.def.sections.forEach((sec, k) => sec.props?.forEach((p, i) => this.buildProp(p, k, i)));
     this.buildStartFinish();
+    if (this.real) this.buildLandmarks(this.real);
     [this.snow, this.snowVel] = this.buildSnowfall();
     sc.add(this.snow);
   }
@@ -172,7 +185,7 @@ export class World {
 
   /** Lateral offsets of the terrain columns (left to right). */
   private columns(hw: number): number[] {
-    const right = OFFS.map((o) => hw + o);
+    const right = (this.real ? OFFS_REAL : OFFS).map((o) => hw + o);
     return [...right.map((d) => -d).reverse(), -hw, -hw / 2, 0, hw / 2, hw, ...right];
   }
 
@@ -199,13 +212,21 @@ export class World {
     const p = this.track.sampleAt(s);
     const hw = p.width / 2;
     const dd = this.clampInside(d, p.curv);
-    return new THREE.Vector3(p.x + Math.cos(p.heading) * dd, p.y + this.lift(s, d, hw), p.z + Math.sin(p.heading) * dd);
+    const x = p.x + Math.cos(p.heading) * dd;
+    const z = p.z + Math.sin(p.heading) * dd;
+    return new THREE.Vector3(x, this.real ? this.realHeight(p.y, x, z, Math.abs(dd) - hw) : p.y + this.lift(s, d, hw), z);
+  }
+
+  /** Real ground beside the levelled piste, with a little wind-blown relief the 8 m height model cannot show. */
+  private realHeight(piste: number, x: number, z: number, out: number): number {
+    if (out <= 0) return piste;
+    return shoulder(piste, this.real!.height(x, z), out) + (fbm(x * 0.11, z * 0.11) - 0.5) * Math.min(out, 14) * 0.09;
   }
 
   private buildTerrain(): void {
     const tr = this.track;
     const n = tr.samples.length;
-    const cols = 2 * OFFS.length + 5;
+    const cols = 2 * (this.real ? OFFS_REAL : OFFS).length + 5;
     const pos = new Float32Array(n * cols * 3);
     const col = new Float32Array(n * cols * 3);
     const uv = new Float32Array(n * cols * 2);
@@ -218,14 +239,18 @@ export class World {
         const dd = this.clampInside(d, p.curv);
         const k = i * cols + j;
         pos[k * 3] = p.x + Math.cos(p.heading) * dd;
-        pos[k * 3 + 1] = p.y + this.lift(p.s, d, hw) - 0.02;
         pos[k * 3 + 2] = p.z + Math.sin(p.heading) * dd;
         const o = Math.max(0, Math.abs(d) - hw);
+        const wx = pos[k * 3]!;
+        const wz = pos[k * 3 + 2]!;
+        // the outermost column dives under the landscape
+        pos[k * 3 + 1] = (this.real ? this.realHeight(p.y, wx, wz, Math.abs(dd) - hw) - (o > RIBBON ? 5 : 0) : p.y + this.lift(p.s, d, hw)) - 0.02;
         if (o === 0) {
           c.copy(SNOW);
         } else {
-          const rock = fbm(p.s * 0.045 + 9, d * 0.09) > 0.7 && o > 6 ? Math.min(1, (fbm(p.s * 0.045 + 9, d * 0.09) - 0.7) * 6) : 0;
+          const rock = this.real ? this.real.rock(wx, wz) * Math.min(1, o / 6) : fbm(p.s * 0.045 + 9, d * 0.09) > 0.7 && o > 6 ? Math.min(1, (fbm(p.s * 0.045 + 9, d * 0.09) - 0.7) * 6) : 0;
           c.copy(OFFPISTE);
+          if (this.real) c.multiplyScalar(1 - 0.5 * this.real.wood(wx, wz) * Math.min(1, o / 12));
           piste[k * 3 + 2] = rock;
         }
         col[k * 3] = c.r;
@@ -258,7 +283,8 @@ export class World {
     const mesh = new THREE.Mesh(g, m);
     mesh.receiveShadow = true;
     this.scene.add(mesh);
-    this.scene.add(this.startPlateau(m));
+    if (this.real) for (const tile of landscape(this.real, tr, m)) this.cullable(tile);
+    else this.scene.add(this.startPlateau(m));
   }
 
   /** Snow plateau behind the start house, so the view back uphill does not look past the end of the terrain ribbon. */
@@ -286,6 +312,7 @@ export class World {
   private buildTrees(): void {
     const tr = this.track;
     const { material, depth } = treeMaterials(this.assets);
+    if (this.real) return this.buildForest(this.real, material, depth);
     const spots: { s: number; m: THREE.Matrix4; c: THREE.Color; v: number }[] = [];
     const tint = new THREE.Color();
     const r = rand(77);
@@ -313,6 +340,55 @@ export class World {
       }
     });
     for (let v = 0; v < 3; v++) this.addChunked(treeCard(v), material, spots.filter((x) => x.v === v), true, depth);
+  }
+
+  /** Real forest: trees with shadows beside the piste, the hillsides behind in square tiles. */
+  private buildForest(t: Terrain, material: THREE.Material, depth: THREE.Material): void {
+    const near: { s: number; m: THREE.Matrix4; c: THREE.Color }[][] = [[], [], []];
+    const far: typeof near = [[], [], []];
+    const q = new THREE.Quaternion();
+    const r = rand(78);
+    for (const f of forest(t, this.track)) {
+      const shade = 0.8 + r() * 0.36;
+      const c = new THREE.Color(shade, shade * (0.97 + r() * 0.05), shade * 0.98);
+      const y = f.out < RIBBON ? this.realHeight(this.track.sampleAt(f.s).y, f.x, f.z, f.out) : t.height(f.x, f.z);
+      const m = new THREE.Matrix4().compose(new THREE.Vector3(f.x, y - 0.4, f.z), q, new THREE.Vector3(f.size, f.size, f.size));
+      if (f.out < 30) this.blockers.push({ x: f.x, z: f.z, r: f.size * 0.17, top: y + f.size * 0.7, s: f.s });
+      if (f.out < 60) near[Math.floor(r() * 3)]!.push({ s: f.s, m, c });
+      else far[Math.floor(r() * 3)]!.push({ s: (Math.floor(f.x / 400) * 50 + Math.floor(f.z / 400)) * CHUNK, m, c });
+    }
+    for (let v = 0; v < 3; v++) {
+      this.addChunked(treeCard(v), material, near[v]!, true, depth);
+      this.addChunked(treeCard(v), material, far[v]!, false);
+    }
+  }
+
+  /** Buildings, the Wengernalp railway with its train and the chair lifts at their real places. */
+  private buildLandmarks(t: Terrain): void {
+    for (const h of houses(t, this.track)) this.cullable(h);
+    const k = this.track.def.sections.findIndex((s) => s.props?.some((p) => p.kind === 'tunnel'));
+    const under = k < 0 ? null : this.track.sampleAt(this.track.starts[k]! + 0.4 * this.track.def.sections[k]!.length);
+    const { bed, line } = railway(t, this.track, under && { x: under.x, z: under.z, y: under.y + 7.35 });
+    this.cullable(bed);
+    if (line.length > 1) {
+      for (const phase of [0.3, 0.72]) {
+        const mesh = this.trainCars();
+        this.scene.add(mesh);
+        this.trains.push({ mesh, from: line[0]!, to: line[line.length - 1]!, phase, speed: 6 / (line.length * 6), line });
+      }
+    }
+    for (const l of t.landmarks.lifts) {
+      const [a, b] = l.line as [[number, number], [number, number]];
+      const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      const n = Math.max(2, Math.round(len / 105));
+      const feet = Array.from({ length: n + 1 }, (_, i) => {
+        const x = a[0] + ((b[0] - a[0]) * i) / n;
+        const z = a[1] + ((b[1] - a[1]) * i) / n;
+        return new THREE.Vector3(x, t.height(x, z), z);
+      });
+      if (feet[0]!.y > feet[n]!.y) feet.reverse();
+      this.addLift(feet, Math.atan2(b[0] - a[0], b[1] - a[1]), Math.round(len / 22), 4 / (2 * len));
+    }
   }
 
   /**
@@ -683,37 +759,42 @@ export class World {
     const sec = tr.def.sections[secIdx]!;
     const s0 = tr.starts[secIdx]! + (prop.at ?? 0.5) * sec.length;
     const side = prop.side === 0 ? -1 : (prop.side ?? -1);
-    const pylonGeo = new THREE.CylinderGeometry(0.22, 0.34, 1, 8).translate(0, 0.5, 0);
-    const steel = mat(0x8b95a1, 0.5);
-    const top: THREE.Vector3[] = [];
     const len = 180;
-    const count = 5;
-    for (let i = 0; i < count; i++) {
-      const s = Math.max(0, Math.min(tr.length - 2, s0 - len / 2 + (i * len) / (count - 1)));
-      const gp = this.groundAt(s, side * (tr.sampleAt(s).width / 2 + 24));
-      const h = 11;
-      const pylon = new THREE.Mesh(pylonGeo, steel);
-      pylon.scale.y = h;
-      pylon.position.copy(gp);
-      pylon.castShadow = true;
-      const arm = box(5.2, 0.35, 0.5, steel, gp.x, gp.y + h, gp.z);
-      const p = tr.sampleAt(s);
-      arm.rotation.y = -p.heading + Math.PI / 2;
-      arm.rotation.y = -p.heading;
-      this.scene.add(pylon, arm);
-      top.push(new THREE.Vector3(gp.x, gp.y + h - 0.3, gp.z));
+    const feet = Array.from({ length: 5 }, (_, i) => {
+      const s = Math.max(0, Math.min(tr.length - 2, s0 + len / 2 - (i * len) / 4));
+      return this.groundAt(s, side * (tr.sampleAt(s).width / 2 + 24));
+    });
+    this.addLift(feet, -tr.sampleAt(s0).heading, 14, 0.02);
+  }
+
+  /** Pylons at `feet` (lower station first), cable and `n` moving chairs. `yaw`: direction of the line. */
+  private addLift(feet: THREE.Vector3[], yaw: number, n: number, speed: number): void {
+    const steel = mat(0x8b95a1, 0.5);
+    const H = 11;
+    const up = new THREE.Vector3(0, 1, 0);
+    const q = new THREE.Quaternion().setFromAxisAngle(up, yaw);
+    const one = new THREE.Vector3(1, 1, 1);
+    const pylons = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.22, 0.34, H, 8).translate(0, H / 2, 0), steel, feet.length);
+    const arms = new THREE.InstancedMesh(new THREE.BoxGeometry(5.2, 0.35, 0.5).translate(0, H, 0), steel, feet.length);
+    feet.forEach((f, i) => {
+      const m = new THREE.Matrix4().compose(f, q, one);
+      pylons.setMatrixAt(i, m);
+      arms.setMatrixAt(i, m);
+    });
+    pylons.castShadow = true;
+    this.cullable(pylons);
+    this.cullable(arms);
+    const cable = feet.map((f) => f.clone().setY(f.y + H - 0.3));
+    for (const side of [-2.3, 2.3]) {
+      const off = new THREE.Vector3(side, 0, 0).applyQuaternion(q);
+      this.scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(cable.map((c) => c.clone().add(off))), new THREE.LineBasicMaterial({ color: 0x23282f })));
     }
-    const cable = new THREE.BufferGeometry().setFromPoints(top);
-    const line = new THREE.Line(cable, new THREE.LineBasicMaterial({ color: 0x111111 }));
-    this.scene.add(line);
-    // chairs travel along the polyline from low to high end (uphill) in a loop
-    const first = top[0]!;
-    const last = top[top.length - 1]!;
-    const chairs = new THREE.InstancedMesh(CHAIR, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0.2 }), 14);
+    // chairs travel up on one side and down on the other
+    const chairs = new THREE.InstancedMesh(CHAIR, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0.2 }), n);
     chairs.castShadow = true;
     chairs.frustumCulled = false;
     this.scene.add(chairs);
-    this.lifts.push({ chairs, a: last, b: first, n: 14 });
+    this.lifts.push({ chairs, cable, n, speed });
   }
 
   private buildBridge(prop: Prop, secIdx: number): void {
@@ -736,6 +817,7 @@ export class World {
     const len = 14;
     g.add(box(1.4, 6, len, conc, -hw - 0.7, 3, 0), box(1.4, 6, len, conc, hw + 0.7, 3, 0), box(hw * 2 + 4, 1.2, len, conc, 0, 6.6, 0));
     g.add(box(0.5, 3.5, len + 0.2, mat(0xff8a1a), -hw + 0.3, 1.75, 0), box(0.5, 3.5, len + 0.2, mat(0xff8a1a), hw - 0.3, 1.75, 0));
+    if (this.real) return; // the real embankment is already there, the track comes with the railway
     // embankment on both sides so that the line fits into the hill
     for (const sd of [-1, 1]) g.add(box(30, 9, len + 8, mat(0xdfe8f2, 0.95), sd * (hw + 16.4), 3.5, 0));
     // rails on top
@@ -892,13 +974,18 @@ export class World {
     const d = this.dummy;
     for (const l of this.lifts) {
       for (let i = 0; i < l.n; i++) {
-        const t = (i / l.n + this.clock * 0.02) % 1;
+        const t = (i / l.n + this.clock * l.speed) % 1;
         const up = t < 0.5;
-        const u = up ? t * 2 : (t - 0.5) * 2;
-        d.position.lerpVectors(up ? l.b : l.a, up ? l.a : l.b, u);
+        const u = (up ? t * 2 : 2 - t * 2) * (l.cable.length - 1);
+        const k = Math.min(l.cable.length - 2, Math.floor(u));
+        const a = l.cable[k]!;
+        const b = l.cable[k + 1]!;
+        d.position.lerpVectors(a, b, u - k);
+        const w = Math.hypot(b.x - a.x, b.z - a.z);
+        d.position.x += ((b.z - a.z) / w) * (up ? 2.3 : -2.3);
+        d.position.z -= ((b.x - a.x) / w) * (up ? 2.3 : -2.3);
         d.position.y -= 1.6;
-        d.position.x += up ? 1.4 : -1.4;
-        d.rotation.set(0, 0, 0);
+        d.rotation.set(0, Math.atan2(b.x - a.x, b.z - a.z) + (up ? Math.PI : 0), 0);
         d.updateMatrix();
         l.chairs.setMatrixAt(i, d.matrix);
       }
@@ -906,11 +993,18 @@ export class World {
     }
     for (const t of this.trains) {
       const k = (t.phase + this.clock * t.speed) % 1;
+      if (t.line) {
+        const u = k * (t.line.length - 6);
+        const a = t.line[Math.floor(u)]!;
+        t.mesh.position.lerpVectors(a, t.line[Math.floor(u) + 1]!, u % 1);
+        t.mesh.lookAt(t.line[Math.floor(u) + 4]!);
+        continue;
+      }
       t.mesh.position.lerpVectors(t.from, t.to, k);
     }
     // drop chunks beyond the fog (frustum culling alone keeps everything straight ahead)
     const cp = camera.position;
-    for (const o of this.culled) o.obj.visible = o.c.distanceTo(cp) - o.r < FOG_END;
+    for (const o of this.culled) o.obj.visible = o.c.distanceTo(cp) - o.r < this.fogEnd;
     // crowds
     let cheer = 0;
     let near = 0;

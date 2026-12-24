@@ -32,13 +32,13 @@ const fail = (m) => {
 };
 
 const SHOTS = [
-  { name: 'ski-lauberhorn', q: 'course=lauberhorn&at=1500&cam=chase' },
-  { name: 'ski-hundschopf', q: 'course=lauberhorn&at=1020&cam=chase' },
-  { name: 'ski-start', q: 'course=lauberhorn&at=40&cam=chase' },
+  { name: 'ski-lauberhorn', q: 'course=lauberhorn&at=2740&cam=chase' },
+  { name: 'ski-hundschopf', q: 'course=lauberhorn&at=1240&cam=chase' },
+  { name: 'ski-start', q: 'course=lauberhorn&at=20&cam=chase' },
   { name: 'ski-streif', q: 'course=streif&at=1400&cam=chase' },
   { name: 'ski-cockpit', q: 'course=streif&at=900&cam=cockpit' },
-  { name: 'ski-tv', q: 'course=lauberhorn&at=2400&cam=tv' },
-  { name: 'ski-ziel', q: 'course=lauberhorn&at=4300&cam=chase' },
+  { name: 'ski-tv', q: 'course=lauberhorn&at=2100&cam=tv' },
+  { name: 'ski-ziel', q: 'course=lauberhorn&at=3640&cam=chase' },
 ];
 
 const browser = await launchBrowser({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] });

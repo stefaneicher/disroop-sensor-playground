@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { COURSES } from '../src/courses.ts';
+import { LAUBERHORN_BASE } from '../src/lauberhorn-line.ts';
 import { Track } from '../src/track.ts';
 import { autopilot, startSkier, stepSkier, type World } from '../src/physics.ts';
 
@@ -19,7 +20,10 @@ for (const def of COURSES) {
   test(`${def.id}: lengths and drop match the official numbers`, () => {
     const t = new Track(def);
     const official = Number(/Länge (\d+) m/.exec(def.facts[0]!)![1]);
-    assert.ok(Math.abs(t.length - t.def.runout - official) < 60, `${t.finish} vs ${official}`);
+    // on a surveyed line distances are horizontal along the middle of the piste; the official length follows the slope and the racer's swings
+    const slope = t.samples.slice(1).reduce((a, p, i) => a + Math.hypot(2, p.y - t.samples[i]!.y), 0) - def.runout;
+    if (def.line) assert.ok(slope > official * 0.85 && slope < official, `${slope} vs ${official}`);
+    else assert.ok(Math.abs(t.finish - official) < 60, `${t.finish} vs ${official}`);
     const first = t.samples[0]!;
     const last = t.samples[t.samples.length - 1]!;
     assert.ok(Math.abs(first.y - last.y - def.drop) < 25, `drop ${first.y - last.y}`);
@@ -35,3 +39,16 @@ for (const def of COURSES) {
     assert.ok(kmh > 110 && kmh < 190, `vmax ${kmh}`);
   });
 }
+
+test('lauberhorn: key sections lie at their real altitude on the surveyed line', () => {
+  const t = new Track(COURSES[0]!);
+  const alt = (name: string, at: number): number => {
+    const k = t.def.sections.findIndex((s) => s.name === name);
+    return t.sampleAt(t.starts[k]! + at * t.def.sections[k]!.length).y + LAUBERHORN_BASE;
+  };
+  for (const [name, at, real] of [['Start Lauberhornschulter', 0, 2315], ['Russisprung', 0.3, 2180], ['Panoramakurve', 0, 2000], ['Hundschopf', 0.3, 1975], ['Minsch-Kante', 0.6, 1915], ['Canadian Corner', 0.35, 1890], ['Alpweg', 0.2, 1860], ['Wasserstation (Tunnel)', 0.5, 1770], ['Hanneggschuss', 0.07, 1590]] as const) {
+    assert.ok(Math.abs(alt(name, at) - real) < 14, `${name}: ${alt(name, at).toFixed(0)} statt ${real} m`);
+  }
+  const zu = t.samples.filter((p) => Math.abs(p.curv) > 1 / 30);
+  assert.equal(zu.length, 0, 'no bend tighter than 30 m');
+});
