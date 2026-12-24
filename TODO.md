@@ -38,14 +38,15 @@ Status aller Punkte: **offen**.
 - [ ] (Flutlicht-Kick) Prototyp-Test Godot + Mixamo (Phase 0 im Zieldesign).
 
 ### Handy-Controller per QR-Code (User, 2026-11-08, Konzept: [`docs/KONZEPT_HANDY_CONTROLLER.md`](docs/KONZEPT_HANDY_CONTROLLER.md))
-Begonnen 2026-12-24: Umrechnung Handysensoren → `MotionFrame` in `input/phone.ts` mit Unit-Tests. Noch kein Handy angeschlossen, der Rest ist offen.
-- [ ] (Pad) Pad-Seite `/pad`: Sensor-Freigabe per Tipp (iOS), Querformat, `deviceorientation`/`devicemotion` → `MotionFrame`, Touch = Taster, Vibration als Feedback.
-- [ ] (Relay) Kleines Go-Relay im Docker-Image: Räume mit Code, wss, Pad → Bildschirm, Ablauf nach Inaktivität, Tests mit Fake-Pads.
-- [ ] (Spiele) `MotionLink` um Quelle `phone` und Relay-Modus erweitern, Header-Badge «Handy».
-- [ ] (Spiele) QR-Code und Raum-Code im Menü von Ski und Tennis anzeigen.
+Stand 2026-12-24: Ski läuft lokal mit simulierten Handys (`./project relay test`). Noch kein echtes Handy getestet, Relay noch nicht gehostet, darum auf GitHub Pages noch unsichtbar.
+- [x] (Pad, 2026-12-24, nur simuliert getestet) Pad-Seite `/pad`: Sensor-Freigabe per Tipp (iOS), Querformat, `deviceorientation`/`devicemotion` → `MotionFrame`, Touch = Taster, Vibration als Feedback.
+- [x] (Relay, 2026-12-24, `input/relay/`) Kleines Go-Relay im Docker-Image: Räume mit Code, wss, Pad → Bildschirm, Ablauf nach Inaktivität, Tests mit Fake-Pads.
+- [x] (Spiele, 2026-12-24) `MotionLink` um Quelle `phone` und Relay-Modus erweitern, Header-Badge «Handy».
+- [x] (Ski, 2026-12-24) QR-Code und Raum-Code im Menü.
+- [ ] (Tennis) QR-Code und Raum-Code im Menü.
 - [ ] (Ski) Achsen-Mapping und Kalibrierprofil fürs Handy, live mit iPhone und Android testen.
 - [ ] (Tennis) Prüfen, ob 60 Hz vom Handy für den Schwung reichen.
-- [ ] (Latenz) Latenz Handy → Bildschirm messen und anzeigen, Ziel unter 50 ms.
+- [ ] (Latenz) Latenz Handy → Bildschirm über das echte Netz messen, Ziel unter 50 ms. Anzeige im Ski-Menü ist da, lokal unter 1 ms.
 - [ ] (Stand) Stand-Modus: Attract-Loop mit grossem QR, Ski-Rangliste mit Spitznamen, Tennis 1:1 mit zwei Handys.
 - [ ] (Skicross) Mehrspieler-Skicross bis 20 Handys: Lobby, Simulation auf dem Bildschirm, Strecke, Rangliste, optional Turnier.
 - [x] (Ski, 2026-12-24: 0,62 Mio., Smoke prüft das Ziel) Im Ziel am Lauberhorn 2,47 Mio. Dreiecke pro Bild (Budget 0,9 Mio.): Zuschauer in der Ferne vereinfachen, sonst ruckelt es auf Handys. Der Smoke prüft nur zwei Stellen, das Ziel aufnehmen.

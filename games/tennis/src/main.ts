@@ -66,7 +66,7 @@ showFps();
 link.start();
 
 function live(): boolean {
-  return link.status === 'open' && performance.now() - lastFrameAt < 1000;
+  return link.open && performance.now() - lastFrameAt < 1000;
 }
 
 function badge(): Badge {

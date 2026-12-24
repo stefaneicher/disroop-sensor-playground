@@ -1,5 +1,12 @@
 # Journal
 
+## 2026-12-24 – Handy als Controller: Relay, Pad-Seite, QR-Code (lokal)
+
+- Neu `input/relay/` (Go): verbindet Bildschirm und Handy über einen Raum mit 4-stelligem Code, speichert nichts.
+- Neu Pad-Seite: Handy quer halten, kippen lenkt, nach vorne neigen oder Finger halten ist die Hocke, kurz tippen startet und springt. Ohne Sensor lenkt Touch links und rechts.
+- Ski-Menü zeigt QR-Code und Raum-Code, Badge «HANDY». Eigener QR-Generator (`input/qr.ts`), keine neue Abhängigkeit.
+- `./project relay test` steuert Ski mit einem simulierten Handy. Offen: Hosting, echtes Handy, Tennis.
+
 ## 2026-12-24 – Ski und Tennis fotorealistischer, Schläger trifft den Ball, eine Kopfzeile
 
 - Ski: Himmel, Schnee, Fels und Tannen aus Fotos (Poly Haven, CC0), Berge aus echten Höhendaten. Fahrer neu mit durchgehendem Körper, richtiger Hocke und gebogenen Stöcken. Verfolgerkamera hinkt bei Tempo nicht mehr nach. Ziel 0,62 statt 2,47 Mio. Dreiecke, der Smoke prüft es jetzt mit.

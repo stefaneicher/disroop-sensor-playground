@@ -1,0 +1,29 @@
+:root { --bg: #0b1220; --panel: #1f2937; --text: #f9fafb; --muted: #9ca3af; --lime: #a3e635; }
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { background: var(--bg); color: var(--text); font: 17px/1.4 system-ui, sans-serif; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; overscroll-behavior: none; }
+main { height: 100%; padding: max(12px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
+#join { display: flex; flex-direction: column; align-items: center; justify-content: safe center; gap: 12px; text-align: center; overflow-y: auto; }
+#join > * { margin: 0; max-width: 30rem; }
+h1 { font-size: 1.4rem; }
+label { display: flex; align-items: center; gap: 10px; }
+input { width: 5.2em; font: 700 1.5rem ui-monospace, Consolas, monospace; letter-spacing: .12em; text-align: center; text-transform: uppercase; color: var(--lime); background: var(--panel); border: 1px solid #4b5563; border-radius: 10px; padding: 6px; }
+button { font: inherit; font-weight: 700; min-height: 48px; padding: 8px 22px; border-radius: 12px; border: 1px solid #4b5563; background: var(--panel); color: var(--text); }
+#start { background: var(--lime); border-color: var(--lime); color: #111827; font-size: 1.2rem; }
+#start:disabled { opacity: .4; }
+#why { color: #fca5a5; }
+#why:empty { display: none; }
+.muted { color: var(--muted); font-size: .9rem; }
+#play, body.playing #join { display: none; }
+body.playing #play { display: flex; flex-direction: column; gap: 10px; }
+#field { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 18px; border: 2px solid var(--lime); border-radius: 22px; background: var(--panel); touch-action: none; text-align: center; }
+#field.down { background: #365314; }
+#field div { flex: 1; display: flex; flex-direction: column; gap: 6px; pointer-events: none; }
+#field b { font-size: 1.5rem; }
+#field span { color: #d1d5db; }
+#field .side { visibility: hidden; font-size: 2.4rem; color: var(--lime); }
+body.touch #field .side { visibility: visible; }
+body.touch .tilt, #mode:empty { display: none; }
+footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+#state { color: var(--lime); }
+#state.bad { color: #fca5a5; }

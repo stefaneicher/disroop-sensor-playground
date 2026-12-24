@@ -45,6 +45,8 @@ button { font: inherit; color: var(--text); background: var(--bg); border: 1px s
 button:hover, button:focus-visible { border-color: var(--lime); outline: none; }
 button.primary { background: var(--lime); color: #111827; border-color: var(--lime); font-weight: 700; }
 button.primary:hover { background: #bef264; }
+#phone .qr svg { display: block; width: min(260px, 50vh); margin: 0 auto; border-radius: 10px; }
+#phone .code { font: 800 2rem ui-monospace, Consolas, monospace; letter-spacing: .15em; color: var(--lime); }
 
 body.demo .keys, body.demo .hint { display: none; }
 @media (max-width: 760px) {
@@ -99,7 +101,7 @@ html.native .back-link { display: none; }
   .msg { bottom: 6px; font-size: .75rem; padding: 3px 12px; }
   .overlay { align-items: start; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 6px 0; }
   .card { margin: 0 auto; width: min(560px, 94vw); padding: 10px 14px; gap: 6px; max-height: none; display: grid; grid-template-columns: 1fr 1fr; }
-  .card > img, .card > h1, .card > h2, .card > p, .card > ul, .card > .primary { grid-column: 1 / -1; }
+  .card > img, .card > h1, .card > h2, .card > p, .card > ul, .card > .primary, .card > .qr { grid-column: 1 / -1; }
   .card img { width: 32px; height: 32px; }
   .card h1, .card h2 { font-size: 1.1rem; margin: 0; }
   .card p { font-size: .8rem; }

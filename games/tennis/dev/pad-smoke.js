@@ -1,0 +1,129 @@
+// Phone as controller, end to end: relay + Pages site + ski on the "big screen" + a simulated phone with fake sensors.
+// Usage (repo root): node games/tennis/dev/pad-smoke.js [--shots dir]   (needs build/relay-linux and build/site)
+import { spawn } from 'node:child_process';
+import { mkdir, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { parseArgs } from 'node:util';
+import { launchBrowser } from './cdp.js';
+
+const { values: opts } = parseArgs({ options: { shots: { type: 'string' }, relay: { type: 'string', default: 'build/relay-linux' } } });
+const PORT = 8079;
+const base = `http://localhost:${PORT}/tennis/static/`;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+let failed = 0;
+const check = (ok, what, detail = '') => {
+  console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}${detail === '' ? '' : ` (${detail})`}`);
+  if (!ok) failed++;
+};
+
+const relay = spawn(opts.relay, ['--addr', `127.0.0.1:${PORT}`, '--static', 'build/site'], { stdio: 'inherit' });
+const browser = await launchBrowser({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+const errors = [];
+
+async function open(url, width, height, mobile) {
+  const page = await browser.newPage();
+  await page.send('Runtime.enable');
+  await page.send('Page.enable');
+  await page.send('Emulation.setFocusEmulationEnabled', { enabled: true }); // two devices: no page is in the background
+  page.on('Runtime.exceptionThrown', (e) => errors.push(e.exceptionDetails.exception?.description ?? e.exceptionDetails.text));
+  await page.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile, ...(mobile && { screenOrientation: { type: 'landscapePrimary', angle: 90 } }) });
+  if (mobile) await page.send('Emulation.setTouchEmulationEnabled', { enabled: true });
+  // this test is about control; the picture is checked by ski-smoke.js. Without drawing the game runs at full speed.
+  await page.send('Page.addScriptToEvaluateOnNewDocument', { source: `for (const f of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced']) WebGL2RenderingContext.prototype[f] = () => {};` });
+  await page.send('Page.navigate', { url });
+  page.js = async (expression) => {
+    const { result, exceptionDetails } = await page.send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true, userGesture: true });
+    if (exceptionDetails) throw new Error(exceptionDetails.exception?.description ?? exceptionDetails.text);
+    return result.value;
+  };
+  page.until = async (expression, ms = 8000) => {
+    for (const end = Date.now() + ms; Date.now() < end; await sleep(50)) if (await page.js(expression).catch(() => false)) return true;
+    return false;
+  };
+  page.shot = async (name) => {
+    if (!opts.shots) return;
+    await mkdir(opts.shots, { recursive: true });
+    const { data } = await page.send('Page.captureScreenshot', { format: 'png' });
+    await writeFile(join(opts.shots, `${name}.png`), Buffer.from(data, 'base64'));
+  };
+  return page;
+}
+
+/** Fake sensors, 60 Hz: the phone lies sideways (turned left); roll > 0 = right side down, nose < 0 = tipped forward. */
+const SENSORS = `window.hold = { roll: 0, nose: 0 }; setInterval(() => {
+  // turned left: "picture right side down" is the phone's own top edge up (beta), "tipped forward" its right edge down (gamma > 0)
+  const h = window.hold;
+  dispatchEvent(new DeviceOrientationEvent('deviceorientation', { alpha: 10, beta: h.roll, gamma: -h.nose }));
+  dispatchEvent(new DeviceMotionEvent('devicemotion', { accelerationIncludingGravity: { x: 0, y: 0, z: 9.81 }, rotationRate: { alpha: 0, beta: 0, gamma: 0 }, interval: 16 }));
+}, 16);`;
+
+try {
+  for (let i = 0; i < 50 && !(await fetch(`http://localhost:${PORT}/health`).then((r) => r.ok, () => false)); i++) await sleep(100);
+  const ski = await open(`${base}ski/index.html?nohint&q=0.5`, 640, 360, false);
+  check(await ski.until(`!!window.ski && !!document.getElementById('m-phone')`, 60000), 'Ski zeigt den Menüpunkt');
+  await ski.js(`document.getElementById('m-phone').click()`);
+  check(await ski.until(`/^[A-Z2-9]{4}$/.test(document.getElementById('p-code').textContent) && !!document.querySelector('#p-qr svg')`), 'QR-Code und Raum');
+  const code = await ski.js(`document.getElementById('p-code').textContent`);
+  await ski.shot('handy-qr');
+
+  const stray = await open(`${base}pad/#0000`, 740, 360, true);
+  await stray.until(`!document.getElementById('start').disabled && document.getElementById('code').value === '0000'`);
+  await stray.js(`document.getElementById('start').click()`);
+  check(await stray.until(`/gibt es nicht/.test(document.getElementById('why').textContent)`), 'falscher Code wird erklärt');
+
+  const pad = await open(`${base}pad/#${code}`, 740, 360, true);
+  await pad.until(`document.getElementById('code').value === '${code}'`);
+  await pad.shot('handy-start');
+  await pad.js(SENSORS);
+  await pad.js(`document.getElementById('start').click()`);
+  check(await pad.until(`document.getElementById('state').textContent === 'Neutral gestellt'`), 'Handy verbunden und neutral gestellt');
+  check(await ski.until(`document.getElementById('phone').hidden && window.ski.input().source === 'phone' && document.getElementById('badge').textContent === 'HANDY'`), 'Bildschirm zeigt HANDY');
+  await pad.shot('handy-spiel');
+
+  const touch = (type, x) => pad.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y: 150 }] });
+  await touch('touchStart', 370);
+  await touch('touchEnd');
+  check(await ski.until(`['ready', 'run'].includes(window.ski.game().mode)`), 'Tippen startet die Fahrt');
+  await pad.js(`window.hold.roll = 40`);
+  check(await ski.until(`window.ski.input().steer > 0.9`), 'rechts kippen lenkt rechts');
+  await pad.js(`window.hold.roll = -40`);
+  check(await ski.until(`window.ski.input().steer < -0.9`), 'links kippen lenkt links');
+  await pad.js(`window.hold.roll = 0`);
+  check(await ski.until(`Math.abs(window.ski.input().steer) < 0.05 && window.ski.input().tuck < 0.05`), 'gerade halten fährt geradeaus');
+  await pad.js(`window.hold.nose = -35`);
+  check(await ski.until(`window.ski.input().tuck > 0.9`), 'nach vorne neigen ist die Hocke');
+  await pad.js(`window.hold.nose = 0`);
+  await ski.until(`window.ski.input().tuck < 0.05`);
+  await touch('touchStart', 370);
+  check(await ski.until(`window.ski.input().tuck > 0.9`), 'Finger halten ist die Hocke');
+  await touch('touchEnd');
+  await pad.js(`window.hold.roll = 25; document.getElementById('neutral').click()`);
+  await sleep(600);
+  check(await ski.until(`Math.abs(window.ski.input().steer) < 0.05`), 'Neutral stellen übernimmt die Haltung');
+
+  check(await ski.until(`window.ski.input().latencyMs > 0`), 'Latenz gemessen', `${(await ski.js(`window.ski.input().latencyMs`)).toFixed(1)} ms lokal`);
+
+  // software graphics: the countdown takes about 30 frames of a second each, it ran during the checks above
+  check(await ski.until(`window.ski.game().mode === 'run' && window.ski.game().v > 0`, 45000), 'Fahrt läuft');
+
+  const second = await open(`${base}pad/#${code}`, 740, 360, true);
+  await second.until(`!document.getElementById('start').disabled && document.getElementById('code').value === '${code}'`);
+  await second.js(`document.getElementById('start').click()`);
+  check(await second.until(`/anderes Handy/.test(document.getElementById('why').textContent)`), 'zweites Handy wird nicht einfach übernommen');
+  await second.js(`document.getElementById('start').click()`);
+  check(await pad.until(`/übernommen/.test(document.getElementById('why').textContent)`), 'Übernehmen auf Wunsch');
+  // no sensors on this one: touch steers
+  check(await second.until(`document.body.classList.contains('playing') && document.body.classList.contains('touch') && document.getElementById('state').textContent === 'Neutral gestellt'`), 'ohne Sensor: Touch-Steuerung');
+  await second.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 680, y: 150 }] });
+  check(await ski.until(`window.ski.input().steer > 0.9`), 'rechts drücken lenkt rechts');
+  await second.shot('handy-touch');
+  await second.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await second.send('Page.navigate', { url: 'about:blank' });
+  check(await ski.until(`window.ski.input().source !== 'phone' && document.getElementById('badge').textContent === 'TASTATUR'`), 'Handy weg: zurück zur Tastatur');
+  if (errors.length) check(false, 'keine JS-Fehler', [...new Set(errors)].join(' | '));
+} finally {
+  await browser.close();
+  relay.kill();
+}
+console.log(failed ? `pad smoke: ${failed} Probleme` : 'pad smoke OK');
+process.exitCode = failed ? 1 : 0;

@@ -9,7 +9,10 @@ Alles zwischen Controller und Spiel. Reines TypeScript ohne three.js, wird von j
 | `quat.ts` | Rechnen mit Lagen (Quaternionen) |
 | `calibration.ts`, `wizard.ts` | Nullstellung, geführte Kalibrierung, Drift-Überwachung |
 | `swing.ts` | Schwung-Erkennung |
-| `phone.ts` | Rechnet Handysensoren in `MotionFrame` um (auch Querformat und iOS). Noch nicht angeschlossen, Pad-Seite und Relay fehlen |
+| `phone.ts` | Rechnet Handysensoren in `MotionFrame` um (auch Querformat und iOS) |
+| `pad.ts`, `pad/` | Handy-Seite: Sensoren oder Touch lesen, an das Relay senden |
+| `room.ts`, `phoneui.ts`, `qr.ts` | Bildschirm-Seite: Raum öffnen, Menü mit QR-Code, Latenz messen |
+| [`relay/`](relay/README.md) | Go-Programm, das Handy und Bildschirm verbindet. Noch nicht gehostet |
 | `touch.ts` | Erkennt Handys und Tablets, damit die Spiele Touch-Hinweise zeigen |
 | `controller.ts` | Setzt alles zusammen: Frames hinein, Neigung, Schwung und Taster heraus |
 

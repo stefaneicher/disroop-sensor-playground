@@ -60,3 +60,7 @@ button { min-height: 44px; }
   .testpanel { bottom: 4px; padding: 6px 10px; gap: 3px; }
   .testpanel p { display: none; }
 }
+@media (min-width: 761px) and (min-height: 521px) and (max-height: 800px) {
+  #menu .card { padding: 14px 28px; gap: 7px; }
+  #menu .card > img { display: none; }
+}

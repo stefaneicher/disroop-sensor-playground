@@ -17,6 +17,9 @@ const repo = join(root, '..', '..');
 cpSync(join(root, 'static'), dist, { recursive: true });
 cpSync(join(repo, 'games', 'ski', 'static'), join(dist, 'ski'), { recursive: true });
 for (const f of ['header.js', 'header.css']) cpSync(join(repo, 'console', f), join(dist, f));
+cpSync(join(repo, 'input', 'pad'), join(dist, 'pad'), { recursive: true });
+cpSync(join(repo, 'input', 'pad', 'relay.json'), join(dist, 'relay.json'));
+rmSync(join(dist, 'pad', 'relay.json'));
 const three = join(root, 'node_modules', 'three');
 for (const f of ['build/three.module.js', 'build/three.core.js', 'LICENSE']) {
   const src = join(three, f);

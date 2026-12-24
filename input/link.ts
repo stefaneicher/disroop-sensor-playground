@@ -1,8 +1,9 @@
 /** Connection to the bridge (or, inside the Android app, to the native BLE bridge `window.ThingyNative`): /api/motion (WebSocket), /api/state (source), /api/beep (hit feedback). */
 import { parseFrame, type MotionFrame } from './motion.ts';
+import type { PhoneRoom } from './room.ts';
 
 export type LinkStatus = 'connecting' | 'open' | 'closed';
-export type Source = 'ble' | 'sim' | null;
+export type Source = 'ble' | 'sim' | 'phone' | null;
 
 /** Injected by the Android app (TennisActivity); it pushes frames and link state into the page. */
 interface NativeBridge { beep(kind: string): void }
@@ -20,7 +21,10 @@ const base = (): URL => new URL(location.pathname.includes('/ski/') ? '../..' : 
 
 export class MotionLink {
   status: LinkStatus = 'connecting';
-  source: Source = null;
+  /** Room with a phone as controller, if the player opened one. */
+  phone: PhoneRoom | null = null;
+  private wired: Source = null;
+  private phoneAt = -Infinity;
   frames = 0;
   private ws: WebSocket | null = null;
   private retry = 500;
@@ -30,6 +34,26 @@ export class MotionLink {
 
   constructor(onFrame: (f: MotionFrame) => void) {
     this.onFrame = onFrame;
+  }
+
+  private get phoneActive(): boolean {
+    return performance.now() - this.phoneAt < 1000;
+  }
+
+  /** Who moves the player right now; a phone that sends has priority over the Thingy. */
+  get source(): Source {
+    return this.phoneActive ? 'phone' : this.wired;
+  }
+
+  /** A controller could be sending. */
+  get open(): boolean {
+    return this.phoneActive || this.status === 'open';
+  }
+
+  phoneFrame(f: MotionFrame): void {
+    this.phoneAt = performance.now();
+    this.frames++;
+    this.onFrame(f);
   }
 
   start(): void {
@@ -53,7 +77,7 @@ export class MotionLink {
       this.onFrame(f);
     };
     window.__thingyLink = (source) => {
-      this.source = source;
+      this.wired = source;
     };
   }
 
@@ -70,7 +94,7 @@ export class MotionLink {
     };
     ws.onmessage = (m) => {
       const f = typeof m.data === 'string' ? parseFrame(m.data) : null;
-      if (!f) return;
+      if (!f || this.phoneActive) return;
       this.frames++;
       this.onFrame(f);
     };
@@ -86,14 +110,18 @@ export class MotionLink {
     try {
       const r = await fetch(new URL('/api/state', base()), { cache: 'no-store' });
       const s = (await r.json()) as { connected?: boolean; device?: { source?: string } };
-      this.source = s.device?.source === 'sim' ? 'sim' : s.connected ? 'ble' : null;
+      this.wired = s.device?.source === 'sim' ? 'sim' : s.connected ? 'ble' : null;
     } catch {
-      this.source = null;
+      this.wired = null;
     }
   }
 
   /** Short tone + LED on the Thingy (rate-limited here and in the bridge). */
   beep(kind: 'hit' | 'point' | 'miss'): void {
+    if (this.phoneActive) {
+      this.phone?.buzz(kind === 'miss' ? 180 : 60);
+      return;
+    }
     const now = performance.now();
     if (this.status !== 'open' || now - this.lastBeep < 120) return;
     this.lastBeep = now;

@@ -8,6 +8,7 @@ import { TOUCH } from '../../../input/touch.ts';
 import { showFps } from '../../tennis/src/fps.ts';
 import { radialTexture } from '../../tennis/src/gfx/textures.ts';
 import { MotionLink } from '../../../input/link.ts';
+import { phoneMenu } from '../../../input/phoneui.ts';
 import { COURSES } from './courses.ts';
 import { autopilot, newSkier, startSkier, stepSkier, type SkiInput, type SkierState, type World as PhysWorld } from './physics.ts';
 import { AlarmGate, checkSkiLimits, SKI_PITCH_DOWN_LIMIT_DEG, SKI_PITCH_UP_LIMIT_DEG, SKI_ROLL_LIMIT_DEG, type SkiLimitState } from './limits.ts';
@@ -207,7 +208,7 @@ function resetRun(): void {
 // ---- input ---------------------------------------------------------------------
 
 function live(): boolean {
-  return link.status === 'open' && performance.now() - lastFrameAt < 1000;
+  return link.open && performance.now() - lastFrameAt < 1000;
 }
 
 function onFrame(f: MotionFrame): void {
@@ -223,18 +224,29 @@ function onFrame(f: MotionFrame): void {
     lastShock = f.t;
     jumpPulse = true;
   }
+  if (link.source === 'phone') return; // its button only means tuck, taps come separately
   if (out.button === 'long') calibrate();
-  if (out.button === 'short') {
-    if (mode === 'menu') startRun();
-    else if (mode === 'cal') calibrate(true);
-    else if (mode === 'done') startRun();
-    else if (mode === 'run') jumpPulse = true;
-  }
+  if (out.button === 'short') press();
+}
+
+/** Short press of the Thingy button or tap on the phone. */
+function press(): void {
+  if (mode === 'menu') startRun();
+  else if (mode === 'cal') calibrate(true);
+  else if (mode === 'done') startRun();
+  else if (mode === 'run') jumpPulse = true;
 }
 
 const link = new MotionLink(onFrame);
 showFps(() => `${Math.round(scale * 100)} %`);
 link.start();
+void phoneMenu(new URL('../', document.baseURI), link, {
+  calibrate: () => {
+    lastShock = 0; // the phone has its own clock
+    calibrate(mode === 'cal');
+  },
+  tap: press,
+}, 'Quer halten wie einen Lenker: kippen lenkt, nach vorne neigen ist die Hocke.');
 
 function calibrate(leave = false): void {
   ctrl.calibrate();
@@ -447,7 +459,7 @@ function updateHud(): void {
   el.pen.textContent = sk.penalty > 0 ? `+${sk.penalty.toFixed(1)} s` : '–';
   el.sec.textContent = def.sections[track.sectionAt(sk.s)]!.name;
   el.tuck.style.width = `${Math.round(tuckSmooth * 100)}%`;
-  const badge = !live() ? (TOUCH ? 'TOUCH' : 'TASTATUR') : link.source === 'sim' ? 'SIM' : 'LIVE';
+  const badge = !live() ? (TOUCH ? 'TOUCH' : 'TASTATUR') : link.source === 'phone' ? 'HANDY' : link.source === 'sim' ? 'SIM' : 'LIVE';
   el.badge.textContent = badge;
   el.badge.className = `badge ${!live() ? 'off' : badge === 'SIM' ? 'sim' : 'live'}`;
   el.cam.textContent = CAM_LABEL[camMode];
@@ -744,6 +756,7 @@ declare global {
   }
 }
 window.ski = {
+  input: () => ({ ...lastInput, source: link.source, latencyMs: link.phone?.latencyMs ?? 0 }),
   game: () => ({ t: simTime, s: sk.s, v: sk.v, mode, gates: sk.gatesHit, missed: sk.gatesMissed, crashes: sk.crashes, finished: sk.finished }),
   teleport: (s: number, v = 33) => {
     sk.s = s;

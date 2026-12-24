@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseFrame } from '../motion.ts';
-import { phoneFrame, type PhoneReading } from '../phone.ts';
+import { phoneFrame, touchFrame, type PhoneReading } from '../phone.ts';
 import { pitchDeg, rollDeg, rotate } from '../quat.ts';
 
 const flat: PhoneReading = { t: 1, alpha: 0, beta: 0, gamma: 0, rate: { alpha: 0, beta: 0, gamma: 0 }, accel: [0, 0, 9.81], screenAngle: 0, button: false };
@@ -24,6 +24,16 @@ test('held sideways, the axes follow the screen', () => {
   // turned left: the right edge of the picture is the bottom edge of the phone, so top edge up = picture right side down
   near(rollDeg(phoneFrame({ ...flat, beta: 25, screenAngle: 90 }).q), 25, 'turned left');
   near(rollDeg(phoneFrame({ ...flat, beta: 25, screenAngle: 270 }).q), -25, 'turned right');
+});
+
+test('held sideways, tipping the top of the picture away is nose down', () => {
+  near(pitchDeg(phoneFrame({ ...flat, gamma: 30, screenAngle: 90 }).q), -30, 'turned left: right edge of the phone down');
+  near(pitchDeg(phoneFrame({ ...flat, gamma: -30, screenAngle: 270 }).q), -30, 'turned right: left edge down');
+});
+
+test('touch steering gives a clear tilt to the right side', () => {
+  assert.ok(rollDeg(touchFrame(1, 1, false).q) > 32 && rollDeg(touchFrame(1, -1, false).q) < -32);
+  assert.ok(touchFrame(1, 0, true).button);
 });
 
 test('turning about the vertical stays vertical in every screen orientation (forehand / backhand)', () => {

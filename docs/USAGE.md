@@ -36,6 +36,14 @@ Alle Befehle laufen im Repo-Ordner unter **WSL**. Builds und Tests laufen im Dev
 | `serve` | Mock-Server mit Simulator auf http://localhost:8053. `PORT=…` ändert den Port, `Strg+C` stoppt. |
 | `screenshot` | `build/dashboard.png` und `build/dashboard-mobile.png` |
 
+### `./project relay …` ([scripts/relay.sh](../scripts/relay.sh))
+
+| Befehl | Wirkung |
+|---|---|
+| `unit` / `build` / `smoke` / `test` | Go-Prüfungen, `build/relay-linux`, simuliertes Handy gegen Ski, alles zusammen |
+| `image` | Docker-Image `disroop-relay` |
+| `serve` | Spiele und Relay auf http://localhost:8070/tennis/static/ski/ (echte Handys brauchen HTTPS) |
+
 ### `./project android …` ([scripts/android.sh](../scripts/android.sh))
 
 | Befehl | Wirkung |

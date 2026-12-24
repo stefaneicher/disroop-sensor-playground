@@ -65,12 +65,12 @@ Familienspiele unter `games/kids-*`, Startseite mit wöchentlichem Zeitkonto pro
 
 ```
 project                 CLI: ./project <befehl>, ruft scripts/<bereich>.sh auf
-scripts/                bridge.sh, web.sh, tennis.sh, android.sh (Builds und Tests im Devcontainer)
+scripts/                bridge.sh, web.sh, tennis.sh, relay.sh, android.sh (Builds und Tests im Devcontainer)
 .devcontainer/          Toolchain-Image (Go, Node, JDK 21, Android SDK, Chromium)
 hardware/thingy-bridge/ Go: thingy.exe (BLE, Decoder, Telemetrie, TUI, HTTP/SSE, Lied, NFC)
   web/                  Web-Dashboard (TypeScript, kein Bundler), Tests, Mock-Server
   shared/               chorus.json (Lied), telemetry.example.json (Beispiel-Snapshot)
-input/                  Gemeinsame Steuerung der Spiele: Verbindung, Lage, Kalibrierung, Schwung
+input/                  Gemeinsame Steuerung der Spiele: Verbindung, Lage, Kalibrierung, Schwung; Handy als Controller (`pad/`, `relay/`)
 games/ski/              Ski (Lauberhorn, Streif), gebaut zusammen mit Tennis
 console/                Startseite (GitHub Pages), gemeinsame Kopfzeile der Spiele, Kinder-Spielplatz
 games/tennis/           Tennis: eigenes Spiel (TypeScript + three.js, kein Bundler), von der exe unter /tennis/ ausgeliefert

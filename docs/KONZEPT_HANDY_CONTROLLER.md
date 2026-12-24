@@ -2,6 +2,8 @@
 
 Status: **Konzept, entschieden als Richtung** (User, 2026-11-08). Aufgaben stehen in [`TODO.md`](../TODO.md) unter «Handy-Controller».
 
+**Gebaut (2026-12-24):** Relay, Pad-Seite und QR-Code im Ski-Menü, siehe [`input/relay/README.md`](../input/relay/README.md). Mit simulierten Handys getestet, noch nicht gehostet.
+
 ## Idee
 
 Besucher an einem Stand oder Vortrag scannen einen QR-Code auf dem grossen Bildschirm. Ihr Handy wird dann per Gyro und Beschleunigungssensor zum Controller für Ski oder Tennis, ohne App und ohne Hardware.
@@ -16,7 +18,7 @@ Warum das wichtig ist:
 ```
  Grosser Bildschirm (Spiel)                Handy des Besuchers
  ┌──────────────────────────┐              ┌──────────────────────┐
- │  Ski / Tennis            │   QR-Code    │ /pad?room=K7Q2       │
+ │  Ski / Tennis            │   QR-Code    │ /pad/#K7Q2           │
  │  [QR]  Raum K7Q2         │ ───────────▶ │ «Tippen zum Starten» │
  │  Rangliste               │              │ Sensor-Freigabe      │
  └────────────▲─────────────┘              └──────────┬───────────┘
@@ -24,7 +26,7 @@ Warum das wichtig ist:
               └────────────── Relay (Raum K7Q2) ◀─────┘
 ```
 
-1. Das Spiel auf dem Bildschirm öffnet einen Raum beim Relay und zeigt den QR-Code mit `…/pad?room=K7Q2` und dem Code als Text.
+1. Das Spiel auf dem Bildschirm öffnet einen Raum beim Relay und zeigt den QR-Code mit `…/pad/#K7Q2` und dem Code als Text.
 2. Das Handy öffnet die Pad-Seite. Ein Tipp holt die Sensor-Freigabe (iOS verlangt `DeviceMotionEvent.requestPermission()` nach einer Benutzergeste) und sperrt das Querformat.
 3. Das Handy schickt Frames im bestehenden `MotionFrame`-Format (siehe `input/motion.ts`, `docs/protocol.md`).
 4. Der Bildschirm bekommt die Frames über dieselbe `MotionLink`-Schnittstelle wie vom Thingy, nur mit der neuen Quelle `phone`.

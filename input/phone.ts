@@ -44,3 +44,9 @@ export function phoneFrame(r: PhoneReading): MotionFrame {
     button: r.button,
   };
 }
+
+/** A frame from touch instead of sensors: `steer` -1..1 becomes a tilt that gives full lock in every game. */
+export function touchFrame(t: number, steer: number, button: boolean): MotionFrame {
+  const q = axisAngle([0, 1, 0], Math.max(-1, Math.min(1, steer)) * 34 * RAD);
+  return { t, q, gyro: [0, 0, 0], accel: rotate(conj(q), [0, 0, 1]), button };
+}
