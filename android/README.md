@@ -21,7 +21,7 @@ Installation: `adb install -r build\disroop-sensor-playground-debug.apk` (Window
 | | |
 |---|---|
 | Paket | `ch.disroop.sensorplayground`, App-Name „Sensor Playground“ |
-| SDK | minSdk 26 (Android 8), target/compileSdk 36 |
+| SDK | minSdk 26 (Android 8), targetSdk 36, compileSdk 37.1 |
 | UI | Jetpack Compose, Material 3, eine Activity (`MainActivity`, `singleTop`). Disroop-Look wie das Dashboard: fest dunkel (Grau/Lime), Logo in der Top-Bar und als App-Icon |
 | Sprache | Kotlin, JVM 17 (App) / Toolchain 21 (`:protocol`), Gradle-Wrapper, Versionskatalog `gradle/libs.versions.toml` |
 | Signatur | Debug-Build mit **öffentlichem Demo-Keystore** `keystore/demo-debug.keystore`, nur für die Demo |
