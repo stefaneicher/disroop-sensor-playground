@@ -70,7 +70,9 @@ scripts/                bridge.sh, web.sh, tennis.sh, android.sh (Builds und Tes
 bridge/                 Go: thingy.exe (BLE, Decoder, Telemetrie, TUI, HTTP/SSE, Lied, NFC)
 bridge/web/             Web-Dashboard (ES-Module ohne Build-Step), Tests, Mock-Server
 input/                  Gemeinsame Steuerung der Spiele: Verbindung, Lage, Kalibrierung, Schwung
-tennis/                 Tennis und Ski: eigene Spiele (TypeScript + three.js, kein Bundler), von der exe unter /tennis/ ausgeliefert
+games/ski/              Ski (Lauberhorn, Streif), gebaut zusammen mit Tennis
+console/                Gemeinsame Kopfzeile der Spiele, Kinder-Spielplatz
+tennis/                 Tennis: eigenes Spiel (TypeScript + three.js, kein Bundler), von der exe unter /tennis/ ausgeliefert
 android/                Android-App (Kotlin, Compose) + reines Kotlin-Modul :protocol
 shared/                 chorus.json (Lied), telemetry.example.json (Beispiel-Snapshot)
 docs/                   Protokoll-Vertrag, Schema, Architektur, Anleitungen
@@ -106,7 +108,7 @@ Die Übersicht findest du in [docs/index.md](docs/index.md):
 - [Protokoll-Vertrag](docs/protocol.md)
 - [Tennis](docs/TENNIS.md) und [Ski](docs/SKI.md)
 - [Konzept des Playgrounds](docs/KONZEPT_PLAYGROUND.md)
-- READMEs der Bereiche: [bridge](bridge/README.md), [web](bridge/web/README.md), [input](input/README.md), [tennis](tennis/README.md), [android](android/README.md)
+- READMEs der Bereiche: [bridge](bridge/README.md), [web](bridge/web/README.md), [input](input/README.md), [tennis](tennis/README.md), [ski](games/ski/README.md), [android](android/README.md)
 
 ## Lizenz
 

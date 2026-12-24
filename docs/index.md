@@ -19,6 +19,6 @@
 | [ENGINEERING.md](ENGINEERING.md) | Engineering-Regeln (TDD, Clean Code, Simulator first) |
 | [plan.html](plan.html) | ursprünglicher Projektplan (Lavish) |
 
-Bereichs-READMEs: [bridge](../bridge/README.md) · [bridge/web](../bridge/web/README.md) · [input](../input/README.md) · [tennis](../tennis/README.md) · [android](../android/README.md)
+Bereichs-READMEs: [bridge](../bridge/README.md) · [bridge/web](../bridge/web/README.md) · [input](../input/README.md) · [tennis](../tennis/README.md) · [ski](../games/ski/README.md) · [android](../android/README.md)
 
 Projektstatus: [GOAL.md](../GOAL.md) · [PROGRESS.md](../PROGRESS.md) · [JOURNAL.md](../JOURNAL.md) · [RESUME.md](../RESUME.md)

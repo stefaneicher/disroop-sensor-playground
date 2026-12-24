@@ -5,7 +5,7 @@ Der Thingy wird wie ein Lenker flach in der Hand gehalten, Ladebuchse zu dir.
 
 - Bridge: `http://127.0.0.1:8052/ski/` (`/ski` und `/tennis/ski/` leiten dorthin um)
 - Android: Pill „⛷ Ski“ im Header
-- Quellcode: `tennis/src/ski/*` und `tennis/static/ski/`
+- Quellcode: `games/ski/` (Build über `tennis/`)
 
 ## Steuerung
 

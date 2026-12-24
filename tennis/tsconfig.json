@@ -16,7 +16,11 @@
     "rootDir": "..",
     "outDir": "dist/js",
     "sourceMap": false,
-    "skipLibCheck": true
+    "skipLibCheck": true,
+    "paths": {
+      "three": ["./node_modules/@types/three"],
+      "three/addons/*": ["./node_modules/@types/three/examples/jsm/*"]
+    }
   },
-  "include": ["src/**/*.ts", "../input/*.ts"]
+  "include": ["src/**/*.ts", "../games/ski/src/**/*.ts", "../input/*.ts"]
 }

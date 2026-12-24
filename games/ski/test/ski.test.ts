@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { COURSES } from '../src/ski/courses.ts';
-import { Track } from '../src/ski/track.ts';
-import { autopilot, startSkier, stepSkier, type World } from '../src/ski/physics.ts';
+import { COURSES } from '../src/courses.ts';
+import { Track } from '../src/track.ts';
+import { autopilot, startSkier, stepSkier, type World } from '../src/physics.ts';
 
 function run(def: (typeof COURSES)[number], skill = 1) {
   const track = new Track(def);

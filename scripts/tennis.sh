@@ -17,7 +17,7 @@ BUILD="cd tennis && export npm_config_cache=/opt/cache/npm npm_config_update_not
   && node dev/build.js && cd /workspace \
   && find $EMBED -mindepth 1 ! -name .keep -exec rm -rf {} + && cp -r tennis/dist/. $EMBED/"
 TYPECHECK="cd tennis && npx --no-install tsc -p tsconfig.test.json && cd /workspace"
-UNIT="node --test input/test/*.test.ts tennis/test/*.test.ts"
+UNIT="node --test input/test/*.test.ts games/ski/test/*.test.ts tennis/test/*.test.ts"
 SMOKE="node tennis/dev/smoke.js && node tennis/dev/ski-smoke.js"
 
 usage() {

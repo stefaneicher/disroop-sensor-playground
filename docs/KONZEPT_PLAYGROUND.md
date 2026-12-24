@@ -67,9 +67,9 @@ Hinweis: Ein eigener Ordner `pipeline/` ist nicht sinnvoll. Devcontainer, GitHub
 |---|---|---|
 | `index.html` (Landingpage) | `console/index.html` | Pages-Workflow anpassen |
 | `tennis/src/link.ts`, `core/` (`motion`, `quat`, `calibration`, `controller`, `swing`, `wizard`) | `input/` | **Erledigt 2026-12-24**, Tests sind mitgezogen |
-| `tennis/static/header.*` | `console/` | Gemeinsamer Header aller Spiele |
-| `tennis/` (ohne Ski) | `games/tennis/` | |
-| `tennis/src/ski/`, `tennis/static/ski/` | `games/ski/` | Eigenes `package.json` oder gemeinsamer Build |
+| `tennis/static/header.*` | `console/` | **Erledigt 2026-12-24** |
+| `tennis/` (ohne Ski) | `games/tennis/` | Pages-Workflow anpassen |
+| `tennis/src/ski/`, `tennis/static/ski/` | `games/ski/` | **Erledigt 2026-12-24**, gemeinsamer Build über `tennis/` |
 | `bridge/` | `hardware/thingy-bridge/` | Go-Modulpfad ändern (`…/bridge` → `…/hardware/thingy-bridge`) |
 | `android/` | `hardware/android/` | `applicationId` bleibt (siehe unten) |
 | `devices/motion-one/` | `hardware/motion-one/` | Rund 94 Dateien verweisen auf den Pfad, deshalb zuletzt |

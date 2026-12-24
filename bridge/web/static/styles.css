@@ -489,7 +489,7 @@ h1 span { color: var(--accent); }
 .tennis-link { color: var(--accent); text-decoration: none; font-weight: 700; }
 .tennis-link:hover { border-color: var(--lime-600); background: var(--lime-800); color: #fff; }
 
-/* Gemeinsamer Header: Marke links, Navigation Mitte, Status rechts (wie tennis/static/header.css) */
+/* Gemeinsamer Header: Marke links, Navigation Mitte, Status rechts (wie console/header.css) */
 .topbar { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
 .topbar .status-row { justify-content: flex-end; }
 .brand-logo { background: #f9fafb; border-radius: 8px; padding: 3px; box-sizing: border-box; }

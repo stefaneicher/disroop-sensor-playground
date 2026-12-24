@@ -1,6 +1,6 @@
 /** 3D world of a downhill course: terrain ribbon along the centre line, trees, nets, gates, buildings, crowds, lifts, panorama, snowfall. */
 import * as THREE from 'three';
-import { canvas, noiseField, radialTexture, rand, tex } from '../gfx/textures.ts';
+import { canvas, noiseField, radialTexture, rand, tex } from '../../../tennis/src/gfx/textures.ts';
 import { buildScenery, followCamera, SKY_HORIZON, type Scenery } from './scenery.ts';
 import type { Prop, Track } from './track.ts';
 

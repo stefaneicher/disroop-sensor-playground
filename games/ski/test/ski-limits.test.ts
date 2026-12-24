@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { AlarmGate, checkSkiLimits } from '../src/ski/limits.ts';
-import { axisAngle, IDENTITY } from '../../input/quat.ts';
+import { AlarmGate, checkSkiLimits } from '../src/limits.ts';
+import { axisAngle, IDENTITY } from '../../../input/quat.ts';
 
 const deg = (d: number) => (d * Math.PI) / 180;
 

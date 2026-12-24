@@ -1,5 +1,10 @@
 # Journal
 
+## 2026-12-24 – Ordner-Umbau, Schritt 2: `games/ski/` und `console/`
+
+- Ski (Quellen, Seite, Tests) nach `games/ski/`, gemeinsame Kopfzeile nach `console/`. Build bleibt in `tennis/`, Adressen unverändert.
+- Offen: `tennis/` → `games/tennis/` und Startseite → `console/` brauchen eine Änderung am Pages-Workflow.
+
 ## 2026-12-24 – Ordner-Umbau, Schritt 1: `input/`
 
 - Entscheid: vorerst keine eigene Domain, GitHub Pages reicht. Repo-Name bleibt deshalb, der Ordner-Umbau läuft trotzdem.
