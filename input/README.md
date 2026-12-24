@@ -9,6 +9,7 @@ Alles zwischen Controller und Spiel. Reines TypeScript ohne three.js, wird von j
 | `quat.ts` | Rechnen mit Lagen (Quaternionen) |
 | `calibration.ts`, `wizard.ts` | Nullstellung, geführte Kalibrierung, Drift-Überwachung |
 | `swing.ts` | Schwung-Erkennung |
+| `touch.ts` | Erkennt Handys und Tablets, damit die Spiele Touch-Hinweise zeigen |
 | `controller.ts` | Setzt alles zusammen: Frames hinein, Neigung, Schwung und Taster heraus |
 
 Handy und Motion One sollen dieselben `MotionFrame` liefern, dann brauchen die Spiele keine Änderung. Tastatur und Touch liegen heute noch in den Spielen.

@@ -6,7 +6,7 @@
 
 ## In einer Minute spielen
 
-**[Playground öffnen](https://stefaneicher.github.io/disroop-sensor-playground/)**, Kassette wählen, mit der Tastatur spielen. Es braucht keine Installation. Die Steuerung steht in [Tennis](docs/TENNIS.md) und [Ski](docs/SKI.md).
+**[Playground öffnen](https://stefaneicher.github.io/disroop-sensor-playground/)**, Spiel wählen, mit der Tastatur oder auf dem Handy mit dem Finger spielen. Es braucht keine Installation. Die Steuerung steht in [Tennis](docs/TENNIS.md) und [Ski](docs/SKI.md).
 
 ## Die Controller
 

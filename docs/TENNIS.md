@@ -43,6 +43,7 @@ Nützliche URL-Parameter: `?demo=1` (Autopilot spielt), `?cam=first|tv`, `?diff=
 
 | Taste | Funktion |
 |---|---|
+| Handy: Tippen in der Mitte / am Rand halten | Schlag / laufen |
 | Leertaste / Klick | Schlag (Vorhand oder Rückhand je nach Ballseite), im Menü: Start |
 | ↑ / ↓ gedrückt halten | harter Schlag / Slice |
 | ← / → | seitlich laufen |

@@ -492,7 +492,6 @@ h1 span { color: var(--accent); }
 /* Gemeinsamer Header: Marke links, Navigation Mitte, Status rechts (wie console/header.css) */
 .topbar { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
 .topbar .status-row { justify-content: flex-end; }
-.brand-logo { background: #f9fafb; border-radius: 8px; padding: 3px; box-sizing: border-box; }
 .main-nav { display: flex; gap: 4px; background: #0b1120; border: 1px solid var(--line); border-radius: 999px; padding: 3px; }
 .main-nav a { color: var(--muted); text-decoration: none; padding: 5px 14px; border-radius: 999px; white-space: nowrap; }
 .main-nav a:hover { color: var(--text); }

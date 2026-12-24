@@ -41,11 +41,11 @@ section{padding-top:72px}
 .laeuft .led{background:var(--b);box-shadow:0 0 12px var(--b)}
 .pult output{color:var(--mut);font-size:.92rem;margin-left:auto}
 .slots{display:flex;gap:10px;flex-wrap:wrap}
-.kassette{font:inherit;text-align:left;color:var(--txt);cursor:pointer;background:var(--deep);border:1px solid var(--line);border-radius:10px 10px 4px 4px;padding:10px 16px 12px;border-bottom:6px solid var(--line);transition:transform .18s,border-color .18s}
-.kassette b{display:block;font-size:1rem}
-.kassette small{color:var(--mut)}
-.kassette:hover{border-bottom-color:var(--c)}
-.kassette[aria-pressed=true]{border-bottom-color:var(--b);transform:translateY(5px)}
+.spielwahl{font:inherit;text-align:left;color:var(--txt);cursor:pointer;background:var(--deep);border:1px solid var(--line);border-radius:10px 10px 4px 4px;padding:10px 16px 12px;border-bottom:6px solid var(--line);transition:transform .18s,border-color .18s}
+.spielwahl b{display:block;font-size:1rem}
+.spielwahl small{color:var(--mut)}
+.spielwahl:hover{border-bottom-color:var(--c)}
+.spielwahl[aria-pressed=true]{border-bottom-color:var(--b);transform:translateY(5px)}
 
 /* Leiter */
 .leiter{list-style:none;margin:28px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:16px;align-items:end}
@@ -87,8 +87,8 @@ section{padding-top:72px}
 footer{padding-top:26px;padding-bottom:40px;color:var(--mut);font-size:.9rem;display:flex;gap:10px 24px;flex-wrap:wrap}
 footer span{margin-right:auto}
 @media(max-width:860px){.leiter{grid-template-columns:1fr 1fr}.leiter li:nth-child(n){min-height:0}.bau{grid-template-columns:1fr}}
-@media(max-width:560px){section{padding-top:56px}.leiter{grid-template-columns:1fr}.konsole{padding:10px;border-radius:18px}.schirm{aspect-ratio:4/3}.schirm .an{padding:50px 14px 14px;flex-direction:column;align-items:flex-start}.pult output{margin-left:0;width:100%}header nav{gap:14px}.bau dl{grid-template-columns:1fr;gap:2px}.bau dd{margin-bottom:12px}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.weg li+li::after{animation:none;opacity:1;transform:translateX(16px)}.kassette{transition:none}}
+@media(max-width:560px){section{padding-top:56px}.leiter{grid-template-columns:1fr}.konsole{padding:10px;border-radius:18px}.schirm{aspect-ratio:4/3}.schirm .an{padding:50px 14px 14px;flex-direction:column;align-items:flex-start}.pult output{margin-left:0;width:100%}header{flex-wrap:wrap;gap:10px}header nav{gap:16px;font-size:.88rem}.bau dl{grid-template-columns:1fr;gap:2px}.bau dd{margin-bottom:12px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.weg li+li::after{animation:none;opacity:1;transform:translateX(16px)}.spielwahl{transition:none}}
 </style>
 </head>
 <body>
@@ -97,7 +97,7 @@ footer span{margin-right:auto}
 <main>
 <div class="wrap">
 <h1>Die Spielkonsole, die KI gebaut hat</h1>
-<p class="lead">Kassette wählen, einschalten, spielen. Im Browser genügt die Tastatur. Mit dem Sensor-Würfel Thingy:52 wird deine Handbewegung zum Schläger oder zum Skifahrer.</p>
+<p class="lead">Spiel wählen und losspielen. Im Browser genügt die Tastatur, auf dem Handy der Finger. Mit dem Sensor-Würfel Thingy:52 wird deine Handbewegung zum Schläger oder zum Skifahrer.</p>
 
 <div class="konsole" id="konsole">
   <div class="schirm" id="schirm">
@@ -185,7 +185,7 @@ function waehle(s) {
 }
 for (const s of SPIELE) {
   const b = document.createElement('button');
-  b.type = 'button'; b.className = 'kassette'; b.dataset.id = s.id;
+  b.type = 'button'; b.className = 'spielwahl'; b.dataset.id = s.id;
   b.innerHTML = `<b>${s.name}</b><small>${s.kurz}</small>`;
   b.onclick = () => waehle(s);
   $('slots').append(b);

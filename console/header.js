@@ -2,15 +2,20 @@
 // Daten: Bridge per /api/stream (SSE), Android per window.__thingyHeader({name, battery}).
 (() => {
   const here = location.pathname;
-  const page = /\/ski\//.test(here) ? 'ski' : here.startsWith('/tennis') || location.host === 'tennis.local' ? 'tennis' : 'sensors';
-  const root = /\/ski\//.test(here) ? '../' : '';
+  const ski = /\/ski\//.test(here);
+  const page = ski ? 'ski' : 'tennis';
+  const root = ski ? '../' : '';
   const android = location.host === 'tennis.local';
-  const nav = [['sensors', '/', '📈 Sensoren'], ['tennis', '/tennis/', '🎾 Tennis'], ['ski', '/ski/', '⛷ Ski']]
-    .filter(([id]) => !android || id !== 'sensors')
-    .map(([id, href, label]) => `<a href="${android ? (id === 'ski' ? '/ski/index.html' : '/index.html') : href}"${id === page ? ' class="on" aria-current="page"' : ''}>${label}</a>`).join('');
+  // ohne Bridge veröffentlicht (GitHub Pages: …/tennis/static/): relative Links zur Startseite, kein Gerätestatus
+  const hosted = !android && /\/tennis\/static\//.test(here);
+  const links = android ? [['tennis', '/index.html', '🎾 Tennis'], ['ski', '/ski/index.html', '⛷ Ski']]
+    : hosted ? [['start', `${root}../../`, '🏠 Start'], ['tennis', root || './', '🎾 Tennis'], ['ski', ski ? './' : 'ski/', '⛷ Ski']]
+      : [['sensors', '/', '📈 Sensoren'], ['tennis', '/tennis/', '🎾 Tennis'], ['ski', '/ski/', '⛷ Ski']];
+  const nav = links.map(([id, href, label]) => `<a href="${href}"${id === page ? ' class="on" aria-current="page"' : ''}>${label}</a>`).join('');
   const bar = document.createElement('header');
   bar.id = 'thingy-header';
-  bar.innerHTML = `<a class="brand" href="${android ? '#' : '/'}"><img class="logo" src="${root}disroop.png" alt="Disroop"><span><span class="name">Playground</span><br><span class="dev">–</span></span></a>`
+  bar.classList.toggle('hosted', hosted);
+  bar.innerHTML = `<a class="brand" href="${android ? '#' : links[0][1]}"><img class="logo" src="${root}disroop.png" alt="Disroop"><span><span class="name">Playground</span><br><span class="dev">–</span></span></a>`
     + `<nav aria-label="Bereiche">${nav}</nav>`
     + '<div class="st"><span class="pill"><i class="dot"></i><span class="status">Keine Daten</span></span>'
     + '<span class="pill opt time" title="Zeitpunkt des letzten Messwerts">–</span>'
@@ -22,6 +27,7 @@
   const setBattery = (pct) => {
     if (pct === undefined || pct === null) return;
     q('bat').textContent = '🔋 ' + pct + ' %';
+    q('bat').classList.add('known');
     q('bat').classList.toggle('low', pct <= 15);
   };
   const setLink = (on, text) => { bar.classList.toggle('on', !!on); q('status').textContent = text || (on ? 'Verbunden' : 'Keine Daten'); };
@@ -33,7 +39,7 @@
     setBattery(s.battery);
   };
 
-  if (android || typeof EventSource === 'undefined') return;
+  if (android || hosted || typeof EventSource === 'undefined') return;
   const es = new EventSource('/api/stream');
   es.addEventListener('telemetry', (e) => {
     let s; try { s = JSON.parse(e.data); } catch { return; }

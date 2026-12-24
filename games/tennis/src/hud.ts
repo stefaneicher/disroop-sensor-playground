@@ -2,6 +2,7 @@
 import type { Game, GameEvent, Timing } from './core/game.ts';
 import { pointLabel } from './core/scoring.ts';
 import type { Stroke } from '../../../input/swing.ts';
+import { TOUCH } from '../../../input/touch.ts';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string): T => {
   const el = document.getElementById(id);
@@ -29,6 +30,7 @@ export class Hud {
     roll: $('sw-roll'),
     msg: $('msg'),
     hint: $('hint'),
+    swing: $('swing'),
   };
   private flash = '';
   private flashUntil = 0;
@@ -47,7 +49,7 @@ export class Hud {
   }
 
   badge(b: Badge): void {
-    const text = b === 'live' ? 'LIVE' : b === 'sim' ? 'SIM' : 'TASTATUR';
+    const text = b === 'live' ? 'LIVE' : b === 'sim' ? 'SIM' : TOUCH ? 'TOUCH' : 'TASTATUR';
     if (this.cache.get(this.el.badge) === text) return;
     this.set(this.el.badge, text);
     this.el.badge.className = `badge ${b}`;
@@ -68,6 +70,7 @@ export class Hud {
   event(e: GameEvent, now: number): void {
     if (e.type === 'whiff') this.say(`Daneben – ${TIMING[e.timing]}`, now, 900);
     if (e.type === 'hit' && e.who === 'player') {
+      this.el.swing.classList.remove('empty');
       this.set(this.el.kmh, `${e.speedKmh} km/h`);
       this.el.bar.style.width = `${Math.max(5, Math.min(100, ((e.speedKmh - 40) / 140) * 100))}%`;
       this.set(this.el.kind, `${STROKE[e.kind]}${e.serve ? ' (Aufschlag)' : ''}`);
@@ -84,7 +87,7 @@ export class Hud {
     this.set(this.el.points, s.tiebreak ? `TB ${pointLabel(s)}` : pointLabel(s));
     this.set(this.el.serve, g.server === 'player' ? 'Du' : 'CPU');
     let msg = g.message && (g.phase === 'point' || g.phase === 'over') ? g.message : '';
-    if (!msg && g.phase === 'serve') msg = g.server === 'player' ? 'Dein Aufschlag – schwingen, wenn der Ball oben ist' : 'Aufschlag CPU';
+    if (!msg && g.phase === 'serve') msg = g.server === 'player' ? `Dein Aufschlag – ${TOUCH && this.cache.get(this.el.badge) === 'TOUCH' ? 'tippen' : 'schwingen'}, wenn der Ball oben ist` : 'Aufschlag CPU';
     if (now < this.flashUntil) msg = this.flash;
     this.set(this.el.msg, msg || idle);
   }

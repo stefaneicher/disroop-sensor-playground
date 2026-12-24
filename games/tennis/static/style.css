@@ -13,8 +13,7 @@ b { color: var(--lime); }
 
 #hud { position: absolute; inset: 0; pointer-events: none; font-family: ui-monospace, Consolas, monospace; }
 .top { position: absolute; top: 12px; left: 12px; right: 12px; display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; }
-.brand, .score, .badges .badge, .swing, .msg, .hint, .keys { background: rgba(17, 24, 39, .82); border: 1px solid var(--line); border-radius: 10px; }
-.brand { display: flex; align-items: center; gap: 8px; padding: 6px 10px; font-family: system-ui, sans-serif; font-weight: 600; }
+.score, .badges .badge, .swing, .msg, .hint, .keys { background: rgba(17, 24, 39, .82); border: 1px solid var(--line); border-radius: 10px; }
 .score { padding: 6px 14px; border-color: var(--lime6); text-align: center; }
 .score .main { display: flex; align-items: baseline; justify-content: center; gap: 12px; }
 .score .who { color: var(--muted); font-size: .8rem; }
@@ -50,11 +49,20 @@ button.primary:hover { background: #bef264; }
 
 body.demo .keys, body.demo .hint { display: none; }
 @media (max-width: 760px) {
-  .swing { top: auto; bottom: 96px; right: 8px; min-width: 170px; font-size: .7rem; }
-  .keys { display: none; }
-  .brand span, .badge.cam { display: none; }
-  .top { left: 8px; right: 8px; gap: 6px; }
-  .msg { bottom: 16px; font-size: .85rem; }
+  .keys, .badge.cam { display: none; }
+  .badge { white-space: nowrap; }
+}
+/* phone upright: everything in slim rows at the top, the player at the bottom centre stays free */
+@media (max-width: 760px) and (orientation: portrait) {
+  .top { top: 8px; left: 8px; right: 8px; gap: 6px; }
+  .score { flex: 1; min-width: 0; padding: 5px 8px; }
+  .score .sub { font-family: system-ui, sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .long { display: none; }
+  .swing { top: 72px; left: 8px; right: 8px; min-width: 0; min-height: 30px; padding: 4px 12px; display: flex; gap: 12px; align-items: center; justify-content: space-between; font-size: .85rem; }
+  .swing.empty, .swing .bar, .swing .row .muted, .swing .roll { display: none; }
+  .swing .row { line-height: 1.4; }
+  .hint { top: 108px; left: 8px; right: 8px; max-width: none; text-align: center; font-family: system-ui, sans-serif; }
+  .msg { bottom: 34px; width: max-content; max-width: calc(100vw - 16px); font-size: .85rem; padding: 6px 14px; white-space: normal; text-align: center; border-radius: 16px; }
 }
 
 .back-link { pointer-events: auto; align-self: flex-start; padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; background: rgba(17, 24, 39, .82); color: var(--lime); font: 700 .85rem system-ui, sans-serif; text-decoration: none; }
@@ -86,7 +94,7 @@ html.native .back-link { display: none; }
 @media (pointer: coarse) { button, .back-link { min-height: 44px; } }
 @media (orientation: landscape) and (max-height: 520px) {
   .top { top: 6px; left: 6px; right: 6px; gap: 6px; }
-  .brand span, .badge.cam, .keys, .hint { display: none; }
+  .badge.cam, .keys, .hint { display: none; }
   .back-link { padding: 6px 8px; font-size: .75rem; }
   .score { padding: 3px 10px; }
   .score .points { font-size: clamp(.9rem, 5vh, 1.1rem); }

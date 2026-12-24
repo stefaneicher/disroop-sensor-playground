@@ -1,5 +1,13 @@
 # Journal
 
+## 2026-12-24 – Handy-Ansicht, Ski-Kamera, Updates
+
+- Handy (User-Screenshot): Kopfzeile überlappte, Schlag-Anzeige verdeckte die Spielfigur, Logo unlesbar. Neu schlanke Zeilen oben, Logo auf dunklem Grund, Menü auf GitHub Pages mit «Start» statt toter Links. Ski hat jetzt Touch-Steuerung.
+- Neu `games/tennis/dev/phone-check.js`: prüft Startseite, Tennis und Ski in drei Handygrössen auf Überlappung und tote Menülinks. Vorher 21 Probleme, jetzt 0. Läuft in jedem `./project tennis test`.
+- Ski: Felsen am Hundschopf stehen neben der Piste, die TV-Kamera sucht sich einen Platz mit freier Sicht (Bäume, Felsen, Zuschauer).
+- Acht Renovate-Updates übernommen (three 0.188, TypeScript 7.1.2, Go-Module, GitHub Actions).
+- «Kassette» auf der Startseite heisst jetzt «Spiel».
+
 ## 2026-12-24 – Ordner-Umbau, Schritt 5: `hardware/motion-one/`
 
 - `devices/motion-one/` → `hardware/motion-one/`. Skripte und lebende Dokumente umgestellt, veröffentlichte Adresse unverändert.

@@ -125,6 +125,8 @@ export class World {
   private readonly scenery: Scenery;
   private readonly snow: THREE.Points;
   private readonly snowVel: Float32Array;
+  /** Trees, rocks and spectators that can hide the skier from a camera: vertical cylinders. */
+  private readonly blockers: { x: number; z: number; r: number; top: number; s: number }[] = [];
   readonly gateObjs: { pole: THREE.Mesh[]; flag: THREE.Mesh[] }[] = [];
   private clock = 0;
   private readonly dummy = new THREE.Object3D();
@@ -308,6 +310,7 @@ export class World {
         const sc = 0.7 + r() * 0.9;
         q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), r() * 6.28);
         tint.setRGB(0.82 + r() * 0.18, 0.86 + r() * 0.14, 0.82 + r() * 0.16);
+        this.blockers.push({ x: gp.x, z: gp.z, r: 1.7 * sc, top: gp.y + 7 * sc, s });
         spots.push({ s, m: new THREE.Matrix4().compose(gp.setY(gp.y - 0.3), q, new THREE.Vector3(sc, sc * (0.9 + r() * 0.5), sc)), c: tint.clone(), v: r() < 0.62 ? 0 : 1 });
       }
     });
@@ -545,7 +548,61 @@ export class World {
       rock.rotation.set((r() - 0.5) * 0.4, r() * 6.28, (r() - 0.5) * 0.4); // keep the snow on top
       rock.castShadow = true;
       g.add(rock);
+      this.keepClear(rock, g, s, prop.side === -1 ? -1 : 1);
     }
+  }
+
+  /** Moves a rock outwards until it leaves the piste and the chase camera free (they used to hang into the run). */
+  private keepClear(rock: THREE.Mesh, g: THREE.Group, s: number, side: -1 | 1): void {
+    const box = new THREE.Box3();
+    const c = new THREE.Vector3();
+    for (let k = 0; k < 60; k++) {
+      g.updateMatrixWorld(true);
+      box.setFromObject(rock).getCenter(c);
+      const r = Math.max(box.max.x - box.min.x, box.max.z - box.min.z) / 2;
+      let free = Infinity;
+      for (let ds = -45; ds <= 45; ds += 3) {
+        const p = this.track.sampleAt(Math.max(0, Math.min(this.track.length, s + ds)));
+        free = Math.min(free, Math.hypot(p.x - c.x, p.z - c.z) - p.width / 2 - r);
+      }
+      if (free >= 1.5) {
+        this.blockers.push({ x: c.x, z: c.z, r, top: box.max.y, s });
+        return;
+      }
+      rock.position.x += side * Math.max(0.5, 1.5 - free);
+    }
+  }
+
+  /** TV camera beside the piste at s with the clearest view of the run; the preferred side wins a tie. */
+  tvSpot(s: number, side: number): THREE.Vector3 {
+    const hw = this.track.sampleAt(s).width / 2;
+    const near = this.blockers.filter((b) => Math.abs(b.s - s) < 90);
+    let best = new THREE.Vector3();
+    let bestHidden = Infinity;
+    for (const d of [side * (hw + 9), -side * (hw + 9), side * (hw + 5), -side * (hw + 5), side * (hw + 2.5), -side * (hw + 2.5)]) {
+      const cam = this.groundAt(s, d);
+      cam.y += 2.2;
+      let hidden = 0;
+      for (let ds = -55; ds <= 40; ds += 5) {
+        const p = this.track.sampleAt(Math.max(0, Math.min(this.track.length, s + ds)));
+        const dx = p.x - cam.x;
+        const dz = p.z - cam.z;
+        const len2 = dx * dx + dz * dz || 1;
+        for (const b of near) {
+          const t = Math.max(0, Math.min(1, ((b.x - cam.x) * dx + (b.z - cam.z) * dz) / len2));
+          if (Math.hypot(cam.x + dx * t - b.x, cam.z + dz * t - b.z) < b.r + 0.4 && cam.y + (p.y + 1 - cam.y) * t < b.top) {
+            hidden++;
+            break;
+          }
+        }
+      }
+      if (hidden < bestHidden) {
+        bestHidden = hidden;
+        best = cam;
+      }
+      if (hidden === 0) break;
+    }
+    return best;
   }
 
   /** Spectators behind the nets: instanced bodies and heads, animated; cheer when the skier passes. */
@@ -568,6 +625,7 @@ export class World {
       const s = s0 - span / 2 + r() * span;
       const p = tr.sampleAt(Math.max(0, Math.min(tr.length - 2, s)));
       const gp = this.groundAt(s, side * (p.width / 2 + NET_MARGIN + 2.2 + row * 0.9 + r() * 0.5));
+      this.blockers.push({ x: gp.x, z: gp.z, r: 0.35, top: gp.y + 1.9, s });
       base.push({ x: gp.x, y: gp.y, z: gp.z, ph: r() * 6.28, f: 2.5 + r() * 3, yaw: -p.heading + (side < 0 ? -Math.PI / 2 : Math.PI / 2) + (r() - 0.5) * 0.6 });
       body.setColorAt(i, new THREE.Color(palette[Math.floor(r() * palette.length)]!));
     }

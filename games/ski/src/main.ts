@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { MotionController } from '../../../input/controller.ts';
 import type { MotionFrame } from '../../../input/motion.ts';
 import { pitchDeg } from '../../../input/quat.ts';
+import { TOUCH } from '../../../input/touch.ts';
 import { showFps } from '../../tennis/src/fps.ts';
 import { radialTexture } from '../../tennis/src/gfx/textures.ts';
 import { MotionLink } from '../../../input/link.ts';
@@ -108,6 +109,7 @@ let camYaw = 0;
 const camPos = new THREE.Vector3();
 const camLook = new THREE.Vector3();
 let tvAnchor = -1;
+const tvPos = new THREE.Vector3();
 let simTime = 0;
 let lastInput: SkiInput = { steer: 0, tuck: 0, jump: false };
 let record = 0;
@@ -279,7 +281,24 @@ window.addEventListener('keydown', (e) => {
   if (e.key.startsWith('Arrow') || e.key === ' ') e.preventDefault();
 });
 window.addEventListener('keyup', (e) => keys.delete(e.key));
-window.addEventListener('pointerdown', () => sfx.unlock());
+window.addEventListener('pointerdown', (e) => {
+  sfx.unlock();
+  if (e.pointerType !== 'touch' || !(e.target instanceof HTMLCanvasElement) || mode !== 'run') return;
+  // touch: hold the left or right third to steer, hold the middle to tuck, a short tap in the middle jumps
+  const x = e.clientX / window.innerWidth;
+  const k = x < 1 / 3 ? 'ArrowLeft' : x > 2 / 3 ? 'ArrowRight' : 'ArrowDown';
+  const t0 = performance.now();
+  keys.add(k);
+  const up = (u: PointerEvent): void => {
+    if (u.pointerId !== e.pointerId) return;
+    keys.delete(k);
+    if (k === 'ArrowDown' && u.type === 'pointerup' && performance.now() - t0 < 220) jumpPulse = true;
+    window.removeEventListener('pointerup', up);
+    window.removeEventListener('pointercancel', up);
+  };
+  window.addEventListener('pointerup', up);
+  window.addEventListener('pointercancel', up);
+});
 
 // ---- menu / HUD --------------------------------------------------------------------
 
@@ -414,9 +433,9 @@ function updateHud(): void {
   el.pen.textContent = sk.penalty > 0 ? `+${sk.penalty.toFixed(1)} s` : '–';
   el.sec.textContent = def.sections[track.sectionAt(sk.s)]!.name;
   el.tuck.style.width = `${Math.round(tuckSmooth * 100)}%`;
-  const badge = !live() ? 'TASTATUR' : link.source === 'sim' ? 'SIM' : 'LIVE';
+  const badge = !live() ? (TOUCH ? 'TOUCH' : 'TASTATUR') : link.source === 'sim' ? 'SIM' : 'LIVE';
   el.badge.textContent = badge;
-  el.badge.className = `badge ${badge === 'TASTATUR' ? 'off' : badge === 'SIM' ? 'sim' : 'live'}`;
+  el.badge.className = `badge ${!live() ? 'off' : badge === 'SIM' ? 'sim' : 'live'}`;
   el.cam.textContent = CAM_LABEL[camMode];
   updateLimitUi();
   const now = performance.now();
@@ -612,11 +631,11 @@ function updateCamera(dt: number): void {
     camLook.x += Math.sin(simTime * 23) * 0.015 * speedK;
     fov += 8;
   } else {
-    if (tvAnchor < 0 || sk.s > tvAnchor + 40 || sk.s < tvAnchor - 120) tvAnchor = sk.s + 55;
-    const a = track.sampleAt(tvAnchor);
-    const side = (Math.floor(tvAnchor / 140) % 2 === 0 ? 1 : -1) * (a.width / 2 + 9);
-    const g = world.groundAt(tvAnchor, side);
-    camPos.set(g.x, g.y + 2.2, g.z);
+    if (tvAnchor < 0 || sk.s > tvAnchor + 40 || sk.s < tvAnchor - 120) {
+      tvAnchor = sk.s + 55;
+      tvPos.copy(world.tvSpot(tvAnchor, Math.floor(tvAnchor / 140) % 2 === 0 ? 1 : -1));
+    }
+    camPos.copy(tvPos);
     camLook.copy(pos);
     fov = 36;
   }
@@ -681,6 +700,7 @@ $('d-menu').onclick = () => setMode('menu');
 $('m-cam-v').textContent = CAM_LABEL[camMode];
 if (demo) document.body.classList.add('demo');
 if (params.has('nohint')) $('hint').remove();
+else if (TOUCH) $('hint').textContent = 'Links/rechts halten = lenken · Mitte halten = Hocke · Mitte tippen = Sprung';
 
 loadCourse(courseIdx);
 setMode(mode);

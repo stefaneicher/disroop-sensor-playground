@@ -18,7 +18,7 @@ BUILD="cd games/tennis && export npm_config_cache=/opt/cache/npm npm_config_upda
   && find $EMBED -mindepth 1 ! -name .keep -exec rm -rf {} + && cp -r games/tennis/dist/. $EMBED/"
 TYPECHECK="cd games/tennis && npx --no-install tsc -p tsconfig.test.json && cd /workspace"
 UNIT="node --test input/test/*.test.ts games/ski/test/*.test.ts games/tennis/test/*.test.ts"
-SMOKE="node games/tennis/dev/smoke.js && node games/tennis/dev/ski-smoke.js"
+SMOKE="node games/tennis/dev/smoke.js && node games/tennis/dev/ski-smoke.js && bash scripts/site.sh && node games/tennis/dev/phone-check.js"
 
 usage() {
   cat <<U
@@ -27,7 +27,7 @@ Usage: ./project tennis <command>
   build        games/tennis/dist (tsc + static + vendored three.js), copied to $EMBED for the bridge
   typecheck    tsc --noEmit (strict) over src, tests, dev
   unit         node --test unit tests of the game core (.ts via type stripping)
-  smoke        build + headless Chromium (software WebGL): scene renders, demo rally runs, no JS errors
+  smoke        build + headless Chromium (software WebGL): scene renders, demo rally runs, no JS errors; Pages site in phone sizes: nothing overlaps, no dead menu links
   test         build + typecheck + unit + smoke
   screenshot   docs/img/tennis.png and docs/img/ski-*.png (1280×720)
 U

@@ -1,8 +1,8 @@
 /* Gemeinsamer Header (Dashboard, Tennis, Ski): links Marke, Mitte Navigation, rechts Status. */
 :root{--hdr-h:56px}
 #thingy-header{position:fixed;top:0;left:0;right:0;height:var(--hdr-h);z-index:1000;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px;padding:0 clamp(10px,2.5vw,28px);background:rgba(17,24,39,.95);color:#f9fafb;font:14px/1.2 system-ui,sans-serif;border-bottom:2px solid #65a30d;box-sizing:border-box}
-#thingy-header .brand{display:flex;gap:10px;align-items:center;min-width:0;color:inherit;text-decoration:none}
-#thingy-header .logo{width:34px;height:34px;flex:none;border-radius:8px;background:#f9fafb;padding:3px;box-sizing:border-box}
+#thingy-header .brand{display:flex;gap:10px;align-items:center;min-width:0;color:inherit;text-decoration:none;background:none;border:0;padding:0}
+#thingy-header .logo{width:34px;height:34px;flex:none;display:block}
 #thingy-header .name{font-weight:700;font-size:1.05rem;color:#a3e635}
 #thingy-header .dev{color:#9ca3af;font-size:.75rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #thingy-header nav{display:flex;gap:4px;background:#0b1120;border:1px solid #374151;border-radius:999px;padding:3px}
@@ -16,4 +16,16 @@
 #thingy-header.on .status{color:#bef264}
 #thingy-header .bat.low{color:#f87171}
 body.has-thingy-header #stage{top:var(--hdr-h)}
-@media (max-width:640px){#thingy-header .dev,#thingy-header .opt{display:none}#thingy-header nav a{padding:5px 9px}}
+#thingy-header.hosted .st,#thingy-header.hosted .dev{display:none}
+/* Handy: Logo, Menü, Verbindungspunkt. Der Akku erscheint erst, wenn er bekannt ist. */
+@media (max-width:760px){
+#thingy-header{grid-template-columns:auto minmax(0,1fr) auto;gap:8px;padding:0 10px}
+#thingy-header .brand>span,#thingy-header .opt,#thingy-header .bat:not(.known){display:none}
+#thingy-header nav{justify-self:center}
+#thingy-header nav a{padding:8px 11px;font-size:.85rem}
+#thingy-header .st{flex-wrap:nowrap;align-items:center}
+#thingy-header .pill{border:0;padding:0}
+#thingy-header .status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#thingy-header .dot{width:10px;height:10px;margin:0}
+}
+@media (max-width:400px){#thingy-header nav a{padding:8px 9px;font-size:.8rem}}

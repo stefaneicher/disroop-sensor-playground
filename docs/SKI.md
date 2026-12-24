@@ -9,13 +9,13 @@ Der Thingy wird wie ein Lenker flach in der Hand gehalten, Ladebuchse zu dir.
 
 ## Steuerung
 
-| Eingabe | Thingy | Tastatur |
-|---|---|---|
-| Lenken | seitlich kippen (Roll, gefiltert ca. 70 ms, 3° Totzone, voller Einschlag bei ca. 32°) | ← → / A D |
-| Hocke | Nase nach unten kippen (ab 6°, voll bei 28°) oder Knopf halten | ↓ / S |
-| Sprung | Ruck > 2,1 g oder Knopf kurz | Leertaste |
-| Kamera | – | C (Verfolger / Cockpit / TV) |
-| Ton aus | – | M |
+| Eingabe | Thingy | Tastatur | Handy (Touch) |
+|---|---|---|---|
+| Lenken | seitlich kippen (Roll, gefiltert ca. 70 ms, 3° Totzone, voller Einschlag bei ca. 32°) | ← → / A D | links oder rechts halten |
+| Hocke | Nase nach unten kippen (ab 6°, voll bei 28°) oder Knopf halten | ↓ / S | Mitte halten |
+| Sprung | Ruck > 2,1 g oder Knopf kurz | Leertaste | Mitte kurz tippen |
+| Kamera | – | C (Verfolger / Cockpit / TV) | im Menü |
+| Ton aus | – | M | – |
 
 Knopf lang drücken kalibriert die Neutrallage. Unten links steht die Bildrate und die Render-Auflösung in Prozent.
 

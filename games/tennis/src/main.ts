@@ -11,6 +11,7 @@ import { ThingyPreview } from './gfx/thingymodel.ts';
 import { checkLimits } from './core/limits.ts';
 import { LimitMonitor } from './limitsui.ts';
 import { Arena, CAMERAS, CAMERA_LABEL, type CameraMode } from './scene.ts';
+import { TOUCH } from '../../../input/touch.ts';
 
 type Mode = 'menu' | 'calibrate' | 'play' | 'demo';
 
@@ -96,7 +97,7 @@ function startMatch(): void {
 
 function calibrateNow(back = false): void {
   if (!ctrl.calibrate()) {
-    hud.say('Kein Thingy verbunden – Tastatur-Modus', performance.now());
+    hud.say(TOUCH ? 'Kein Thingy verbunden – Touch-Steuerung' : 'Kein Thingy verbunden – Tastatur-Modus', performance.now());
     return;
   }
   hud.say('Kalibriert ✓', performance.now());
@@ -208,7 +209,7 @@ function frame(now: number): void {
   hud.roll(ctrl.latest ? ctrl.roll() : null);
   const hint =
     b === 'off'
-      ? 'Kein Thingy: Leertaste/Klick schlägt, ←/→ laufen. Start mit „thingy tennis“ (live) oder „--sim“.'
+      ? TOUCH ? 'Tippen = Schlag · am Rand halten = laufen' : 'Kein Thingy: Leertaste/Klick schlägt, ←/→ laufen. Start mit „thingy tennis“ (live) oder „--sim“.'
       : now < hintUntil
         ? 'Thingy wie einen Schläger halten. Neigen = laufen, schwingen = schlagen. Knopf lang drücken = neu kalibrieren.'
         : '';
@@ -216,8 +217,8 @@ function frame(now: number): void {
   if (mode === 'calibrate') calPreview?.render(ctrl.preview(), ctrl.latest && ctrl.calibration.done ? checkLimits(ctrl.calibration.relative(ctrl.latest.q)).level : 'ok');
   if (mode === 'calibrate') $('cal-live').textContent = ctrl.latest ? `Neigung: ${ctrl.roll().toFixed(0)}°` : 'Kein Thingy verbunden';
   $('m-status').textContent =
-    b === 'live' ? 'Thingy verbunden (LIVE)' : b === 'sim' ? 'Simulator verbunden (SIM)' : 'Kein Thingy – Tastatur: Leertaste schlägt, ←/→ laufen';
-  if (game.phase === 'over' && mode === 'play') hud.update(game, now, 'Leertaste/Knopf = neues Match');
+    b === 'live' ? 'Thingy verbunden (LIVE)' : b === 'sim' ? 'Simulator verbunden (SIM)' : TOUCH ? 'Tippen schlägt, am linken oder rechten Rand halten läuft' : 'Kein Thingy – Tastatur: Leertaste schlägt, ←/→ laufen';
+  if (game.phase === 'over' && mode === 'play') hud.update(game, now, TOUCH ? 'Tippen = neues Match' : 'Leertaste/Knopf = neues Match');
   else hud.update(game, now, mode === 'demo' ? 'Demo' : 'Bereit');
 
   arena.render(
