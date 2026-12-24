@@ -28,7 +28,7 @@ jobs:
       # Same image as local ./project and VS Code: .devcontainer/Dockerfile
       - uses: docker/setup-buildx-action@v3
       - name: Devcontainer-Image bauen (gecacht)
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: .devcontainer
           tags: disroop-sensor-playground-dev
