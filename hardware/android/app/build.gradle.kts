@@ -43,7 +43,7 @@ android {
         localeFilters += setOf("de", "en")
     }
 
-    sourceSets.getByName("main").assets.srcDir(rootProject.file("../../tennis/dist"))
+    sourceSets.getByName("main").assets.srcDir(rootProject.file("../../games/tennis/dist"))
 
     buildFeatures {
         compose = true

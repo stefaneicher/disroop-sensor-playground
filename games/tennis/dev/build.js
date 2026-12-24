@@ -1,5 +1,5 @@
-// Assembles tennis/dist: tsc output (dist/js), static files of tennis, games/ski and the shared header from console/, and the vendored three.js (no CDN at runtime).
-// Usage (from tennis/): node dev/build.js
+// Assembles games/tennis/dist: tsc output (dist/js), static files of tennis, games/ski and the shared header from console/, and the vendored three.js (no CDN at runtime).
+// Usage (from games/tennis/): node dev/build.js
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { dirname, join, normalize } from 'node:path';
@@ -13,7 +13,7 @@ mkdirSync(join(dist, 'vendor', 'three'), { recursive: true });
 const tsc = spawnSync(join(root, 'node_modules', '.bin', 'tsc'), ['-p', join(root, 'tsconfig.json')], { stdio: 'inherit' });
 if (tsc.status !== 0) process.exit(tsc.status ?? 1);
 
-const repo = join(root, '..');
+const repo = join(root, '..', '..');
 cpSync(join(root, 'static'), dist, { recursive: true });
 cpSync(join(repo, 'games', 'ski', 'static'), join(dist, 'ski'), { recursive: true });
 for (const f of ['header.js', 'header.css']) cpSync(join(repo, 'console', f), join(dist, f));
@@ -44,4 +44,4 @@ const walk = (rel) => {
   for (const m of readFileSync(src, 'utf8').matchAll(/from\s+'(\.{1,2}\/[^']+)'/g)) walk(join(dirname(rel), m[1]));
 };
 ADDONS.forEach(walk);
-console.log(`built tennis/dist (${seen.size} three addons)`);
+console.log(`built games/tennis/dist (${seen.size} three addons)`);

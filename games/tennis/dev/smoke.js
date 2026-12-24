@@ -1,6 +1,6 @@
-// Headless Chromium check of the built game (tennis/dist): WebGL renders, no JS errors, the demo rally runs.
-// Usage (repo root): node tennis/dev/smoke.js [--url http://127.0.0.1:8060/tennis/] [--expect-sim] [--screenshot docs/img/tennis.png]
-// Without --url a static server for tennis/dist is started (no bridge: keyboard mode).
+// Headless Chromium check of the built game (games/tennis/dist): WebGL renders, no JS errors, the demo rally runs.
+// Usage (repo root): node games/tennis/dev/smoke.js [--url http://127.0.0.1:8060/tennis/] [--expect-sim] [--screenshot docs/img/tennis.png]
+// Without --url a static server for games/tennis/dist is started (no bridge: keyboard mode).
 import { createServer } from 'node:http';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { dirname, extname, join, normalize } from 'node:path';

@@ -29,8 +29,8 @@ if [[ $step == all || $step == record ]]; then
   python3 $V/rec.py explode "$S/$V/scene.html?mode=explode&lang={lang}" det scene:s6
   python3 $V/rec.py pcb     "$S/$V/scene.html?mode=pcb&lang={lang}" det 'scene:s7*0.42'
   python3 $V/rec.py bom     "$S/$V/scene.html?mode=bom&lang={lang}" det 'scene:s7*0.44'
-  python3 $V/rec.py tennis  "$S/tennis/dist/?demo=1&nohint&cam=third" shim scene:s4 3
-  python3 $V/rec.py ski     "$S/tennis/dist/ski/?demo=1&nohint&course=lauberhorn" shim scene:s5 6
+  python3 $V/rec.py tennis  "$S/games/tennis/dist/?demo=1&nohint&cam=third" shim scene:s4 3
+  python3 $V/rec.py ski     "$S/games/tennis/dist/ski/?demo=1&nohint&course=lauberhorn" shim scene:s5 6
 fi
 
 if [[ $step == all || $step == render ]]; then

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import type { Quat } from '../../../input/quat.ts';
+import type { Quat } from '../../../../input/quat.ts';
 import { makeRacket } from './racket.ts';
 import { ROLL_LIMIT_DEG, WARN_RATIO, type LimitLevel } from '../core/limits.ts';
 

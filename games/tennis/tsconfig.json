@@ -13,7 +13,7 @@
     "erasableSyntaxOnly": true,
     "allowImportingTsExtensions": true,
     "rewriteRelativeImportExtensions": true,
-    "rootDir": "..",
+    "rootDir": "../..",
     "outDir": "dist/js",
     "sourceMap": false,
     "skipLibCheck": true,
@@ -22,5 +22,5 @@
       "three/addons/*": ["./node_modules/@types/three/examples/jsm/*"]
     }
   },
-  "include": ["src/**/*.ts", "../games/ski/src/**/*.ts", "../input/*.ts"]
+  "include": ["src/**/*.ts", "../ski/src/**/*.ts", "../../input/*.ts"]
 }

@@ -1,5 +1,5 @@
 /** Movement-limit alarm (red vignette + tone) and the live calibration/test panel, shared by tennis and ski. */
-import type { MotionController } from '../../input/controller.ts';
+import type { MotionController } from '../../../input/controller.ts';
 import { AlarmGate, checkLimits, ROLL_LIMIT_DEG, type LimitState } from './core/limits.ts';
 
 const AXIS_TEXT = { roll: 'Handgelenk zu stark gedreht', pitch: 'Nase zu weit hoch/runter', total: 'Drehung ausserhalb des Möglichen' };

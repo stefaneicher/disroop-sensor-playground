@@ -72,8 +72,8 @@ hardware/thingy-bridge/ Go: thingy.exe (BLE, Decoder, Telemetrie, TUI, HTTP/SSE,
   shared/               chorus.json (Lied), telemetry.example.json (Beispiel-Snapshot)
 input/                  Gemeinsame Steuerung der Spiele: Verbindung, Lage, Kalibrierung, Schwung
 games/ski/              Ski (Lauberhorn, Streif), gebaut zusammen mit Tennis
-console/                Gemeinsame Kopfzeile der Spiele, Kinder-Spielplatz
-tennis/                 Tennis: eigenes Spiel (TypeScript + three.js, kein Bundler), von der exe unter /tennis/ ausgeliefert
+console/                Startseite (GitHub Pages), gemeinsame Kopfzeile der Spiele, Kinder-Spielplatz
+games/tennis/           Tennis: eigenes Spiel (TypeScript + three.js, kein Bundler), von der exe unter /tennis/ ausgeliefert
 hardware/android/       Android-App (Kotlin, Compose) + reines Kotlin-Modul :protocol
 docs/                   Protokoll-Vertrag, Schema, Architektur, Anleitungen
 devices/motion-one/     Eigener Controller „Disroop Motion One“: digitaler Entwurf, nicht hardwarevalidiert
@@ -108,7 +108,7 @@ Die Übersicht findest du in [docs/index.md](docs/index.md):
 - [Protokoll-Vertrag](docs/protocol.md)
 - [Tennis](docs/TENNIS.md) und [Ski](docs/SKI.md)
 - [Konzept des Playgrounds](docs/KONZEPT_PLAYGROUND.md)
-- READMEs der Bereiche: [bridge](hardware/thingy-bridge/README.md), [web](hardware/thingy-bridge/web/README.md), [input](input/README.md), [tennis](tennis/README.md), [ski](games/ski/README.md), [android](hardware/android/README.md)
+- READMEs der Bereiche: [bridge](hardware/thingy-bridge/README.md), [web](hardware/thingy-bridge/web/README.md), [input](input/README.md), [tennis](games/tennis/README.md), [ski](games/ski/README.md), [android](hardware/android/README.md)
 
 ## Lizenz
 

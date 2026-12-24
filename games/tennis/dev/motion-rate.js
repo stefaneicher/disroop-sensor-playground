@@ -1,4 +1,4 @@
-// Counts /api/motion frames: node tennis/dev/motion-rate.js ws://127.0.0.1:8052/api/motion [seconds] [minHz]
+// Counts /api/motion frames: node games/tennis/dev/motion-rate.js ws://127.0.0.1:8052/api/motion [seconds] [minHz]
 // Exits 1 if the rate is below minHz or a frame is malformed.
 const [url = 'ws://127.0.0.1:8052/api/motion', secs = '3', min = '50'] = process.argv.slice(2);
 const ws = new WebSocket(url);

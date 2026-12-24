@@ -4,7 +4,7 @@
  * pose() follows tuck, lean and flight. Origin = between the boots on the snow, facing -z.
  */
 import * as THREE from 'three';
-import { canvas, tex } from '../../../tennis/src/gfx/textures.ts';
+import { canvas, tex } from '../../tennis/src/gfx/textures.ts';
 
 const m = (hex: number, rough = 0.6, extra: THREE.MeshStandardMaterialParameters = {}): THREE.MeshStandardMaterial =>
   new THREE.MeshStandardMaterial({ color: hex, roughness: rough, ...extra });

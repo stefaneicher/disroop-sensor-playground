@@ -1,5 +1,10 @@
 # Journal
 
+## 2026-12-24 – Ordner-Umbau, Schritt 4: `games/tennis/` und Startseite
+
+- `tennis/` → `games/tennis/`, Startseite `index.html` → `console/index.html`.
+- Neu `scripts/site.sh`: stellt die Pages-Seite zusammen (Workflow und lokal) und prüft die Links der Startseite. Öffentliche Adressen unverändert.
+
 ## 2026-12-24 – Ordner-Umbau, Schritt 3: `hardware/`
 
 - `bridge/` → `hardware/thingy-bridge/` (mit `shared/`), `android/` → `hardware/android/`. Go-Modulpfad angepasst, App-Kennung unverändert. Alle `./project`-Befehle bleiben gleich.

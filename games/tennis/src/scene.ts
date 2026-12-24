@@ -1,8 +1,8 @@
 /** three.js arena: floodlit stadium (stands, crowd, sky), PBR court, articulated players, ball with glow trail, cameras. */
 import * as THREE from 'three';
 import { COURT } from './core/court.ts';
-import type { Quat } from '../../input/quat.ts';
-import type { Side } from '../../input/swing.ts';
+import type { Quat } from '../../../input/quat.ts';
+import type { Side } from '../../../input/swing.ts';
 import { Court, FLOOR_L, FLOOR_W } from './gfx/court.ts';
 import { Humanoid, type Kit } from './gfx/humanoid.ts';
 import { Stadium } from './gfx/stadium.ts';

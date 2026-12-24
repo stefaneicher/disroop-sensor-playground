@@ -78,11 +78,11 @@ curl -fs "$BASE/tennis/" | grep -q 'Tennis' || fail "/tennis/ does not serve the
 ok "/tennis/ serves the game with vendored three.js"
 
 if command -v node >/dev/null; then
-  node tennis/dev/motion-rate.js "ws://127.0.0.1:$PORT/api/motion" 3 50 || fail "/api/motion below 50 Hz"
+  node games/tennis/dev/motion-rate.js "ws://127.0.0.1:$PORT/api/motion" 3 50 || fail "/api/motion below 50 Hz"
   ok "WebSocket /api/motion ≥ 50 Hz"
 fi
-if [[ -f tennis/dev/smoke.js ]] && command -v node >/dev/null; then
-  node tennis/dev/smoke.js --url "$BASE/tennis/" --expect-sim || fail "tennis smoke against the bridge"
+if [[ -f games/tennis/dev/smoke.js ]] && command -v node >/dev/null; then
+  node games/tennis/dev/smoke.js --url "$BASE/tennis/" --expect-sim || fail "tennis smoke against the bridge"
   ok "tennis smoke (headless Chromium, SIM badge, motion in the browser) against the bridge"
 fi
 

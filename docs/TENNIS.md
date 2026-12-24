@@ -1,6 +1,6 @@
 # Tennis
 
-Tennis im Browser, der **Thingy:52 ist der Schläger**. Ein eigenes Programm im Repo (`tennis/`). Die Bridge liefert es unter
+Tennis im Browser, der **Thingy:52 ist der Schläger**. Ein eigenes Programm im Repo (`games/tennis/`). Die Bridge liefert es unter
 http://127.0.0.1:8052/tennis/ aus, die Bewegungsdaten kommen über den schnellen WebSocket `/api/motion` (100 Hz).
 Ohne Thingy spielst du mit der Tastatur, und der Simulator schwingt für Demos.
 
@@ -77,15 +77,15 @@ Thingy ──BLE 100 Hz──▶ thingy.exe ──WebSocket /api/motion──▶
 
 - **`input/`**: gemeinsame Steuerung aller Spiele, siehe [input](../input/README.md): `link` (WebSocket mit Reconnect,
   LIVE/SIM-Badge aus `/api/state`), `motion` (Frame-Parser), `quat`, `calibration`, `wizard`, `swing` (Schwungdetektor), `controller`.
-- **`tennis/src/core/`**: reiner, deterministischer TypeScript-Spielkern ohne three.js (Unit-Tests in `tennis/test/`):
+- **`games/tennis/src/core/`**: reiner, deterministischer TypeScript-Spielkern ohne three.js (Unit-Tests in `games/tennis/test/`):
   `court` · `limits` · `physics`
   (Schwerkraft, Luftwiderstand, Magnus/Drall, Absprung, Netz, Bisektion für Zielschläge) · `scoring` · `cpu` · `game`
   (Zustandsmaschine Aufschlag → Rally → Punkt, Autopilot für Demo/Menü) · `rng`.
-- **`tennis/src/`**: Browser-Teil – `scene.ts` (Flutlicht-Platz, Schatten, ACES-Tonemapping, Ballspur, 3 Kameras,
+- **`games/tennis/src/`**: Browser-Teil – `scene.ts` (Flutlicht-Platz, Schatten, ACES-Tonemapping, Ballspur, 3 Kameras,
   devicePixelRatio ≤ 2), `hud.ts`, `audio.ts` (WebAudio: Schlag, Aufsprung, Netz, Publikum), `main.ts`.
-- **Kein Bundler:** `tsc` übersetzt nach `tennis/dist/js`, `three` (npm, Version fest) wird nach `dist/vendor/three` kopiert
+- **Kein Bundler:** `tsc` übersetzt nach `games/tennis/dist/js`, `three` (npm, Version fest) wird nach `dist/vendor/three` kopiert
   und per Importmap geladen – das Spiel läuft offline.
-- **Bridge:** `./project tennis build` kopiert `tennis/dist` nach `hardware/thingy-bridge/internal/tennisapp/dist`, das per `go:embed` in die
+- **Bridge:** `./project tennis build` kopiert `games/tennis/dist` nach `hardware/thingy-bridge/internal/tennisapp/dist`, das per `go:embed` in die
   exe kommt. Motion-Hub `hardware/thingy-bridge/internal/motion`, Endpunkte in [protocol.md](protocol.md).
 
 ## Entwickeln und testen
@@ -96,7 +96,7 @@ Thingy ──BLE 100 Hz──▶ thingy.exe ──WebSocket /api/motion──▶
 ./project bridge test        # u. a. /api/motion ≥ 50 Hz und Tennis-Smoke gegen die echte Bridge im Simulator
 ```
 
-`node tennis/dev/stats.ts` (im Devcontainer) spielt viele Autopilot-Rallys und zeigt
+`node games/tennis/dev/stats.ts` (im Devcontainer) spielt viele Autopilot-Rallys und zeigt
 Gewinnschläge/Fehler je Schwierigkeit – hilfreich beim Balancing.
 
 ## Fehlerbehebung
@@ -129,4 +129,4 @@ und ein vorher eingeschaltetes Mikrofon läuft wieder.
 
 ## Android-App
 
-Die App enthält das Spiel (`tennis/dist` als Assets, Pill „🎾 Tennis“ im Header). `TennisActivity` zeigt es in einer WebView und liest den Thingy direkt per BLE (Spielmodus: 100 Hz, nur Quaternion und Raw). Frames kommen per `window.__thingyFrame`, Beeps/LED gehen per `ThingyNative.beep` an den Thingy. Der Thingy hat nur eine Verbindung: PC-Bridge und App nicht gleichzeitig. Die Pill „⛷ Ski“ startet dieselbe `TennisActivity` mit dem Intent-Extra `game=ski` und lädt `ski/index.html` (Lauberhorn und Streif, siehe [SKI.md](SKI.md)); relative Pfade wie `../js` lösen sich gegen `https://tennis.local/ski/` auf. Die APK gibt es als Artifact `disroop-sensor-playground-debug` im CI-Lauf auf main (bzw. am Release bei Tag `v*`).
+Die App enthält das Spiel (`games/tennis/dist` als Assets, Pill „🎾 Tennis“ im Header). `TennisActivity` zeigt es in einer WebView und liest den Thingy direkt per BLE (Spielmodus: 100 Hz, nur Quaternion und Raw). Frames kommen per `window.__thingyFrame`, Beeps/LED gehen per `ThingyNative.beep` an den Thingy. Der Thingy hat nur eine Verbindung: PC-Bridge und App nicht gleichzeitig. Die Pill „⛷ Ski“ startet dieselbe `TennisActivity` mit dem Intent-Extra `game=ski` und lädt `ski/index.html` (Lauberhorn und Streif, siehe [SKI.md](SKI.md)); relative Pfade wie `../js` lösen sich gegen `https://tennis.local/ski/` auf. Die APK gibt es als Artifact `disroop-sensor-playground-debug` im CI-Lauf auf main (bzw. am Release bei Tag `v*`).

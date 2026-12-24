@@ -1,5 +1,5 @@
 /** Human movement limits of the hand/wrist holding the device, relative to the neutral pose. */
-import { pitchDeg, rollDeg, type Quat } from '../../../input/quat.ts';
+import { pitchDeg, rollDeg, type Quat } from '../../../../input/quat.ts';
 
 export const ROLL_LIMIT_DEG = 75; // measured with asin, so it saturates at 90°
 export const PITCH_UP_LIMIT_DEG = 75;

@@ -1,12 +1,12 @@
 /** Tennis: wires the motion link, controller, game core, arena, HUD, menu and sounds. */
-import { MotionController } from '../../input/controller.ts';
+import { MotionController } from '../../../input/controller.ts';
 import { DIFFICULTIES, type Difficulty } from './core/cpu.ts';
 import { Autopilot, Game, type GameEvent, type GameSwing } from './core/game.ts';
-import type { MotionFrame } from '../../input/motion.ts';
+import type { MotionFrame } from '../../../input/motion.ts';
 import { Sfx } from './audio.ts';
 import { Hud, type Badge } from './hud.ts';
 import { showFps } from './fps.ts';
-import { MotionLink } from '../../input/link.ts';
+import { MotionLink } from '../../../input/link.ts';
 import { ThingyPreview } from './gfx/thingymodel.ts';
 import { checkLimits } from './core/limits.ts';
 import { LimitMonitor } from './limitsui.ts';

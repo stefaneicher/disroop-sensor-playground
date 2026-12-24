@@ -1,4 +1,4 @@
-"""Tennis (tennis/): play with the Thingy as racket, build, test, screenshot."""
+"""Tennis (games/tennis/): play with the Thingy as racket, build, test, screenshot."""
 from __future__ import annotations
 
 from invoke import Exit, task
@@ -39,7 +39,7 @@ def open_(c, port=LIVE_PORT):
 
 @task
 def build(c):
-    """Baut tennis/dist (tsc + three.js lokal) und kopiert es für thingy.exe nach hardware/thingy-bridge/internal/tennisapp/dist."""
+    """Baut games/tennis/dist (tsc + three.js lokal) und kopiert es für thingy.exe nach hardware/thingy-bridge/internal/tennisapp/dist."""
     project(c, "tennis", "build")
 
 

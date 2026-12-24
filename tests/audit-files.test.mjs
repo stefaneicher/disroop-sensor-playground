@@ -9,7 +9,7 @@ import { classify, collect, duplicateGroups, manifestEntries, referenceIndex, re
 test('release copies stay protected while local KiCad state is only a candidate', () => {
   assert.equal(classify('devices/motion-one/releases/V1_BASELINE/a.kicad_prl').category, 'Snapshot behalten');
   assert.equal(classify('devices/motion-one/electronics/smoke/a.kicad_prl').category, 'Aufräumkandidat');
-  assert.equal(classify('tennis/src/core/game.ts').category, 'Behalten / Nutzung prüfen');
+  assert.equal(classify('games/tennis/src/core/game.ts').category, 'Behalten / Nutzung prüfen');
 });
 
 test('references resolve relative paths, extensionless imports and unique names without self references', () => {

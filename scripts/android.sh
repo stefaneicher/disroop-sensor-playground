@@ -27,7 +27,7 @@ Usage: ./project android <command>
 U
 }
 
-# The Tennis game is bundled into the APK as assets (tennis/dist).
+# The Tennis game is bundled into the APK as assets (games/tennis/dist).
 tennis_dist() { "$ROOT/scripts/tennis.sh" build; }
 
 cmd="${1:-help}"
