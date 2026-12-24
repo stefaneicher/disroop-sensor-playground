@@ -26,6 +26,7 @@ devices/motion-one/logs/fw-v1/
 # motion-one: regenerierbare Grossdateien (scripts/mechanics/build_enclosure.py) und Caches
 devices/motion-one/mechanics/cad/motion-one_baugruppe.step
 devices/motion-one/mechanics/cad/unterschale_*.step
+devices/motion-one/mechanics/cad/oberschale.step
 devices/motion-one/scripts/**/__pycache__/
 devices/motion-one/scripts/mechanics/_probe/
 devices/motion-one/logs/fw-pinout/

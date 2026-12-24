@@ -1,28 +1,27 @@
-"""r4 Abschluss-Pruefungen (Netz, SIMULATION): Wand (Voxel-EDT 0.4), Lippenspiel, Schieber-Endlagen, pcb_r4-Zaehlung, Clip-Balken.
-Ausgabe mechanics/cad/final_checks_r4.json"""
-import json, hashlib, numpy as np, trimesh, manifold3d as m3
-from scipy import ndimage as ndi
+"""Abschluss-Pruefungen ab r5 (Netz, SIMULATION): Wand (aus wall_edt/wall_schnitt), Lippenspiel, Schieber-Endlagen, pcb_r4-Zaehlung, Clip-Balken.
+Ausgabe mechanics/cad/final_checks_r5.json. (Dateiname des Skripts historisch, r4-Ergebnis: final_checks_r4.json)"""
+import os, sys, json, hashlib, numpy as np, trimesh, manifold3d as m3
 from scipy.spatial import cKDTree
+sys.path.insert(0, os.path.dirname(__file__))
+import params
 D = "devices/motion-one/mechanics/assembly_stl/"
 out = {}
 M = lambda t: m3.Manifold(m3.Mesh(vert_properties=np.asarray(t.vertices, np.float32), tri_verts=np.asarray(t.faces, np.uint32)))
-# 1 Wand
-pitch = 0.4
+# 1 Wand: Werte aus wall_edt.py (Raster) und wall_schnitt.py (Schnitte), beide vorher auf denselben STL laufen lassen
+C = "devices/motion-one/mechanics/cad/"
 for n in ("oberschale", "unterschale_glatt"):
-    t = trimesh.load(D + n + ".stl"); vg = t.voxelized(pitch)
-    m = ndi.binary_fill_holes(vg.matrix); edt = ndi.distance_transform_edt(m).astype(np.float32)
-    sk = m & (edt >= ndi.maximum_filter(edt, size=3) - 1e-6) & (edt > 0)
-    th = 2 * edt * pitch; idx = np.argwhere(sk & (th > 0)); pts = vg.indices_to_points(idx); e = th[tuple(idx.T)]
-    thin = e < 1.0; o = np.argsort(e)[:5]
-    out["wand_" + n] = dict(pitch_mm=pitch, min_mm=round(float(e.min()), 2), at=pts[o[0]].round(1).tolist(), n_medial_lt_1mm=int(thin.sum()),
-                            n_medial=int(len(e)), worst5=[dict(th=round(float(e[k]), 2), at=pts[k].round(1).tolist()) for k in o],
-                            note="Medialachsen-Naeherung, Aufloesung 0.4 mm: Werte <1 mm an Rundungen/Kanten auch Messartefakt")
+    st = os.path.getmtime(D + n + ".stl")
+    for q in ("wall_edt_r5.json", "wall_schnitt_r5.json"):
+        if os.path.getmtime(C + q) < st: sys.exit(f"{q} ist aelter als {n}.stl, zuerst neu rechnen")
+    e = json.load(open(C + "wall_edt_r5.json"))[n + "@0.4"]; k = {a: b for a, b in json.load(open(C + "wall_schnitt_r5.json")).items() if a.startswith(n)}
+    out["wand_" + n] = dict(edt_0p4_min_mm=e["min_mm"], edt_note="Raster 0.4 mm, Werte um 1 mm nicht belastbar", schnitt_min_mm=min(v["min_mm"] for v in k.values()),
+                            schnitt_lt_1p0={a: v["lt_1p0_mm_x_y"] for a, v in k.items() if v["n_lt_1p0"]})
 # 2 Lippenspiel
 U, O = trimesh.load(D + "unterschale_glatt.stl"), trimesh.load(D + "oberschale.stl")
 pu = trimesh.sample.sample_surface(U, 200000, seed=1)[0]; sel = pu[(pu[:, 2] > 0.3) & (pu[:, 2] < 1.9)]
 po = trimesh.sample.sample_surface(O, 400000, seed=1)[0]
 d = cKDTree(po).query(sel)[0]
-out["lippenspiel"] = dict(min_mm=round(float(d.min()), 3), p5_mm=round(float(np.percentile(d, 5)), 3), nominal_mm=0.25, n=int(len(sel)))
+out["lippenspiel"] = dict(min_mm=round(float(d.min()), 3), p5_mm=round(float(np.percentile(d, 5)), 3), nominal_mm=params.GROOVE_CLR, lip_d0_mm=params.LIP_D0, n=int(len(sel)))
 # 3 Schieber-Endlagen
 S = trimesh.load(D + "schieber.stl"); P = trimesh.load(D + "pcb_r4.stl")
 for dx in (-1.5, 0.0, 1.5):
@@ -40,5 +39,5 @@ E, t, L, dl, b = 1500.0, 1.0, 14.0, 0.7, 5.0
 eps = 3 * t * dl / (2 * L ** 2)
 out["clip_balken"] = dict(L_mm=L, t_mm=t, delta_mm=dl, eps=round(eps, 4), sigma_MPa=round(E * eps, 1), F_N=round(3 * E * (b * t ** 3 / 12) * dl / L ** 3, 2),
                           label="BERECHNUNG Balkentheorie, L=14 aus z_root -14..0 (ANNAHME starre Einspannung), E 1.5 GPa", ok_lt_2pct=bool(eps < 0.02))
-json.dump(out, open("devices/motion-one/mechanics/cad/final_checks_r4.json", "w"), indent=1)
+json.dump(out, open("devices/motion-one/mechanics/cad/final_checks_r5.json", "w"), indent=1)
 print(json.dumps(out, indent=1))

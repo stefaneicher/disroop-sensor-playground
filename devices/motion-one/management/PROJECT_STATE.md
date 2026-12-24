@@ -1,6 +1,6 @@
 # Verbindlicher Projektstand Disroop Motion One
 
-Stand: **2026-11-13**. Gesamtstatus **PARTIAL**. Diese Datei ist der Einstieg für den
+Stand: **2026-12-24**. Gesamtstatus **PARTIAL**. Diese Datei ist der Einstieg für den
 aktuellen, durch Repository-Belege abgesicherten Stand. Handoffs, Logs und die
 V1-Baseline bleiben historische Nachweise; ältere Übersichten sind keine neueren Freigaben.
 
@@ -10,10 +10,10 @@ V1-Baseline bleiben historische Nachweise; ältere Übersichten sind keine neuer
 |---|---|---|---|
 | PCB / Schaltplan | Hauptplatine r4, Schaltplan r4-C; optionale UI-Platine separat | Integration vom 2026-11-09: Netzlistenvergleich MATCH, ERC ohne Fehler, keine offenen Verbindungen; Hauptplatine mit zwei DRC-Warnungen [QUELLE: `electronics/exports/pruefbelege_schaltplan_r4/hierarchy-integration.json`] | PARTIAL: digitale Prüfung, keine Hardware-/Fertigungsfreigabe |
 | Firmware | r4-Pinmap und UI-Erweiterung | 69 Host-Tests ohne Fehler [BERECHNUNG: Summe der acht Testprogramme in `logs/fw-pinmap/unit-tests.log`]; Pinchecks im selben Log; FLASH 161100 B / RAM 37604 B [QUELLE: `logs/fw-pinmap/app-build.log`] | PARTIAL: gespeicherter Build, keine erneute Ausführung bei diesem Abgleich; Hardware NOT RUN |
-| Mechanik | r5-Parameter und Prüfwerkzeuge aus Commit `5926bde` | Letzte versionierte Kollisions-/Passungsbelege weiterhin r4; keine Ergebnisdateien `collision_r5.json`, `wall_edt_r5.json` oder `pcb_stl_check_r5.json` vorhanden | PARTIAL: r5-Neubau und erneute Prüfung NOT RUN |
+| Mechanik | r5, Neubau 2026-12-24 | 0 Kollisionen, Oberschale ≥ 1.0 mm, Lippenspiel min 0.257 mm, alle Druckdateien dicht [SIMULATION: `mechanics/cad/collision_r5.json`, `wall_schnitt_r5.json`, `final_checks_r5.json`]; Details im [Handoff](handoffs/mechanical-engineer/2026-12-24-r5.md) | PARTIAL: Unterschale lokal 0.26/0.35 mm, 5 Überhänge ohne Stütze, Druck und Passprobe NOT RUN |
 | Anleitungen / Media | r4-Drafts, PDFs und Renderings vorhanden | `docs/assembly/`, `docs/user/`, `media/renders/`; ältere Bilder und eingebettete Modelle stellen keinen r5-Nachweis dar | PARTIAL: nicht am Muster validiert |
 | Release | `releases/V1_BASELINE/` vorhanden | Historischer r4-Snapshot mit Manifest und bekannten Widersprüchen | PARTIAL: unverändert aufbewahren; nicht durch laufende Quellen ersetzen |
-| Beschaffung | BOM und Angebots-Snapshots vorhanden | Zeitgebundene Preise/Lagerstände, keine aktuelle Bestätigung | PARTIAL: Lager, DFM, Rotation und Gesamtangebot vor Bestellung neu prüfen |
+| Beschaffung | Preise, Lager und Fertigungsdaten geprüft 2026-12-24 | Alle Teile lieferbar, Schätzung rund 250 USD für 5 und 360 USD für 10 Geräte (PCBA inkl. Versand und MWST) [QUELLE/ANNAHME: `sourcing/ANGEBOTE_V1.md` Abschnitt 000] | PARTIAL: Rotation in der Bestückervorschau und verbindliches Total erst nach Upload durch den User |
 | Hardware / Bestellung | Kein neuer Durchführungsnachweis im Repository | Letzter dokumentierter Stand: nichts bestellt, gedruckt oder geflasht | NOT RUN: physische Funktion, Laden, Temperatur, BLE, Latenz und Passung nicht bestätigt |
 
 Die **r5-Parameter sind Vorgaben, keine gemessenen Ergebnisse**:
@@ -22,6 +22,8 @@ Die **r5-Parameter sind Vorgaben, keine gemessenen Ergebnisse**:
 als r5-Nachweis weiterverwendet werden.
 
 ## Abgleich vorhandener Dateien am 2026-11-13
+
+> Historisch. Seit 2026-12-24 erledigt: r5-Neubau samt Hashes, `explode.json` und die Anbieterpakete (`manufacturing/upload/`, alte Stände in `archiv_r3/`).
 
 - Die Eingangs-Hashes in `mechanics/cad/collision_r4.json` stimmen mit allen darin
   genannten Dateien unter `mechanics/assembly_stl/` überein
@@ -59,13 +61,13 @@ als r5-Nachweis weiterverwendet werden.
 
 | Gate | Stand |
 |---|---|
-| r5-CAD, Baugruppen-/Druckexport, Kollisions- und PCB-Körperprüfung | NOT RUN; Neubau samt Ergebnis-Hashes fehlt |
-| Wandstärke und Lippe/Nut | PARTIAL: r4-Voxelwert 0.8 mm bei 0.4-mm-Raster; Lippenspielminimum 0.191 mm unter damaligem Soll 0.25 mm [SIMULATION: `mechanics/cad/final_checks_r4.json`]. Kein PASS für r5 ableiten |
-| PCB-Körper / USB-C | PARTIAL: widersprüchliche Dichtheits-Zählmethoden und vereinfachte Hüllkörper; siehe Baseline-Widersprüche. Buchsenorientierung allein ist keine Passungsfreigabe |
+| r5-CAD, Baugruppen-/Druckexport, Kollisions- und PCB-Körperprüfung | PASS (SIMULATION, 2026-12-24), Hashes in `collision_r5.json` passen zu den STL |
+| Wandstärke und Lippe/Nut | PARTIAL: Oberschale und Spiel erreichen das Ziel (min 1.0 mm / 0.257 mm); Unterschale lokal 0.26 mm am Kabelschlitz und 0.35 mm am Motorkabel-Kanal [SIMULATION: `mechanics/cad/wall_schnitt_r5.json`] |
+| PCB-Körper / USB-C | PARTIAL: Zählung geklärt (40/40 je STEP-Körper, das verschmolzene STL hat Berührkanten); Steckprobe mit echtem Kabel offen |
 | Schieber / Lichtleiter / Kabel | PARTIAL: r4-Simulationsbelege vorhanden; reale Hebel-/Kabelmaße, Passprobe und Zugentlastung offen |
-| Slicer / FEM | NOT RUN für r5; alte Slices/FEM nicht als r5-Ergebnisse ausgeben. FEM bleibt gemäss dokumentiertem Entscheid pausiert |
+| Slicer / FEM | Slice r5 PARTIAL: rc 0, 4.2 h, 75 g PETG, Warnung zu 5 Überhängen der Unterschale. FEM NOT RUN, bleibt gemäss dokumentiertem Entscheid pausiert |
 | Hardware, Lade- und Fertigungssicherheit | NOT RUN; weder Druck noch Bestellung oder Flashen durch diese Dokumentation freigegeben |
-| Baseline-Provenienz / Anbieterpakete | PARTIAL: Manifestabweichungen an geschützten Artefakten und veraltete Anbieter-Gerber auflösen; historische Bytes/Manifeste nicht überschreiben |
+| Baseline-Provenienz / Anbieterpakete | PARTIAL: Anbieterpakete neu aus r4-Platinen und r5-Gehäuse erzeugt; Manifestabweichungen an geschützten Artefakten offen, historische Bytes/Manifeste nicht überschreiben |
 
 ## Statuspflege und Archivgrenze
 
@@ -75,6 +77,6 @@ verweist für die Fortsetzung hierher; alte datierte Abschnitte dort sowie
 `management/metrics.json` enthält weiterhin explizit historische V1-/r4-Kennzahlen;
 für den aktuellen Stand nicht ohne Prüfung übernehmen.
 
-Es wurden bei diesem Abgleich keine CAD-/PCB-/Firmwarequellen neu gebaut oder
+Beim Abgleich vom 2026-11-13 wurden keine CAD-/PCB-/Firmwarequellen neu gebaut oder
 historische Nachweise gelöscht. Doppelte Release-Kopien sind beabsichtigte
 Snapshots, keine automatisch entbehrlichen Dateien.

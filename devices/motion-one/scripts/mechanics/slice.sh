@@ -16,5 +16,5 @@ run() { name=$1; shift
     --load-filaments "$OUT/petg.json" --outputdir "$OUT/$name" --export-3mf "$name.gcode.3mf" "$@" > "$OUT/$name.log" 2>&1
   echo "$name rc=$?"; }
 P=$D/mechanics/print
-run motion-one_gehaeuse $P/oberschale.3mf $P/unterschale_glatt.3mf $P/tastenkappe.3mf $P/lichtleiter.3mf
+run motion-one_gehaeuse $P/oberschale.3mf $P/unterschale_glatt.3mf $P/tastenkappe.3mf $P/lichtleiter.3mf $P/schieber.3mf
 run toleranzkoerper $P/toleranzkoerper.3mf

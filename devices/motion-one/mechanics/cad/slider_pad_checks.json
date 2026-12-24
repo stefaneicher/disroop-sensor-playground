@@ -1,5 +1,5 @@
 {
- "label": "SIMULATION (BREP exakt, OCC-Schnittvolumen)",
+ "label": "SIMULATION (Netz 0.02 mm, manifold3d-Schnittvolumen; Spiel auf etwa 0.02 mm genau)",
  "kollision_dx-1.5_mm3": {
   "oberschale": 0.0,
   "unterschale": 0.0
@@ -21,8 +21,8 @@
   "-y (nach innen, frei bis Hebel)": null
  },
  "kippen_um_x_frei_grad": {
-  "+": 2.05,
-  "-": 5.25,
+  "+": 2.1,
+  "-": 5.3,
   "note": "Kragen frei gegen Pad/Leisten; Hebel im Schlitz zusaetzlich"
  },
  "hebel": {
@@ -40,13 +40,44 @@
  "spiel_y_gesamt_mm": 0.3,
  "ueberhang_pad_gt45": [
   {
-   "c": [
-    33.0,
-    13.12,
-    4.8
-   ],
-   "nz": -1.0,
-   "A": 0.9
+   "z": 0.2,
+   "A": 0.15
+  },
+  {
+   "z": 2.9,
+   "A": 0.05
+  },
+  {
+   "z": 3.0,
+   "A": 0.08
+  },
+  {
+   "z": 3.1,
+   "A": 0.07
+  },
+  {
+   "z": 3.8,
+   "A": 16.64
+  },
+  {
+   "z": 4.8,
+   "A": 0.45
+  },
+  {
+   "z": 6.5,
+   "A": 0.25
+  },
+  {
+   "z": 6.8,
+   "A": 3.12
+  },
+  {
+   "z": 7.0,
+   "A": 0.43
+  },
+  {
+   "z": 7.1,
+   "A": 0.25
   }
  ]
 }

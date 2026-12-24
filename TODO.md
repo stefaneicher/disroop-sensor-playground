@@ -68,9 +68,12 @@ Status aller Punkte: **offen**.
 
 ### Motion One (siehe `devices/motion-one/management/RESUME.md`)
 - [x] (Firmware) r4-Pinmap integrieren und Host-Build prüfen — gespeicherte Belege vom 2026-11-09, abgeglichen 2026-11-13; kein Hardwaretest.
-- [ ] (Mechanik) r5 aus aktuellen Parametern neu bauen, Kollisions-/Wand-/Spiel-/PCB-Körperprüfung und Slice dokumentieren; explode.json gemeinsam erneuern.
+- [x] (Mechanik) r5 neu gebaut und digital geprüft — 2026-12-24, siehe `devices/motion-one/management/handoffs/mechanical-engineer/2026-12-24-r5.md`.
+- [ ] (Mechanik) Unterschale: Lippenfuss am Kabelschlitz (0.26 mm) und Motorkabel-Kanal (0.35 mm) verstärken, 5 Überhänge ohne Stütze prüfen.
+- [ ] (Mechanik) Toleranzkörper drucken und messen, danach Gehäuse drucken (User).
 - [ ] (Docs/Media) Vorhandene r4-Drafts und Renderings nach integrierter Revision und Passprobe aktualisieren; nicht als r5 darstellen.
-- [ ] (Sourcing) Aktuelle Verfügbarkeit, DFM/Rotation und Gesamtangebot für freizugebende Revision bestätigen; alte r3-Uploadpakete nicht ungeprüft verwenden.
+- [x] (Sourcing) Preise, Lager und Fertigungsdaten geprüft, Uploadpakete neu — 2026-12-24.
+- [ ] (Sourcing) Bei JLCPCB hochladen, Drehung der Bauteile in der Vorschau prüfen, verbindliches Total ansehen (User).
 - [x] (Release) Historische V1-Baseline angelegt — 2026-11-09; keine Fertigungsfreigabe.
 - [ ] (Integration) Offene Gates aus `devices/motion-one/management/PROJECT_STATE.md` schliessen.
 - [ ] (Dateien) Manuell ausgewiesene Aufräumkandidaten aus `docs/DATEI_AUDIT.html` auf Werkzeug-/Reproduktionsbedarf prüfen; Release-/Prüfbelege erhalten.

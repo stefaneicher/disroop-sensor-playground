@@ -1,0 +1,57 @@
+{
+ "method": "SIMULATION (Netz): manifold3d Schnittvolumen auf STL assembly_stl, Bbox-Vorfilter; Abstand per Punktstichprobe 40000",
+ "timestamp": "2026-12-24 10:40:46",
+ "runtime_s": 2.2,
+ "build_hash_sha256": {
+  "oberschale": "b79c0c768780ef2b4fe93f03f62bcf35d4c0d6e4e9c0d2f8ac2276c3de6ba396",
+  "unterschale_glatt": "d8b84506ca8519c6a93feef468f2c2e6427a4b077bd38c2d21e880340f4058d7",
+  "pcb_r4": "19681e13daa6c91bd9b8acf58c77918afebc0ed0093c21f10c2a74e83f69dd74",
+  "akku": "9b1d0c9a425707d040536e12c44a1ceaa024cf79cc19a41e6ce260cd30035a51",
+  "motor": "04e3763b61728775df02c5f71c781a0bf2c63831c6508fef0c61fcd63273db36",
+  "tastenkappe": "5e45b0281c7d47aca488bb88412f0367fd390fc3dbcec6fee3cb25b5f19d35a3",
+  "lichtleiter": "e583f9b6d09d356b40d1cb0282264fdff24c0190c10d4ee8508e0d096589f4bd",
+  "schieber": "1595ac05d581bc9198b07d54903d329d5cd812c658097a58c60f6f368daca288"
+ },
+ "tol_mm3": 0.01,
+ "watertight": {
+  "oberschale": true,
+  "unterschale_glatt": true,
+  "pcb_r4": true,
+  "akku": true,
+  "motor": true,
+  "tastenkappe": true,
+  "lichtleiter": true,
+  "schieber": true,
+  "schraube_h2": true
+ },
+ "pairs_tested": 16,
+ "collisions": [],
+ "contact_info": [
+  {
+   "pair": "oberschale-unterschale",
+   "vol_mm3_unshifted": 2.962,
+   "vol_mm3_shift_0p02": 0.0,
+   "note": "Kontakt an Trennebene, Ueberlapp <0.05 mm = Tessellierungstoleranz"
+  }
+ ],
+ "clearance_min_mm": {
+  "tastenkappe-oberschale": 0.201,
+  "lichtleiter-oberschale": 0.173,
+  "tastenkappe-pcb_r4": 0.106
+ },
+ "keepout_mm": {
+  "motor": 32.8,
+  "schraube_h2": 5.7,
+  "dom_h2": 5.2
+ },
+ "keepout_pass": true,
+ "note": "Kappe/Lichtleiter-Abstand ist Stichprobe (Untergrenze unsicher ~0.05 mm); Beruehrflaechen Board/Schale koennen Volumen ~0 liefern",
+ "pcb_r4_koerper": {
+  "bodies": 40,
+  "watertight": 40,
+  "method": "je STEP-Volumenkoerper getrennt vernetzt, Vereinigung per manifold3d",
+  "note": "STEP-Tessellat des PCB-Agents (Fremdteil), Mechanik-Teile separat bewertet; Kollisionsmessung per Schnittvolumen bleibt gueltig, wenn Schnitt 0"
+ },
+ "status_mechanik_teile": "PASS",
+ "status": "PASS"
+}

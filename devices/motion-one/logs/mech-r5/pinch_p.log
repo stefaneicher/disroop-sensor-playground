@@ -1,0 +1,4 @@
+oberschale print neue Vertices 483 dicht False winding True Vol 21198.86 vorher 21198.86
+oberschale print zusammengefasst (0.001 mm): dicht True, Vol 21198.857
+unterschale_glatt print neue Vertices 24 dicht False winding True Vol 28861.06 vorher 28861.06
+unterschale_glatt print zusammengefasst (0.001 mm): dicht True, Vol 28861.063

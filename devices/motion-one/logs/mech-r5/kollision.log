@@ -1,0 +1,47 @@
+{
+ "method": "SIMULATION (Netz): manifold3d Schnittvolumen auf STL assembly_stl, Bbox-Vorfilter; Abstand per Punktstichprobe 40000",
+ "timestamp": "2026-12-24 10:40:46",
+ "runtime_s": 2.2,
+ "tol_mm3": 0.01,
+ "watertight": {
+  "oberschale": true,
+  "unterschale_glatt": true,
+  "pcb_r4": true,
+  "akku": true,
+  "motor": true,
+  "tastenkappe": true,
+  "lichtleiter": true,
+  "schieber": true,
+  "schraube_h2": true
+ },
+ "pairs_tested": 16,
+ "collisions": [],
+ "contact_info": [
+  {
+   "pair": "oberschale-unterschale",
+   "vol_mm3_unshifted": 2.962,
+   "vol_mm3_shift_0p02": 0.0,
+   "note": "Kontakt an Trennebene, Ueberlapp <0.05 mm = Tessellierungstoleranz"
+  }
+ ],
+ "clearance_min_mm": {
+  "tastenkappe-oberschale": 0.201,
+  "lichtleiter-oberschale": 0.173,
+  "tastenkappe-pcb_r4": 0.106
+ },
+ "keepout_mm": {
+  "motor": 32.8,
+  "schraube_h2": 5.7,
+  "dom_h2": 5.2
+ },
+ "keepout_pass": true,
+ "note": "Kappe/Lichtleiter-Abstand ist Stichprobe (Untergrenze unsicher ~0.05 mm); Beruehrflaechen Board/Schale koennen Volumen ~0 liefern",
+ "pcb_r4_koerper": {
+  "bodies": 40,
+  "watertight": 40,
+  "method": "je STEP-Volumenkoerper getrennt vernetzt, Vereinigung per manifold3d",
+  "note": "STEP-Tessellat des PCB-Agents (Fremdteil), Mechanik-Teile separat bewertet; Kollisionsmessung per Schnittvolumen bleibt gueltig, wenn Schnitt 0"
+ },
+ "status_mechanik_teile": "PASS",
+ "status": "PASS"
+}

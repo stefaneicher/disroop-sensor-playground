@@ -1,57 +1,46 @@
-# Upload-Anleitung JLCPCB + JLC3DP – Motion One Board r3 (2026-11-08)
+# Upload-Anleitung JLCPCB – Motion One, Platinen r4 (2026-12-24)
 
-Nichts bestellen ohne Freigabe durch den Manager. Login und Upload macht nur der User. **Die Druckteile `jlc3dp_stl/VORLAEUFIG_*` sind vorläufig. Vor dem Upload müssen sie durch Gehäuse r3 final ersetzt werden (Fügestelle, USB-C-Aussparung).**
+Login, Upload, Warenkorb und Bezahlung macht nur der User. Das Gehäuse gehört nicht in diese Bestellung, der User druckt es selbst.
+Erwartete Preise und Lagerbestände: [`ANGEBOTE_V1.md`](../../../sourcing/ANGEBOTE_V1.md), Abschnitt 000.
 
-## A Leiterplatte + Bestückung (jlcpcb.com → „Order now“)
-1. Datei `motion-one_gerber_r3.zip` hochladen.
+Es sind **zwei Platinen**, also zwei Uploads: Hauptplatine und Bedienplatine.
+
+## A Hauptplatine (jlcpcb.com → „Order now“)
+
+1. `motion-one_gerber_r4.zip` hochladen.
 2. Optionen einstellen:
-   - Base Material: FR-4
-   - Layers: **4**
-   - Dimension: 70 x 25 mm (prüfen)
-   - PCB Qty: **5** (bzw. 10)
-   - PCB Thickness: **1.0 mm**
-   - Surface Finish: **HASL (with lead)** oder LeadFree HASL
-   - Farbe: grün
-   - Remove Order Number: „Specify a location“ oder gegen Aufpreis entfernen
-   - Impedanzkontrolle/Stackup: Standard JLC04101H-7628
-3. „PCB Assembly“ einschalten:
-   - PCBA Type: **Economic**
-   - Assembly Side: **Top**
-   - PCBA Qty: 5 (bzw. 10)
-   - Tooling holes: „Added by JLCPCB“
-4. „Next“ wählen. Danach hochladen:
-   - BOM: `BOM_motion-one_JLC.csv`
-   - CPL: `CPL_motion-one_JLC.csv`
-5. Teileliste prüfen:
-   - Alle 35 Positionen müssen „matched“ sein.
-   - U1 **C356849** (E73) und U6 **C22459454** (ICM-45686) müssen Bestand haben.
-   - J2 muss **C160402** sein.
-   - J3, J4 und TP1–6 erscheinen nicht oder als „do not place“. Das ist korrekt.
-6. Prüfpunkte in der Vorschau (Component Placement):
-   - **J2 (JST-SH, bei x 14.5 mm, Kopfende links unten):** Die Steckeröffnung zeigt zur langen Kante y = 0 (Griffunterseite). Die zwei kleinen Signalpads liegen zur Platinenmitte, die beiden Halte-Lötfahnen auf den grossen Pads. Die CPL-Rotation ist 180° (ANNAHME). Falls die Lage falsch ist, J2 in der Vorschau drehen und den neuen Winkel notieren.
-   - U1 E73: Antenne zeigt nach rechts zur Kante x = 70 (Keep-out frei).
-   - U6 ICM-45686: Pin-1-Punkt stimmt mit der Pin-1-Markierung überein.
-   - Polaritäten prüfen: D1–D3, D5, D4 (RGB), U2–U5, Q1–Q7.
-   - J1 USB-C: steht an der Kante x = 0 ca. 0.6 mm über (beabsichtigt).
-   - SW1: Der Hebel ragt über die Kante y = 25 (beabsichtigt).
-7. Nicht auf „Save to cart/Pay“ klicken, wenn keine Freigabe vorliegt.
 
-## B 3D-Druck (jlc3dp.com → „Instant Quote“, mit dem gleichen Konto)
-1. Folgende Dateien aus `jlc3dp_stl/` hochladen. Nur finale Dateien r3 verwenden.
-   - `oberschale.stl`
-   - `unterschale_glatt.stl`
-   - `tastenkappe.stl`
-   - `lichtleiter.stl`
-2. Material einstellen:
-   - Schalen und Tastenkappe: **SLS PA12 (z. B. 3201PA-F), schwarz gefärbt**, oder MJF PA12 grau/schwarz. PETG ist bei JLC3DP nicht gelistet.
-   - Lichtleiter: **SLA transparentes Harz**, falls angeboten. Sonst SLA weiss.
-3. Stückzahl: je Teil 5 (bzw. 10).
-4. Oberfläche: Standard (unbehandelt).
-5. Gemeinsamen Versand mit der PCB-Bestellung wählen (Option „combine/ship together“, falls angeboten).
+   | Option | Wert |
+   |---|---|
+   | Base Material / Layers | FR-4 / **4** |
+   | Dimension | 70 × 25 mm (wird erkannt, prüfen) |
+   | PCB Qty | **5** oder 10 |
+   | PCB Thickness | **1.0 mm** (Standard ist 1.6, umstellen) |
+   | Surface Finish | HASL (with lead) oder LeadFree HASL |
+   | Via Covering | **Tented** („Plugged“ kostete am 2026-12-24 rund 16.55 USD mehr) |
 
-## C Was als Screenshot an den Manager zurückgeht
-1. PCB-Optionen mit Preis.
-2. BOM-Abgleich (alle Teile, Bestand, Extended-Gebühr).
-3. Vorschau oben mit Zoom auf J2, U1 und U6.
-4. JLC3DP-Angebot je Teil (Material, Preis, Lieferzeit).
-5. Warenkorb-Total mit Versandart und Versandpreis nach CH, **ohne zu bezahlen**.
+3. „PCB Assembly“ einschalten: Economic, Assembly Side **Top**, Tooling holes „Added by JLCPCB“.
+4. BOM `BOM_motion-one_JLC.csv` und CPL `CPL_motion-one_JLC.csv` hochladen.
+5. Teileliste prüfen: 36 Positionen, 60 Bauteile, alle „matched“.
+   - U1 **C356849** (Funkmodul E73) und U6 **C22459454** (ICM-45686) sind knapp, Bestand direkt vor der Bestellung ansehen.
+   - C2764963 ist **kein** Ersatz für U1, diese Variante hat einen Antennenstecker statt der Antenne auf dem Modul.
+   - J3, J4 und TP1–6 fehlen oder stehen auf „do not place“. Das ist richtig.
+6. Vorschau „Component Placement“ prüfen. **Diese Prüfung ist noch NOT RUN**, sie geht erst nach dem Upload:
+   - J2 (JST-SH, x 14.5 mm): Die Steckeröffnung zeigt zur langen Kante y = 0, die zwei kleinen Pads liegen zur Platinenmitte. CPL-Drehung 180° ist eine ANNAHME.
+   - U1: Antenne zeigt zur Kante x = 70.
+   - U6: Pin-1-Punkt deckt sich mit der Markierung.
+   - Polung von D1–D5, U2–U5 und Q1–Q7.
+   - J1 (USB-C) steht an der Kante x = 0 rund 0.6 mm über, der Hebel von SW1 ragt über die Kante y = 25. Beides ist Absicht.
+
+## B Bedienplatine
+
+1. `motion-one-ui_gerber_r4.zip` hochladen: **2** Lagen, 41 × 27 mm, **1.6 mm**, gleiche Menge, Tented.
+2. PCB Assembly wie oben, BOM `BOM_motion-one-ui_JLC.csv`, CPL `CPL_motion-one-ui_JLC.csv`. Es sind 7 Positionen mit 10 Bauteilen.
+3. In der Vorschau U2 (SRV05-4) genau ansehen: CPL-Drehung 270° ist eine ANNAHME.
+
+## C Vor dem Bezahlen
+
+- Lieferland auf **Schweiz** stellen, die Voreinstellung war USA.
+- Beide Platinen im gleichen Warenkorb versenden, sonst fällt der Versand doppelt an.
+- Total mit der Schätzung vergleichen: rund 250 USD für 5 Geräte, rund 360 USD für 10.
+- Nützlich zur Kontrolle: Screenshots der Teileliste, der Vorschau (J2, U1, U6, U2 der Bedienplatine) und des Warenkorbs.

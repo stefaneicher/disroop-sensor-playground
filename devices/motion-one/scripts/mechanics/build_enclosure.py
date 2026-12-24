@@ -249,10 +249,10 @@ BTN, LED, BUZ, BLE = dev(P.BUTTON_XY), dev(P.LED_XY), dev(P.BUZZER_XY), dev(P.BL
 USB_Z = P.USB_ZTOP / 2   # r3: Durchbruch mittig zwischen z=0 und J1-Oberkante (Board-STEP)
 
 
-def usb_cuts():
+def usb_cuts(rd=None):
     sw, sh = P.USB_SLOT
-    rw, rh, rd = P.USB_RECESS
-    return [box(-2, BX + 0.5, -sw / 2, sw / 2, USB_Z - sh / 2, USB_Z + sh / 2),
+    rw, rh, rd0 = P.USB_RECESS; rd = rd or rd0
+    return [box(-2, BX + 1.0, -sw / 2, sw / 2, USB_Z - sh / 2, USB_Z + sh / 2),
             box(-2, rd, -rw / 2, rw / 2, P.USB_RECESS_ZC - rh / 2, P.USB_RECESS_ZC + rh / 2)]
 
 
@@ -471,6 +471,32 @@ def lip():
     return plan_ring(P.LIP_D0, P.LIP_D0 + P.LIP_W, -0.5, P.LIP_H)
 
 
+def end_bands():
+    """r5: Nut-Innenwand an den Stirnseiten: Ring parallel zur Nut, Kopfseite 0.15 ueber der Platine (z=0, Kante x=4.6).
+    Umriss als Polygonzug (manifold3d-Offset); mit offset2D-Kurven war die Schale gueltig, ihr Netz aber lueckenhaft."""
+    import manifold3d as mf
+    o = mf.CrossSection([plan_pts(0.0, 900)]); off = lambda d: o.offset(-d, mf.JoinType.Round, 2.0, 128)
+    ring = off(P.LIP_D0 + P.LIP_W) - off(P.END_BAND_D); X = P.END_BAND_X; out = []
+    for x0, x1, z0 in ((-1, X, 0.15), (P.L - X, P.L + 1, 0.0)):
+        for p in (ring ^ mf.CrossSection.square((x1 - x0, 80)).translate((x0, -40))).simplify(0.01).to_polygons():
+            wire = cq.Wire.makePolygon([V(float(x), float(y), 0) for x, y in p], close=True)
+            out.append(cq.Solid.extrudeLinear(cq.Face.makeFromWires(wire), V(0, 0, P.BAND_Z[1] - z0)).translate(V(0, 0, z0)))
+    rw, rh, _ = P.USB_RECESS   # Wand hinter der USB-Aussparung auch oberhalb des Rings (sonst 0.05-mm-Haut z 3.4..6.6)
+    out.append(box(P.IN_END - 0.2, P.END_BAND_D - 0.05, -rw / 2 - 1.1, rw / 2 + 1.1, P.BAND_Z[1] - 0.2, P.USB_RECESS_ZC + rh / 2 + 1.1))
+    return out
+
+
+def clip_reliefs():
+    """r5: Taschen fuer die Hakenkoepfe im Fuegeband der Oberschale. Bliebe zur Nut < 1.0 mm Wand, oeffnet die Tasche in die Nut."""
+    c = P.CLIP_RELIEF; out = []
+    for sg, x0, x1 in P.CLIPS:
+        y = P.CLIP["y_beam"] + P.CLIP["t"] + c
+        g = min(dims(x)[0] for x in (x0 - c, x1 + c)) - P.LIP_D0 - P.LIP_W - P.GROOVE_CLR   # Innenkante Nut
+        ya, yb = sorted((sg * (BCY - 1.0), sg * (y if g - y >= 1.0 else g + 0.6)))
+        out.append(box(x0 - c, x1 + c, ya, yb, -1, P.CLIP["head_h"] + c))
+    return out
+
+
 def groove():
     c = P.GROOVE_CLR
     return plan_ring(P.LIP_D0 - c, P.LIP_D0 + P.LIP_W + c, -0.5, P.LIP_H + P.GROOVE_TOP)
@@ -487,7 +513,7 @@ def top_shell(shell):
             y0, y1 = (BCY - P.BOARD_EDGE_KEEPOUT, 30) if sgn > 0 else (-30, -(BCY - P.BOARD_EDGE_KEEPOUT))
             adds.append(box(cx - P.RIB_T / 2, cx + P.RIB_T / 2, y0, y1, 0.02, 40))   # 0.02: vermeidet koplanare Flaeche (OCC-Fehler)
     adds.append(slider_pad())   # r4-Pad: Anlageflaeche + obere Fuehrungsleiste Schieber
-    top = fuse_all(top, clip_all(adds, o))
+    top = fuse_all(top, clip_all(adds, o) + clip_all(end_bands(), o))
     top = top.cut(slider_pocket())   # r4-Pad: Fuegeband innen im Schiebebereich freistellen (Kragen-Huellraum)
     cuts = [cyl(sx, sy, -1, P.INS_HOLE_DEPTH, P.INS_D_HOLE) for sx, sy in P.SCREWS]
     cuts.append(cyl(BTN[0], BTN[1], 0, 40, P.CAP_D + 2 * P.CAP_CLR))
@@ -502,6 +528,7 @@ def top_shell(shell):
     wl, wz0, wz1 = P.SW1_WIN
     cuts.append(box(sx - wl / 2, sx + wl / 2, BCY - P.BOARD_EDGE_KEEPOUT + 0.5, 30, wz0, wz1))
     cuts += [groove(), shadow_cutter(+1)]   # ADR-0001
+    cuts += clip_reliefs()
     return cut_all(top, cuts)
 
 
@@ -574,7 +601,7 @@ def bottom_shell(shell, variant):
     for sy in (-ly["y"], ly["y"]):
         cuts.append(cyl(ly["x"], sy, -40, ly["z_tunnel"], ly["d"]))
     cuts.append(cq.Solid.makeCylinder(ly["d"] / 2, 2 * ly["y"] + ly["d"], V(ly["x"], -ly["y"] - ly["d"] / 2, ly["z_tunnel"]), V(0, 1, 0)))
-    cuts += usb_cuts() + j5_cuts()
+    cuts += usb_cuts(BX) + j5_cuts()   # r5: Tasche bis zur Platinenkante (sonst 0.05-mm-Haut)
     sx, sy = dev(P.SW1_XY)   # Lippe im SW1-Fenster unterbrechen
     hl = P.SW1_WIN[0] / 2 + P.SW1_LIP_GAP
     cuts.append(box(sx - hl, sx + hl, BCY - P.BOARD_EDGE_KEEPOUT + 0.5, 30, -0.3, P.LIP_H + 1))

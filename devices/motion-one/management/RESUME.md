@@ -1,6 +1,12 @@
 # Motion One – Resume
 
-## Aktuelle Fortsetzung (Abgleich 2026-11-13)
+## Aktuelle Fortsetzung (2026-12-24)
+
+Gehäuse r5 ist gebaut und digital geprüft ([Handoff](handoffs/mechanical-engineer/2026-12-24-r5.md)), Preise und Fertigungsdaten sind bestätigt. Nächste Schritte:
+Toleranzkörper drucken und messen (User), zwei dünne Stellen der Unterschale beheben, Platinen bei JLCPCB hochladen und
+Vorschau prüfen (User, `manufacturing/upload/jlcpcb/UPLOAD_ANLEITUNG.md`). Bestellt, gedruckt oder geflasht ist nichts.
+
+## Fortsetzung laut Abgleich 2026-11-13 (historisch)
 
 **Verbindlich ist [PROJECT_STATE.md](PROJECT_STATE.md).** PCB/Firmware r4,
 Mechanikquellen r5; keine gespeicherten r5-Prüfergebnisse. Nächster technischer

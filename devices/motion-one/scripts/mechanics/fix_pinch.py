@@ -1,7 +1,8 @@
 """r5: trennt Pinch-Kanten (nichtmanifolde Kanten, count > 2) der Schalen-STLs durch Vertex-Duplizierung je Dreiecksfaecher.
-Geometrie bleibt unveraendert (nur Topologie). Bricht ab, wenn das Ergebnis nicht dicht/konsistent ist. Aufruf aus Repo-Root:
+Geometrie bleibt unveraendert (nur Topologie). Reicht das nicht (Splitterkanten im µm-Bereich bei x=6.5), fasst manifold3d Punkte
+bis 0.001 mm zusammen; Volumen (0.05 mm3) und Aussenmasse (0.002 mm) werden dabei geprueft. Bricht ab, wenn das Ergebnis nicht dicht/konsistent ist. Aufruf aus Repo-Root:
 python3 fix_pinch.py <print|assembly_stl> [teil ...]   (Standard: oberschale unterschale_glatt)"""
-import sys, collections, numpy as np, trimesh
+import sys, collections, hashlib, json, os, numpy as np, trimesh
 
 
 def unpinch(m):
@@ -46,6 +47,25 @@ def unpinch(m):
     return trimesh.Trimesh(np.array(V), F, process=False), n_new
 
 
+def simplify(m, tol=0.001):
+    import manifold3d as mf
+    s = mf.Manifold(mf.Mesh(np.asarray(m.vertices, np.float32), np.asarray(m.faces, np.uint32)))
+    if s.status() != mf.Error.NoError: return None
+    g = s.simplify(tol).to_mesh()
+    r = trimesh.Trimesh(g.vert_properties[:, :3], g.tri_verts, process=False)
+    r = trimesh.load(trimesh.util.wrap_as_stream(trimesh.exchange.stl.export_stl(r)), file_type="stl")   # so wie die Datei gelesen wird
+    return r if abs(r.volume - m.volume) < 0.05 and np.abs(r.bounds - m.bounds).max() < 0.002 else None
+
+
+def update_explode(n):
+    """explode.json nach einer Reparatur nachfuehren (Hash, Dichtheit), sonst passt der Nachweis nicht zur Datei."""
+    base = "devices/motion-one/mechanics/assembly_stl"
+    e = json.load(open(f"{base}/explode.json")); f = f"{base}/{n}.stl"
+    e["parts"][n].update(sha256=hashlib.sha256(open(f, "rb").read()).hexdigest(), bytes=os.path.getsize(f),
+                         watertight=bool(trimesh.load(f).is_watertight), nachbearbeitet="fix_pinch.py")
+    json.dump(e, open(f"{base}/explode.json", "w"), indent=1)
+
+
 if __name__ == "__main__":
     d = sys.argv[1] if len(sys.argv) > 1 else "assembly_stl"
     names = sys.argv[2:] or ["oberschale", "unterschale_glatt"]
@@ -58,5 +78,11 @@ if __name__ == "__main__":
         m2, nn = unpinch(m)
         ok = m2.is_watertight and m2.is_winding_consistent and m2.volume > 0
         print(n, d, "neue Vertices", nn, "dicht", m2.is_watertight, "winding", m2.is_winding_consistent, "Vol", round(m2.volume, 2), "vorher", round(v0, 2))
-        if ok: m2.export(p)
+        if not ok:
+            m2 = simplify(m); ok = m2 is not None and m2.is_watertight and m2.is_winding_consistent
+            if ok: print(n, d, "zusammengefasst (0.001 mm): dicht True, Vol", round(m2.volume, 3))
+        if ok:
+            m2.export(p)
+            if d == "print": m2.export(p[:-4] + ".3mf")   # der Slicer liest die 3MF
+            if d == "assembly_stl": update_explode(n)
         else: print("NICHT repariert"); sys.exit(1)

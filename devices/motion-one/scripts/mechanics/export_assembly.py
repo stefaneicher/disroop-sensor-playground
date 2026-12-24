@@ -39,7 +39,7 @@ parts["motor"] = B.components()["motor"]
 explode = {"oberschale": [0, 0, 30], f"unterschale_{P.CHOSEN}": [0, 0, -30], "tastenkappe": [0, 0, 55],
            "lichtleiter": [0, 0, 50], "schieber": [0, 40, 25], "pcb_r4": [0, 0, 10], "akku": [0, 0, -12], "motor": [0, 0, -20]}
 res = dict(coordinate_system="Geraetekoordinaten mm: x laengs (0=Griffende/USB-C, +x Kopf), y quer (Symmetrie y=0), z hoch (Daumenseite +z), Trennebene z=0",
-           source="BREP aus build_enclosure.py (r4), Board-STEP r4 (pcb-engineer, Quader-Bauteile), Akku-Huellkoerper 503040 (ANNAHME)",
+           source=f"BREP aus build_enclosure.py (r5: LIP_D0 {P.LIP_D0}, GROOVE_CLR {P.GROOVE_CLR}), Board-STEP r4 (pcb-engineer, Quader-Bauteile), Akku-Huellkoerper 503040 (ANNAHME)",
            explode_unit="mm", explode_note="Explosionsvektor relativ zur Einbaulage (ANNAHME, Darstellung)", parts={})
 for n, s in parts.items():
     tol = 0.02 if n in ('oberschale', f'unterschale_{P.CHOSEN}') else 0.05

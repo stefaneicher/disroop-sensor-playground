@@ -7,6 +7,12 @@
 - Geprüft in Chrome (Desktop, 390 px Breite, Tennis-Demo). Kinderspiele bewusst nicht verlinkt (User). Offen: Domain, Repo-Umbenennung, Ordnerumbau, Handy-Controller.
 - Beim Erneuern der Ski-Bilder gefunden, noch nicht behoben: Am Hundschopf (Lauberhorn) hängt ein Fels ins Bild der Verfolgerkamera, in der TV-Ansicht (Langentrejen) verdeckt eine Tanne die Kamera.
 
+## 2026-12-24 – Motion One: Gehäuse r5 gebaut und geprüft
+
+- Der erste r5-Bau fiel durch: Oberschale in den Platinenhaken, Stirnwände an der Nut nur 0.2–0.6 mm, weil sie der versetzten Lippe nicht folgten. Behoben und neu gebaut.
+- Jetzt 0 Kollisionen, Oberschale ≥ 1.0 mm, Lippenspiel min 0.257 mm, Druckdateien dicht, Slice 4.2 h und 75 g PETG (alles SIMULATION). Offen: Unterschale lokal 0.26 und 0.35 mm, 5 Überhänge ohne Stütze.
+- Upload-Pakete neu (Platinen r4, Gehäuse r5), Anleitungen für beide Platinen. Details: `devices/motion-one/management/handoffs/mechanical-engineer/2026-12-24-r5.md`.
+
 ## 2026-12-24 – Motion One: Preise, Lager und Fertigungsdaten vor Bestellung
 
 - Alle 43 Teile neu abgefragt, Platinen- und Versandpreise ohne Login gelesen, Gerber/BOM/CPL gegen die KiCad-Quelle geprüft: `devices/motion-one/sourcing/ANGEBOTE_V1.md` Abschnitt 000. ICM-45686 nur noch 163 Stück, E73 167. Nichts bestellt.

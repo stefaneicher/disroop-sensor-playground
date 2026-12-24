@@ -1,6 +1,6 @@
 {
  "coordinate_system": "Geraetekoordinaten mm: x laengs (0=Griffende/USB-C, +x Kopf), y quer (Symmetrie y=0), z hoch (Daumenseite +z), Trennebene z=0",
- "source": "BREP aus build_enclosure.py (r4), Board-STEP r4 (pcb-engineer, Quader-Bauteile), Akku-Huellkoerper 503040 (ANNAHME)",
+ "source": "BREP aus build_enclosure.py (r5: LIP_D0 2.4, GROOVE_CLR 0.3), Board-STEP r4 (pcb-engineer, Quader-Bauteile), Akku-Huellkoerper 503040 (ANNAHME)",
  "explode_unit": "mm",
  "explode_note": "Explosionsvektor relativ zur Einbaulage (ANNAHME, Darstellung)",
  "parts": {
@@ -12,8 +12,8 @@
     30
    ],
    "tess_tol_mm": 0.02,
-   "triangles": 31520,
-   "bytes": 1576084,
+   "triangles": 39274,
+   "bytes": 1502884,
    "watertight": true,
    "bodies_watertight": null,
    "bbox_min": [
@@ -26,7 +26,8 @@
     21.73,
     13.6
    ],
-   "sha256": "438a7f87746bc5e6387f57c557661432426eba278d1592cccb9fd3dc629733c8"
+   "sha256": "b79c0c768780ef2b4fe93f03f62bcf35d4c0d6e4e9c0d2f8ac2276c3de6ba396",
+   "nachbearbeitet": "fix_pinch.py"
   },
   "unterschale_glatt": {
    "file": "unterschale_glatt.stl",
@@ -36,9 +37,9 @@
     -30
    ],
    "tess_tol_mm": 0.02,
-   "triangles": 29978,
-   "bytes": 1498984,
-   "watertight": false,
+   "triangles": 29770,
+   "bytes": 1405384,
+   "watertight": true,
    "bodies_watertight": null,
    "bbox_min": [
     0.0,
@@ -50,7 +51,8 @@
     21.74,
     2.0
    ],
-   "sha256": "59b2665fb1c75d106fc29320c182196b46670e6e0d2a88a99c66f5cca7cc1872"
+   "sha256": "d8b84506ca8519c6a93feef468f2c2e6427a4b077bd38c2d21e880340f4058d7",
+   "nachbearbeitet": "fix_pinch.py"
   },
   "tastenkappe": {
    "file": "tastenkappe.stl",

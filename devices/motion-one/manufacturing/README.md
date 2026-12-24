@@ -2,14 +2,8 @@
 
 Dieser Ordner enthält digitale Übergabedateien für Platinenbestückung und 3D-Druck.
 
-**Abgleich 2026-11-13:** Dateien sind revisionsgebundene Entwurfs-/Übergabestände,
-keine Fertigungsfreigabe für die aktuellen r5-Mechanikquellen. Insbesondere liegen
-in `upload/` noch ältere Anbieterpakete mit r3-Dateinamen; der Generator
-`scripts/electronics/mk_upload.py` kopiert inzwischen r4-Gerber unter diesem alten
-Namen. Name und Inhalt sind daher kein eindeutiger Revisionsnachweis; den
-Hash-Abgleich im [Dateiaudit](../../../docs/DATEI_AUDIT.html) beachten.
-Nicht ungeprüft hochladen oder aus
-verschiedenen Revisionen kombinieren. Verbindlicher Stand:
+**Stand 2026-12-24:** Die Pakete in `upload/` enthalten Platinen r4 und Gehäuse r5, erzeugt mit `scripts/electronics/mk_upload.py`.
+Alte r3-Pakete liegen in `upload/archiv_r3/` und gehören nicht zum Anbieter. Verbindlicher Stand:
 [PROJECT_STATE](../management/PROJECT_STATE.md).
 
 ## PCB/PCBA
