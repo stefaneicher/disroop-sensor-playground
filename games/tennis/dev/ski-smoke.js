@@ -9,7 +9,7 @@ import { launchBrowser } from './cdp.js';
 
 const { values: opts } = parseArgs({ options: { shots: { type: 'string' } } });
 const dist = join(dirname(fileURLToPath(import.meta.url)), '..', 'dist');
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png' };
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.webp': 'image/webp' };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const srv = createServer(async (req, res) => {
@@ -44,7 +44,7 @@ const SHOTS = [
 const browser = await launchBrowser({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] });
 const errors = [];
 try {
-  for (const shot of opts.shots ? SHOTS : SHOTS.slice(0, 2)) {
+  for (const shot of opts.shots ? SHOTS : SHOTS.filter((s) => ['ski-lauberhorn', 'ski-hundschopf', 'ski-ziel'].includes(s.name))) {
     const page = await browser.newPage();
     await page.send('Runtime.enable');
     page.on('Runtime.exceptionThrown', (e) => errors.push(e.exceptionDetails.exception?.description ?? e.exceptionDetails.text));

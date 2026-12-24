@@ -36,7 +36,10 @@ Quellen: Wikipedia (Lauberhornrennen, Streif), Kitzbüheler Ski Club (Rennstreck
 
 - Physik (`physics.ts`): Hangabtrieb, Gleitreibung `MU = 0.02`, Luftwiderstand stehend/Hocke, Schwung kostet Tempo, Sprünge an Kanten. Kalibriert auf Siegerzeiten (Autopilot-Test in `games/tennis/test/ski.test.ts`).
 - Welt (`world.ts`): Gelände entlang der Mittellinie, Bäume, Netze, Tore, Zuschauer, Lifte, Tunnel.
-- Kulisse (`scenery.ts`): 3D-Bergring mit Graten und benannten Gipfeln (Fels/Schnee/Wald nach Hang und Höhe, Licht und Dunst vorberechnet), Shader-Himmel mit Sonne und Wolken.
+- Kulisse (`scenery.ts`): echte Berge aus Höhendaten (Berner Alpen, Wilder Kaiser), Fels/Schnee/Wald nach Hang und Höhe, dazu ein Himmelsfoto, das auch das Licht liefert.
+- Material (`materials.ts`): Schnee, Fels und Tannen aus Fotos. Quellen und Lizenzen: [games/ski](../games/ski/README.md).
+- Fahrer (`skier.ts`): durchgehende Haut über einem Skelett, Hocke mit Händen vor dem Gesicht und gebogenen Abfahrtsstöcken unter den Armen.
+ 
   Bäume, Netzpfosten und Randstangen sind in Abschnitte von 160 m geteilt, damit Frustum-Culling (auch im Schattenpass) wirkt; alles hinter dem Nebel (2400 m) wird nicht gezeichnet.
 - Bildrate (`main.ts`): Die Physik läuft in Teilschritten ≤ 1/60 s, die genau die Bildzeit ergeben (kein Ruckeln bei 75–144 Hz). Fällt die Bildrate unter ca. 50 FPS, sinkt die Render-Auflösung schrittweise (bis 60 %), mit Reserve steigt sie wieder. `?q=1` fixiert die Auflösung.
-- Smoke (`games/tennis/dev/ski-smoke.js`): rendert beide Strecken headless, prüft JS-Fehler, Fortschritt und ein Budget von höchstens 900 000 Dreiecken pro Bild.
+- Smoke (`games/tennis/dev/ski-smoke.js`): rendert drei Stellen am Lauberhorn (auch das Ziel) headless, mit `--shots` auch die Streif, prüft JS-Fehler, Fortschritt und ein Budget von höchstens 900 000 Dreiecken pro Bild.

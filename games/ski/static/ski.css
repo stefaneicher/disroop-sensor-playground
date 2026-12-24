@@ -2,11 +2,11 @@
 .ski-score .sub span { color: var(--teal); }
 .ski-score .sub span.bad { color: var(--bad); }
 .ski-score .sub span.good { color: var(--lime); }
-.speedo { top: 64px; right: 12px; min-width: 240px; text-align: right; }
+.speedo { top: 12px; right: 12px; min-width: 240px; text-align: right; }
 .speedo .speed b { font-size: 2.4rem; }
 .speedo .secname { color: var(--text); text-align: right; }
 .speedo canvas { display: block; width: 100%; height: 56px; margin-top: 6px; }
-.infobox { position: absolute; left: 50%; top: 96px; transform: translateX(-50%); max-width: min(560px, 90vw); padding: 8px 16px; text-align: center; background: rgba(17, 24, 39, .82); border: 1px solid var(--lime6); border-radius: 12px; font-family: system-ui, sans-serif; display: flex; flex-direction: column; gap: 2px; opacity: 0; transition: opacity .5s; }
+.infobox { position: absolute; left: 50%; top: 14px; transform: translateX(-50%); max-width: min(560px, 90vw); padding: 8px 16px; text-align: center; background: rgba(17, 24, 39, .82); border: 1px solid var(--lime6); border-radius: 12px; font-family: system-ui, sans-serif; display: flex; flex-direction: column; gap: 2px; opacity: 0; transition: opacity .5s; }
 .infobox span { font-size: .85rem; color: var(--text); }
 .count { position: absolute; left: 50%; top: 38%; transform: translate(-50%, -50%); font: 800 7rem system-ui, sans-serif; color: #fff; text-shadow: 0 4px 24px rgba(0, 0, 0, .6); }
 .facts { list-style: none; margin: 0; padding: 0; text-align: left; }
@@ -18,10 +18,10 @@
   .speedo canvas { display: none !important; } /* #stage canvas is stronger */
   .speedo .speed { white-space: nowrap; }
   .speedo .speed b { font-size: 1.15rem; }
-  .infobox { top: 108px; width: calc(100vw - 16px); max-width: none; padding: 6px 12px; }
+  .infobox { top: 44px; width: calc(100vw - 16px); max-width: none; padding: 6px 12px; }
   .infobox span { font-size: .8rem; }
   .hint { top: auto; bottom: 34px; }
-  .msg { bottom: 76px; }
+  .msg { bottom: 92px; }
 }
 .msg:empty { display: none; }
 .limit { position: absolute; left: 50%; top: 22%; transform: translateX(-50%); padding: 8px 18px; border-radius: 12px; background: rgba(220, 38, 38, .92); color: #fff; font: 700 1rem system-ui, sans-serif; display: flex; gap: 6px; align-items: center; animation: limitpulse .5s infinite alternate; }
@@ -43,13 +43,11 @@ body.limit-alarm #stage { box-shadow: inset 0 0 0 8px rgba(220, 38, 38, .95); }
 .trow button { flex: 1; min-height: 44px; }
 button { min-height: 44px; }
 @media (orientation: landscape) and (max-height: 520px) {
-  .top { top: 6px; left: 6px; right: 6px; }
-  .top .back-link, .ski-score .sub { display: none; }
   .ski-score .points { font-size: 1.2rem; }
-  .speedo { top: 48px; bottom: auto; right: 6px; min-width: 0; padding: 4px 8px; }
+  .speedo { top: 6px; bottom: auto; right: 6px; min-width: 0; padding: 4px 8px; }
   .speedo .speed b { font-size: 1.3rem; }
   .speedo canvas, .speedo .row, .hint, .keys { display: none !important; }
-  .infobox { top: 46px; padding: 4px 10px; max-width: 50vw; }
+  .infobox { top: 6px; padding: 4px 10px; max-width: 50vw; }
   .infobox span { font-size: .7rem; }
   .count { font-size: 3.5rem; top: 40%; }
   .msg { bottom: 8px; font-size: .8rem; }

@@ -128,6 +128,9 @@ $('m-cam-v').textContent = CAMERA_LABEL[arena.camera_mode];
 
 // ---- keyboard / mouse fallback -------------------------------------------
 
+/** Seconds from tap or key to the contact: the time a real forward swing takes. */
+const TAP_LEAD = 0.12;
+
 function keySwing(): void {
   if (mode !== 'play') return;
   if (game.phase === 'over') {
@@ -135,8 +138,9 @@ function keySwing(): void {
     return;
   }
   const slice = keys.has('ArrowDown');
-  const side = game.ball.p[0] >= game.player.x ? 'forehand' : 'backhand';
-  pendingSwings.push({ t: game.t, speedKmh: keys.has('ArrowUp') ? 145 : 115, side, kind: slice ? 'slice' : side });
+  const side = game.expect?.who === 'player' ? game.expect.side : 'forehand';
+  // the tap starts the forward swing, the ball is met TAP_LEAD later; count the time since the last frame as well
+  pendingSwings.push({ t: game.t + Math.max(0, Math.min(0.05, (performance.now() - last) / 1000)), lead: TAP_LEAD, speedKmh: keys.has('ArrowUp') ? 145 : 115, side, kind: slice ? 'slice' : side });
 }
 
 window.addEventListener('keydown', (e) => {
@@ -179,7 +183,6 @@ function onEvent(e: GameEvent, now: number): void {
   hud.event(e, now);
   if (e.type === 'hit') {
     sfx.hit(Math.max(0, Math.min(1, (e.speedKmh - 50) / 110)));
-    if (e.who === 'cpu' || !live()) arena.swing(e.who, e.kind === 'backhand' ? 'backhand' : 'forehand');
     if (e.who === 'player' && mode === 'play') link.beep('hit');
   } else if (e.type === 'bounce') sfx.bounce();
   else if (e.type === 'net') sfx.net();
@@ -216,8 +219,9 @@ function frame(now: number): void {
   hud.hint(mode === 'play' ? hint : '');
   if (mode === 'calibrate') calPreview?.render(ctrl.preview(), ctrl.latest && ctrl.calibration.done ? checkLimits(ctrl.calibration.relative(ctrl.latest.q)).level : 'ok');
   if (mode === 'calibrate') $('cal-live').textContent = ctrl.latest ? `Neigung: ${ctrl.roll().toFixed(0)}°` : 'Kein Thingy verbunden';
-  $('m-status').textContent =
+  const status =
     b === 'live' ? 'Thingy verbunden (LIVE)' : b === 'sim' ? 'Simulator verbunden (SIM)' : TOUCH ? 'Tippen schlägt, am linken oder rechten Rand halten läuft' : 'Kein Thingy – Tastatur: Leertaste schlägt, ←/→ laufen';
+  if ($('m-status').textContent !== status) $('m-status').textContent = status;
   if (game.phase === 'over' && mode === 'play') hud.update(game, now, TOUCH ? 'Tippen = neues Match' : 'Leertaste/Knopf = neues Match');
   else hud.update(game, now, mode === 'demo' ? 'Demo' : 'Bereit');
 
@@ -227,6 +231,9 @@ function frame(now: number): void {
       ballVisible: true,
       player: game.player,
       cpu: game.cpu,
+      t: game.t,
+      strokes: game.strokes,
+      holder: game.phase === 'serve' && game.tossAge < 0 ? game.server : null,
       racket: live() ? ctrl.racket() : null,
     },
     dt,
@@ -238,4 +245,4 @@ document.body.classList.toggle('demo', demo);
 setMode(mode);
 if (params.has('nohint')) hintUntil = 0;
 requestAnimationFrame(frame);
-(window as unknown as { tennis: object }).tennis = { game: () => game, link, mode: () => mode };
+(window as unknown as { tennis: object }).tennis = { game: () => game, link, mode: () => mode, arena };

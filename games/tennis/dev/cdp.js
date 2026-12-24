@@ -3,7 +3,7 @@ import { spawn } from 'node:child_process';
 
 export async function launchBrowser({ executable = process.env.CHROMIUM ?? 'chromium', args = [] } = {}) {
   const proc = spawn(executable, [
-    '--headless', '--no-sandbox', '--disable-gpu', '--disable-dev-shm-usage', '--no-first-run',
+    '--headless', '--no-sandbox', ...(args.includes('--enable-gpu') ? [] : ['--disable-gpu']), '--disable-dev-shm-usage', '--no-first-run',
     '--hide-scrollbars', '--remote-debugging-pipe', ...args, 'about:blank',
   ], { stdio: ['ignore', 'ignore', 'pipe', 'pipe', 'pipe'] });
   let stderr = '';

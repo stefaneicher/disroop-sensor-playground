@@ -36,7 +36,7 @@ export class Court {
   surface: Surface = 'hart';
 
   constructor(surface: Surface) {
-    const mat = new THREE.MeshPhysicalMaterial({ roughness: 1, metalness: 0, clearcoat: 0, normalScale: new THREE.Vector2(0.6, 0.6) });
+    const mat = new THREE.MeshPhysicalMaterial({ roughness: 1, metalness: 0, clearcoat: 0, normalScale: new THREE.Vector2(0.16, 0.16) });
     const lines = courtLines();
     mat.onBeforeCompile = (sh) => {
       sh.uniforms.uLines = { value: lines.map((l) => new THREE.Vector4(...l)) };

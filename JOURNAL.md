@@ -1,5 +1,13 @@
 # Journal
 
+## 2026-12-24 – Ski und Tennis fotorealistischer, Schläger trifft den Ball, eine Kopfzeile
+
+- Ski: Himmel, Schnee, Fels und Tannen aus Fotos (Poly Haven, CC0), Berge aus echten Höhendaten. Fahrer neu mit durchgehendem Körper, richtiger Hocke und gebogenen Stöcken. Verfolgerkamera hinkt bei Tempo nicht mehr nach. Ziel 0,62 statt 2,47 Mio. Dreiecke, der Smoke prüft es jetzt mit.
+- Tennis (User: «laggt», Schläger trifft nicht): Die Schlaganimation begann bisher erst nach dem Ballkontakt. Neu wird der Treffpunkt vorausberechnet, die Mitte der Saiten liegt im Kontakt auf dem Ball. Vorhand, beidhändige Rückhand, Slice und Aufschlag haben eigene Wege.
+- Tennis, Reaktion auf Tippen: Schwung startet im nächsten Bild, ein Tipp vor dem Aufschlag wirft den Ball. Gemessen in Chrome mit Handy-Format und 4-fach gedrosselter CPU: Median 74 ms bis zur sichtbaren Bewegung, Bildzeit 18 ms (vor dem Optimieren 100 ms und 30 ms). Auf einem echten Handy noch nicht gemessen.
+- Tennis spielt jetzt bei Tageslicht statt Flutlicht. Spielbalance mit `dev/stats.ts` verglichen, praktisch gleich.
+- Kopfzeile von Playground und Spiel zusammengelegt.
+
 ## 2026-12-24 – Handy-Ansicht, Ski-Kamera, Updates
 
 - Handy (User-Screenshot): Kopfzeile überlappte, Schlag-Anzeige verdeckte die Spielfigur, Logo unlesbar. Neu schlanke Zeilen oben, Logo auf dunklem Grund, Menü auf GitHub Pages mit «Start» statt toter Links. Ski hat jetzt Touch-Steuerung.

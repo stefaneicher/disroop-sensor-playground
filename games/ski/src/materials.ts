@@ -1,0 +1,105 @@
+/** Photo-based materials of the ski world: piste and deep snow, rock with snow on top, camera-facing conifers. */
+import * as THREE from 'three';
+import type { SkiAssets } from './assets.ts';
+
+const NOISE = /* glsl */ `
+  float sh(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+  float sn(vec2 p) {
+    vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+    return mix(mix(sh(i), sh(i + vec2(1, 0)), f.x), mix(sh(i + vec2(0, 1)), sh(i + vec2(1, 1)), f.x), f.y);
+  }`;
+
+/**
+ * Snow surface. Geometry attribute `piste` = (signed distance from the centre line, half piste width, rock share), uv in
+ * units of 9 m. On the run: hard, scraped, with icy patches and the blue dye lines; beside it: wind-blown powder.
+ */
+export function snowMaterial(a: SkiAssets): THREE.MeshStandardMaterial {
+  const m = new THREE.MeshStandardMaterial({ vertexColors: true, normalMap: a.snowN, roughness: 0.82, metalness: 0, envMapIntensity: 0.9 });
+  m.onBeforeCompile = (s) => {
+    s.uniforms.rockMap = { value: a.rock };
+    s.vertexShader = s.vertexShader
+      .replace('#include <common>', '#include <common>\nattribute vec3 piste;\nvarying vec3 vPiste;\nvarying vec2 vSn;\nvarying vec3 vW;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvPiste = piste; vSn = uv * 9.0; vW = (modelMatrix * vec4(position, 1.0)).xyz;');
+    s.fragmentShader = s.fragmentShader
+      .replace('#include <common>', `#include <common>\nvarying vec3 vPiste;\nvarying vec2 vSn;\nvarying vec3 vW;\nuniform sampler2D rockMap;\n${NOISE}`)
+      .replace('#include <map_fragment>', /* glsl */ `
+        float ad = abs(vPiste.x);
+        float onRun = 1.0 - smoothstep(vPiste.y - 0.8, vPiste.y + 0.9, ad);
+        float broad = sn(vW.xz * 0.035) * 0.6 + sn(vW.xz * 0.11 + 7.0) * 0.4;
+        float scrape = sn(vec2(vSn.x * 3.1, vSn.y * 0.09)) * 0.6 + sn(vec2(vSn.x * 9.0, vSn.y * 0.16)) * 0.4;
+        float ice = onRun * smoothstep(0.50, 0.78, broad * 0.55 + scrape * 0.45);
+        diffuseColor.rgb *= mix(0.80 + 0.06 * broad, 0.68 + 0.18 * scrape, onRun);
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.70, 0.80, 0.90), ice * 0.55);
+        // blue dye along both edges, sprayed by hand: uneven
+        float dye = 1.0 - smoothstep(0.07, 0.20, abs(ad - (vPiste.y - 1.4) + (sn(vec2(vSn.y * 0.35, 3.0)) - 0.5) * 0.25));
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.05, 0.17, 0.62), dye * step(0.1, vPiste.y) * (0.45 + 0.4 * sn(vSn * vec2(7.0, 2.5))));
+        float bare = smoothstep(0.25, 0.6, vPiste.z + (texture2D(rockMap, vW.xz / 7.0).g - 0.22) * 1.6) * step(0.02, vPiste.z);
+        diffuseColor.rgb = mix(diffuseColor.rgb, texture2D(rockMap, vec2(vW.x + vW.z, vW.y * 1.4) / 6.0).rgb * 0.85, bare);`)
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(mix(roughness, 0.42, ice), 0.95, bare);')
+      .replace('#include <normal_fragment_maps>', /* glsl */ `
+        vec2 fine = texture2D(normalMap, vSn / 2.6).xy * 2.0 - 1.0;                    // photo of real snow
+        vec2 drift = texture2D(normalMap, vSn.yx / 17.0 + 0.37).xy * 2.0 - 1.0;         // the same as wind drifts
+        vec2 grain = texture2D(normalMap, vSn / vec2(1.7, 23.0) + vec2(0.0, sn(vSn * 0.5) * 0.02)).xy * 2.0 - 1.0;         // scraped along the run
+        vec2 bump = mix(clamp(fine, -0.35, 0.35) * 0.75 + clamp(drift, -0.3, 0.3) * 0.9, clamp(fine, -0.25, 0.25) * 0.5 + clamp(grain, -0.35, 0.35) * 1.0, onRun) * (1.0 - ice * 0.7);
+        normal = normalize(tbn * vec3(bump, 1.0));`)
+      .replace('#include <emissivemap_fragment>', /* glsl */ `#include <emissivemap_fragment>
+        // single crystals flashing in the sun close to the camera
+        float near_ = 1.0 - smoothstep(5.0, 26.0, length(vViewPosition));
+        if (near_ > 0.0) totalEmissiveRadiance += vec3(0.6) * near_ * step(0.9988, fract(sin(dot(floor(vW.xz * 34.0), vec2(12.9898, 78.233)) + floor(cameraPosition.z)) * 43758.5453)) * (1.0 - bare);`);
+  };
+  return m;
+}
+
+/** Rock photo from three sides (no uv needed) with snow lying on everything that faces up. */
+export function rockMaterial(a: SkiAssets, size = 5): THREE.MeshStandardMaterial {
+  const m = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.92, metalness: 0 });
+  m.onBeforeCompile = (s) => {
+    s.uniforms.rockMap = { value: a.rock };
+    s.uniforms.rockN = { value: a.rockN };
+    s.vertexShader = s.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vW;\nvarying vec3 vWn;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvW = (modelMatrix * vec4(position, 1.0)).xyz; vWn = mat3(modelMatrix) * normal;');
+    s.fragmentShader = s.fragmentShader
+      .replace('#include <common>', `#include <common>\nvarying vec3 vW;\nvarying vec3 vWn;\nuniform sampler2D rockMap;\nuniform sampler2D rockN;\n${NOISE}`)
+      .replace('#include <map_fragment>', /* glsl */ `
+        vec3 wn = normalize(vWn);
+        vec3 k = pow(abs(wn), vec3(4.0)); k /= k.x + k.y + k.z;
+        vec3 q = vW / ${size.toFixed(1)};
+        vec3 stone = texture2D(rockMap, q.zy).rgb * k.x + texture2D(rockMap, q.xz).rgb * k.y + texture2D(rockMap, q.xy).rgb * k.z;
+        vec2 bx = texture2D(rockN, q.zy).xy * 2.0 - 1.0, by = texture2D(rockN, q.xz).xy * 2.0 - 1.0, bz = texture2D(rockN, q.xy).xy * 2.0 - 1.0;
+        vec3 bent = normalize(wn + (vec3(0.0, bx.y, bx.x) * k.x + vec3(by.x, 0.0, by.y) * k.y + vec3(bz.x, bz.y, 0.0) * k.z) * 1.3);
+        float lying = smoothstep(0.50, 0.68, bent.y * 0.6 + wn.y * 0.4 + (sn(vW.xz * 1.3 + vW.y) - 0.5) * 0.35);
+        bent = normalize(mix(bent, wn, lying * 0.8));
+        diffuseColor.rgb = mix(stone * 1.15, vec3(0.93, 0.95, 0.98), lying);`)
+      .replace('#include <normal_fragment_maps>', 'normal = normalize((viewMatrix * vec4(bent, 0.0)).xyz);');
+  };
+  return m;
+}
+
+/** Turns an instanced upright card to the camera (in the shadow pass: to the sun). */
+function faceCamera(s: { vertexShader: string }): void {
+  s.vertexShader = s.vertexShader.replace('#include <project_vertex>', /* glsl */ `
+    vec3 foot = (modelMatrix * vec4(instanceMatrix[3].xyz, 1.0)).xyz;
+    vec3 rightW = normalize(vec3(viewMatrix[0][0], 0.0, viewMatrix[2][0]));
+    float flip = fract(foot.x * 1.37) > 0.5 ? 1.0 : -1.0;
+    vec3 atW = foot + rightW * position.x * flip * length(instanceMatrix[0].xyz) + vec3(0.0, position.y * length(instanceMatrix[1].xyz), 0.0);
+    vec4 mvPosition = viewMatrix * vec4(atW, 1.0);
+    gl_Position = projectionMatrix * mvPosition;`);
+}
+
+/** Snowy firs rendered from a scanned tree, three in one texture. Light is part of the picture, tinted per instance. */
+export function treeMaterials(a: SkiAssets): { material: THREE.Material; depth: THREE.Material } {
+  const material = new THREE.MeshBasicMaterial({ map: a.trees, alphaTest: 0.3, side: THREE.DoubleSide });
+  material.onBeforeCompile = faceCamera;
+  const depth = new THREE.MeshDepthMaterial({ map: a.trees, alphaTest: 0.4, side: THREE.DoubleSide });
+  depth.onBeforeCompile = faceCamera;
+  return { material, depth };
+}
+
+/** Upright card of 1 m height for tree `i` (0..2) of the texture. */
+export function treeCard(i: number): THREE.BufferGeometry {
+  const g = new THREE.PlaneGeometry(0.5, 1).translate(0, 0.5, 0);
+  const uv = g.getAttribute('uv') as THREE.BufferAttribute;
+  for (let k = 0; k < uv.count; k++) uv.setX(k, (i + 0.004 + uv.getX(k) * 0.992) / 3);
+  return g;
+}

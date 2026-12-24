@@ -1,6 +1,9 @@
 /** 3D world of a downhill course: terrain ribbon along the centre line, trees, nets, gates, buildings, crowds, lifts, panorama, snowfall. */
 import * as THREE from 'three';
-import { canvas, noiseField, radialTexture, rand, tex } from '../../tennis/src/gfx/textures.ts';
+import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
+import { canvas, radialTexture, rand, tex } from '../../tennis/src/gfx/textures.ts';
+import type { SkiAssets } from './assets.ts';
+import { rockMaterial, snowMaterial, treeCard, treeMaterials } from './materials.ts';
 import { buildScenery, followCamera, SKY_HORIZON, type Scenery } from './scenery.ts';
 import type { Prop, Track } from './track.ts';
 
@@ -13,10 +16,10 @@ const SNOW = new THREE.Color(0xf4f8ff);
 const FOG_END = 2400;
 /** Course length per instanced chunk (trees, posts, poles). */
 const CHUNK = 160;
-const LOD_NEAR = 170; // m: detailed trees inside, simple ones beyond
-const CROWD_NEAR = 120; // m: detailed spectators inside
-const OFFPISTE = new THREE.Color(0xe3ecf6);
-const ROCK = new THREE.Color(0x7c7f86);
+const CROWD_NEAR = 26; // m from the camera: detailed spectators inside, simple ones beyond
+const CROWD_SHADOW = 90; // m: groups further away cast no shadow
+export const SUN = new THREE.Vector3(-62, 52, 38); // low winter sun
+const OFFPISTE = new THREE.Color(0xf1f5fb);
 
 // ---- tiny helpers ------------------------------------------------------------
 
@@ -92,7 +95,8 @@ interface Crowd {
   s: number;
   body: THREE.InstancedMesh;
   head: THREE.InstancedMesh;
-  /** Cheap stand-ins sharing the instance matrices and colours (shown beyond CROWD_NEAR). */
+  colours: THREE.Color[];
+  /** Simple figures for everybody beyond CROWD_NEAR. */
   bodyLo: THREE.InstancedMesh;
   headLo: THREE.InstancedMesh;
   base: { x: number; y: number; z: number; ph: number; f: number; yaw: number }[];
@@ -117,7 +121,8 @@ interface TrainGroup {
 
 export class World {
   readonly scene = new THREE.Scene();
-  readonly sun = new THREE.DirectionalLight(0xfff1d6, 2.6);
+  readonly sun = new THREE.DirectionalLight(0xffeccf, 3.3);
+  private readonly assets: SkiAssets;
   readonly track: Track;
   private readonly crowds: Crowd[] = [];
   private readonly lifts: LiftGroup[] = [];
@@ -131,25 +136,26 @@ export class World {
   private clock = 0;
   private readonly dummy = new THREE.Object3D();
   private readonly culled: { obj: THREE.Object3D; c: THREE.Vector3; r: number }[] = [];
-  /** Level of detail: detailed mesh near the camera, cheap stand-in further away (trees). */
-  private readonly lods: { hi: THREE.Object3D; lo: THREE.Object3D; c: THREE.Vector3; r: number }[] = [];
 
-  constructor(track: Track) {
+  /** `env`: prefiltered sky for reflections and ambient light. */
+  constructor(track: Track, assets: SkiAssets, env: THREE.Texture) {
     this.track = track;
+    this.assets = assets;
     const sc = this.scene;
     sc.background = new THREE.Color(FOG);
     sc.fog = new THREE.Fog(FOG, 120, FOG_END);
-    // blue sky light from above, warm bounce from the snow: shadows on snow read blue, sunlit snow warm white
-    sc.add(new THREE.HemisphereLight(0x9cc0f2, 0xfff6ea, 1.25));
-    this.sun.position.set(-55, 85, 35);
+    // the photographed sky lights the shadows blue, the sun is warm
+    sc.environment = env;
+    sc.environmentIntensity = 0.62;
+    this.sun.position.copy(SUN);
     this.sun.castShadow = true;
     this.sun.shadow.mapSize.set(2048, 2048);
     this.sun.shadow.bias = -0.0005;
     this.sun.shadow.normalBias = 0.05;
-    Object.assign(this.sun.shadow.camera, { left: -45, right: 45, top: 45, bottom: -45, near: 1, far: 260 });
+    Object.assign(this.sun.shadow.camera, { left: -45, right: 45, top: 45, bottom: -45, near: 1, far: 240 });
     sc.add(this.sun, this.sun.target);
 
-    this.scenery = buildScenery(track, this.sun.position);
+    this.scenery = buildScenery(track, SUN, assets);
     sc.add(this.scenery.sky, this.scenery.mountains);
     this.buildTerrain();
     this.buildTrees();
@@ -203,6 +209,7 @@ export class World {
     const pos = new Float32Array(n * cols * 3);
     const col = new Float32Array(n * cols * 3);
     const uv = new Float32Array(n * cols * 2);
+    const piste = new Float32Array(n * cols * 3);
     const c = new THREE.Color();
     for (let i = 0; i < n; i++) {
       const p = tr.samples[i]!;
@@ -215,15 +222,17 @@ export class World {
         pos[k * 3 + 2] = p.z + Math.sin(p.heading) * dd;
         const o = Math.max(0, Math.abs(d) - hw);
         if (o === 0) {
-          c.copy(SNOW).multiplyScalar(0.96 + 0.04 * hash2(i, j));
-          if (Math.abs(d) >= hw * 0.98) c.lerp(OFFPISTE, 0.5);
+          c.copy(SNOW);
         } else {
           const rock = fbm(p.s * 0.045 + 9, d * 0.09) > 0.7 && o > 6 ? Math.min(1, (fbm(p.s * 0.045 + 9, d * 0.09) - 0.7) * 6) : 0;
-          c.copy(OFFPISTE).multiplyScalar(0.92 + 0.12 * fbm(p.s * 0.1, d * 0.2)).lerp(ROCK, rock * 0.8);
+          c.copy(OFFPISTE);
+          piste[k * 3 + 2] = rock;
         }
         col[k * 3] = c.r;
         col[k * 3 + 1] = c.g;
         col[k * 3 + 2] = c.b;
+        piste[k * 3] = d;
+        piste[k * 3 + 1] = hw;
         uv[k * 2] = d / 9;
         uv[k * 2 + 1] = p.s / 9;
       });
@@ -242,22 +251,10 @@ export class World {
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     g.setAttribute('color', new THREE.BufferAttribute(col, 3));
     g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+    g.setAttribute('piste', new THREE.BufferAttribute(piste, 3));
     g.setIndex(idx);
     g.computeVertexNormals();
-    const [tc, tg] = canvas(256, 256);
-    tg.fillStyle = '#fff';
-    tg.fillRect(0, 0, 256, 256);
-    const r = rand(5);
-    for (let i = 0; i < 2600; i++) {
-      const v = 215 + Math.floor(r() * 40);
-      tg.fillStyle = `rgba(${v - 12},${v - 4},${v},${0.25 + r() * 0.35})`;
-      tg.fillRect(r() * 256, r() * 256, 1 + r() * 2.2, 1 + r() * 2.2);
-    }
-    const map = tex(tc, true, true);
-    const { normalMap, roughnessMap } = snowSurfaceMaps();
-    const m = new THREE.MeshStandardMaterial({
-      vertexColors: true, map, normalMap, normalScale: new THREE.Vector2(0.55, 0.55), roughnessMap, roughness: 1, metalness: 0,
-    });
+    const m = snowMaterial(this.assets);
     const mesh = new THREE.Mesh(g, m);
     mesh.receiveShadow = true;
     this.scene.add(mesh);
@@ -276,6 +273,7 @@ export class World {
     for (let i = 0; i < uv.count; i++) uv.setXY(i, (uv.getX(i) * W) / 9, (uv.getY(i) * D) / 9);
     const c = new Float32Array(g.getAttribute('position').count * 3).fill(0.93);
     g.setAttribute('color', new THREE.BufferAttribute(c, 3));
+    g.setAttribute('piste', new THREE.BufferAttribute(new Float32Array(c.length).map((_, i) => (i % 3 ? 0 : 99)), 3));
     const mesh = new THREE.Mesh(g, m);
     mesh.position.set(p0.x, p0.y - 0.03, p0.z);
     mesh.rotation.y = -p0.heading;
@@ -287,8 +285,7 @@ export class World {
 
   private buildTrees(): void {
     const tr = this.track;
-    const geos = [conifer('fir'), conifer('spruce')];
-    const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, side: THREE.DoubleSide }); // open cones: undersides visible from below
+    const { material, depth } = treeMaterials(this.assets);
     const spots: { s: number; m: THREE.Matrix4; c: THREE.Color; v: number }[] = [];
     const tint = new THREE.Color();
     const r = rand(77);
@@ -309,20 +306,20 @@ export class World {
         const gp = this.groundAt(s, d);
         const sc = 0.7 + r() * 0.9;
         q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), r() * 6.28);
-        tint.setRGB(0.82 + r() * 0.18, 0.86 + r() * 0.14, 0.82 + r() * 0.16);
+        const shade = 0.82 + r() * 0.34;
+        tint.setRGB(shade, shade * (0.97 + r() * 0.05), shade * 0.98);
         this.blockers.push({ x: gp.x, z: gp.z, r: 1.7 * sc, top: gp.y + 7 * sc, s });
-        spots.push({ s, m: new THREE.Matrix4().compose(gp.setY(gp.y - 0.3), q, new THREE.Vector3(sc, sc * (0.9 + r() * 0.5), sc)), c: tint.clone(), v: r() < 0.62 ? 0 : 1 });
+        spots.push({ s, m: new THREE.Matrix4().compose(gp.setY(gp.y - 0.3), q, new THREE.Vector3(1, 1, 1).multiplyScalar(sc * (9.5 + r() * 5))), c: tint.clone(), v: Math.floor(r() * 3) });
       }
     });
-    const lo = farConifer();
-    geos.forEach((geo, v) => this.addChunked(geo, m, spots.filter((x) => x.v === v), true, lo));
+    for (let v = 0; v < 3; v++) this.addChunked(treeCard(v), material, spots.filter((x) => x.v === v), true, depth);
   }
 
   /**
    * Splits instances into short stretches of the course so that three.js can frustum-cull them (main and shadow pass)
    * and update() can drop chunks hidden in the fog. One InstancedMesh for the whole course was drawn in full every frame.
    */
-  private addChunked(geo: THREE.BufferGeometry, material: THREE.Material, items: { s: number; m: THREE.Matrix4; c?: THREE.Color }[], shadow: boolean, loGeo?: THREE.BufferGeometry): void {
+  private addChunked(geo: THREE.BufferGeometry, material: THREE.Material, items: { s: number; m: THREE.Matrix4; c?: THREE.Color }[], shadow: boolean, depth?: THREE.Material): void {
     const buckets = new Map<number, { m: THREE.Matrix4; c?: THREE.Color }[]>();
     for (const it of items) {
       const k = Math.floor(it.s / CHUNK);
@@ -336,20 +333,7 @@ export class World {
         mesh.setMatrixAt(i, it.m);
         if (it.c) mesh.setColorAt(i, it.c);
       });
-      if (loGeo) {
-        const lo = new THREE.InstancedMesh(loGeo, material, list.length);
-        list.forEach((it, i) => {
-          lo.setMatrixAt(i, it.m);
-          if (it.c) lo.setColorAt(i, it.c);
-        });
-        mesh.castShadow = shadow;
-        mesh.computeBoundingSphere();
-        lo.computeBoundingSphere();
-        const bs = mesh.boundingSphere!;
-        this.lods.push({ hi: mesh, lo, c: bs.center.clone(), r: bs.radius });
-        this.scene.add(mesh, lo);
-        continue;
-      }
+      if (depth) mesh.customDepthMaterial = depth;
       mesh.castShadow = shadow;
       this.cullable(mesh);
     }
@@ -370,20 +354,22 @@ export class World {
 
   private buildNets(): void {
     const tr = this.track;
-    const [oc, og] = canvas(64, 64);
+    // knotted safety net: thin cords, 12 cm mesh; far away the mipmaps turn it into a translucent veil
+    const [oc, og] = canvas(128, 128);
     og.strokeStyle = '#fff';
-    og.lineWidth = 3;
-    for (let i = 0; i <= 64; i += 16) {
+    og.lineWidth = 3.2;
+    for (let i = 0; i <= 128; i += 32) {
       og.beginPath();
       og.moveTo(i, 0);
-      og.lineTo(i, 64);
+      og.lineTo(i, 128);
       og.moveTo(0, i);
-      og.lineTo(64, i);
+      og.lineTo(128, i);
       og.stroke();
     }
     const meshTex = tex(oc, true, true);
-    const orange = new THREE.MeshStandardMaterial({ color: 0xff7a1a, map: meshTex, transparent: true, alphaTest: 0.2, side: THREE.DoubleSide, roughness: 0.8 });
-    const blue = new THREE.MeshStandardMaterial({ color: 0x2f6fd0, map: meshTex, transparent: true, alphaTest: 0.2, side: THREE.DoubleSide, roughness: 0.8 });
+    const net = (hex: number) => new THREE.MeshStandardMaterial({ color: hex, map: meshTex, transparent: true, alphaTest: 0.03, depthWrite: false, side: THREE.DoubleSide, roughness: 0.8 });
+    const orange = net(0xf0531c);
+    const blue = net(0xd8202c); // A-nets of the World Cup are red
     const post = mat(0x2d3a4a);
     const postGeo = new THREE.CylinderGeometry(0.07, 0.07, 1, 6).translate(0, 0.5, 0);
     for (const [kind, material, height] of [['fence', orange, 1.5], ['high', blue, 4.0]] as const) {
@@ -404,7 +390,7 @@ export class World {
             const x = p.x + Math.cos(p.heading) * d;
             const z = p.z + Math.sin(p.heading) * d;
             pos.push(x, p.y - 0.05, z, x, p.y + height, z);
-            uvs.push(s / 1.4, 0, s / 1.4, height / 1.4);
+            uvs.push(s / 0.5, 0, s / 0.5, height / 0.5);
             rows++;
             if (Math.round((s - s0) / 2) % 4 === 0) {
               const m4 = new THREE.Matrix4().compose(new THREE.Vector3(x, p.y - 0.05, z), new THREE.Quaternion(), new THREE.Vector3(1, height + 0.2, 1));
@@ -451,7 +437,7 @@ export class World {
 
   private buildGates(): void {
     const poleGeo = new THREE.CylinderGeometry(0.035, 0.035, 2.3, 6).translate(0, 1.15, 0);
-    const flagGeo = new THREE.PlaneGeometry(0.75, 0.55);
+    const flagGeo = new THREE.PlaneGeometry(0.72, 0.62);
     const colours = { red: mat(0xe11d2e, 0.6, { side: THREE.DoubleSide }), blue: mat(0x1d4ed8, 0.6, { side: THREE.DoubleSide }) };
     const stick = { red: mat(0xff3b47, 0.5), blue: mat(0x3b82f6, 0.5) };
     for (const g of this.track.gates()) {
@@ -467,8 +453,12 @@ export class World {
         const pole = new THREE.Mesh(poleGeo, stick[g.colour]);
         pole.castShadow = true;
         const flag = new THREE.Mesh(flagGeo, colours[g.colour]);
-        flag.position.set(-side * 0.4, 1.9, 0);
-        holder.add(pole, flag);
+        flag.position.set(side * 0.37, 1.45, 0);
+        flag.castShadow = true;
+        const second = new THREE.Mesh(poleGeo, stick[g.colour]); // downhill gate: a panel between two poles
+        second.position.x = side * 0.74;
+        second.castShadow = true;
+        holder.add(pole, second, flag);
         this.scene.add(holder);
         pr.push(pole);
         fl.push(flag);
@@ -539,7 +529,7 @@ export class World {
   private buildCliff(prop: Prop, secIdx: number, n: number): void {
     const { g, s } = this.place(secIdx, prop, 6 + n);
     const r = rand(Math.floor(s) + 3);
-    const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, flatShading: true });
+    const m = rockMaterial(this.assets);
     for (let i = 0; i < 9; i++) {
       const rock = new THREE.Mesh(boulder(2 + r() * 3.5, Math.floor(s) * 13 + i), m);
       rock.receiveShadow = true;
@@ -615,8 +605,7 @@ export class World {
     const side = prop.side === 0 ? 1 : (prop.side ?? 1);
     const body = new THREE.InstancedMesh(SPECTATOR.jacket, new THREE.MeshStandardMaterial({ roughness: 0.85 }), count);
     const head = new THREE.InstancedMesh(SPECTATOR.rest, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75 }), count);
-    head.castShadow = true;
-    body.castShadow = true;
+    const colours: THREE.Color[] = [];
     const palette = [0xd62828, 0xf77f00, 0x1d4ed8, 0x15803d, 0xfacc15, 0xf1f5f9, 0x111827, 0x7c3aed, 0xe11d48];
     const base: Crowd['base'] = [];
     const span = Math.min(110, 20 + count * 0.5);
@@ -627,23 +616,21 @@ export class World {
       const gp = this.groundAt(s, side * (p.width / 2 + NET_MARGIN + 2.2 + row * 0.9 + r() * 0.5));
       this.blockers.push({ x: gp.x, z: gp.z, r: 0.35, top: gp.y + 1.9, s });
       base.push({ x: gp.x, y: gp.y, z: gp.z, ph: r() * 6.28, f: 2.5 + r() * 3, yaw: -p.heading + (side < 0 ? -Math.PI / 2 : Math.PI / 2) + (r() - 0.5) * 0.6 });
-      body.setColorAt(i, new THREE.Color(palette[Math.floor(r() * palette.length)]!));
+      colours.push(new THREE.Color(palette[Math.floor(r() * palette.length)]!).multiplyScalar(0.7 + r() * 0.3));
     }
     const bodyLo = new THREE.InstancedMesh(SPECTATOR.jacketLo, body.material, count);
     const headLo = new THREE.InstancedMesh(SPECTATOR.restLo, head.material, count);
-    bodyLo.instanceMatrix = body.instanceMatrix;
-    bodyLo.instanceColor = body.instanceColor;
-    headLo.instanceMatrix = head.instanceMatrix;
-    const crowd: Crowd = { s: s0, body, head, bodyLo, headLo, base, cheer: 0, flagged: false };
+    const crowd: Crowd = { s: s0, body, head, bodyLo, headLo, base, colours, cheer: 0, flagged: false };
     this.crowds.push(crowd);
-    this.poseCrowd(crowd, 0);
-    this.cullable(body, 1);
-    this.cullable(head, 1);
-    for (const lo of [bodyLo, headLo]) {
-      lo.boundingSphere = body.boundingSphere!.clone();
-      lo.frustumCulled = true;
-      this.scene.add(lo);
+    // who is drawn detailed changes every frame, so the bounds are fixed once for the whole group
+    const ball = new THREE.Sphere().setFromPoints(base.map((b) => new THREE.Vector3(b.x, b.y + 1, b.z)));
+    ball.radius += 3;
+    for (const o of [body, head, bodyLo, headLo]) {
+      o.boundingSphere = ball.clone();
+      o.setColorAt(0, colours[0]!);
+      this.scene.add(o);
     }
+    this.poseCrowd(crowd, 0, ball.center);
     // flags and an advertising board along the net
     const flagPole = new THREE.CylinderGeometry(0.04, 0.04, 5, 5).translate(0, 2.5, 0);
     const swiss = this.track.def.id === 'lauberhorn';
@@ -661,21 +648,33 @@ export class World {
     }
   }
 
-  private poseCrowd(c: Crowd, t: number): void {
+  /** Animates a group and sorts everybody into detailed (close to the camera) or simple figures. */
+  private poseCrowd(c: Crowd, t: number, cam: THREE.Vector3): void {
     const d = this.dummy;
+    let hi = 0;
+    let lo = 0;
     c.base.forEach((b, i) => {
-      const hop = Math.abs(Math.sin(t * b.f + b.ph)) * (0.06 + c.cheer * 0.45);
-      d.position.set(b.x, b.y + 0.95 + hop, b.z);
-      d.rotation.set(0, b.yaw, 0);
-      d.scale.set(1, 1, 1);
+      const hop = Math.abs(Math.sin(t * b.f + b.ph)) * (0.03 + c.cheer * 0.3);
+      const near = Math.hypot(b.x - cam.x, b.y - cam.y, b.z - cam.z) < CROWD_NEAR;
+      const k = near ? hi++ : lo++;
+      const tall = 0.92 + 0.12 * Math.abs(Math.sin(b.ph * 7));
+      d.position.set(b.x, b.y + 0.95 * tall + hop, b.z);
+      d.rotation.set(0, b.yaw + Math.sin(t * 0.7 + b.ph) * 0.15, Math.sin(t * b.f * 0.5 + b.ph) * 0.04);
+      d.scale.setScalar(tall);
       d.updateMatrix();
-      c.body.setMatrixAt(i, d.matrix);
-      d.position.y = b.y + 1.78 + hop;
+      const body = near ? c.body : c.bodyLo;
+      body.setMatrixAt(k, d.matrix);
+      body.setColorAt(k, c.colours[i]!);
+      d.position.y = b.y + 1.78 * tall + hop;
       d.updateMatrix();
-      c.head.setMatrixAt(i, d.matrix);
+      (near ? c.head : c.headLo).setMatrixAt(k, d.matrix);
     });
-    c.body.instanceMatrix.needsUpdate = true;
-    c.head.instanceMatrix.needsUpdate = true;
+    c.body.count = c.head.count = hi;
+    c.bodyLo.count = c.headLo.count = lo;
+    for (const o of [c.body, c.head, c.bodyLo, c.headLo]) {
+      o.instanceMatrix.needsUpdate = true;
+      if (o.instanceColor) o.instanceColor.needsUpdate = true;
+    }
   }
 
   /** Chair lift (the Wixi at the Lauberhorn start): pylons, cable and moving chairs beside the piste. */
@@ -871,8 +870,8 @@ export class World {
   /** Moves sky, sun shadow, snowfall, lifts, trains and crowds. `focus` is the skier (world), `sSkier` its distance along the course. */
   update(dt: number, focus: THREE.Vector3, camera: THREE.Camera, sSkier: number): { cheer: number; crowdNear: number } {
     this.clock += dt;
-    followCamera(this.scenery, camera, this.clock);
-    this.sun.position.set(focus.x - 55, focus.y + 85, focus.z + 35);
+    followCamera(this.scenery, camera);
+    this.sun.position.copy(focus).add(SUN);
     this.sun.target.position.copy(focus);
     // snow
     const p = this.snow.geometry.getAttribute('position') as THREE.BufferAttribute;
@@ -912,11 +911,6 @@ export class World {
     // drop chunks beyond the fog (frustum culling alone keeps everything straight ahead)
     const cp = camera.position;
     for (const o of this.culled) o.obj.visible = o.c.distanceTo(cp) - o.r < FOG_END;
-    for (const o of this.lods) {
-      const d = o.c.distanceTo(cp) - o.r;
-      o.hi.visible = d < LOD_NEAR;
-      o.lo.visible = d >= LOD_NEAR && d < FOG_END;
-    }
     // crowds
     let cheer = 0;
     let near = 0;
@@ -928,13 +922,14 @@ export class World {
         cheer = Math.max(cheer, 1);
       }
       if (c.cheer > 0) c.cheer = Math.max(0, c.cheer - dt * 0.22);
-      // spectators further than this are a few pixels: skip their ~1.4k triangles each
-      const inRange = c.body.visible && dist < 650;
-      const close = dist < CROWD_NEAR;
-      c.body.visible = c.head.visible = inRange && close;
-      c.bodyLo.visible = c.headLo.visible = inRange && !close;
-      if (dist < 220 && inRange) {
-        this.poseCrowd(c, this.clock);
+      const inRange = dist < 650;
+      const shadow = dist < CROWD_SHADOW;
+      for (const o of [c.body, c.head, c.bodyLo, c.headLo]) {
+        o.visible = inRange && o.count > 0;
+        o.castShadow = shadow;
+      }
+      if (dist < 220) {
+        this.poseCrowd(c, this.clock, cp);
         near = Math.max(near, 1 - dist / 220);
       }
     }
@@ -954,87 +949,29 @@ export class World {
   }
 }
 
-/**
- * Snow-laden conifer, vertex coloured. Each branch tier is a cone whose rim alternates long drooping branch tips and
- * short gaps; a flatter white cone sits on its upper side as the snow load. 'fir' is broad, 'spruce' slim and darker.
- */
-function conifer(kind: 'fir' | 'spruce'): THREE.BufferGeometry {
-  const fir = kind === 'fir';
-  const tiers = fir ? 6 : 7;
-  const parts: [THREE.BufferGeometry, number][] = [[new THREE.CylinderGeometry(0.16, 0.3, 3.2, 5, 1, true).translate(0, 1.6, 0), 0x4a3626]];
-  const greens = fir ? [0x1c4630, 0x21523a, 0x275d41, 0x2d6847] : [0x173a2a, 0x1b4331, 0x204c37, 0x25553d];
-  const seg = 10;
-  const tier = (r: number, h: number, y: number, droop: number): THREE.BufferGeometry => {
-    const g = new THREE.ConeGeometry(r, h, seg, 1, true);
-    const pa = g.getAttribute('position') as THREE.BufferAttribute;
-    for (let i = 0; i < pa.count; i++) {
-      const vy = pa.getY(i);
-      const t = (h / 2 - vy) / h; // 0 at the apex .. 1 at the rim
-      if (t < 1e-3) continue;
-      const ang = Math.atan2(pa.getZ(i), pa.getX(i));
-      const k = Math.round(((ang + Math.PI) / (Math.PI * 2)) * seg);
-      const tip = k % 2 === 0 ? 1 : 0.68;
-      const rs = 1 + (tip - 1) * t * t;
-      pa.setXYZ(i, pa.getX(i) * rs, vy - (tip === 1 ? droop * t * t * h : 0), pa.getZ(i) * rs);
-    }
-    g.translate(0, y + h / 2, 0);
-    g.computeVertexNormals();
-    return g;
-  };
-  for (let i = 0; i < tiers; i++) {
-    const k = i / (tiers - 1);
-    const r = (fir ? 2.5 : 1.7) * (1 - k * 0.82);
-    const h = (fir ? 2.6 : 2.2) * (1 - k * 0.45);
-    const y = 1.7 + k * (fir ? 8.4 : 9.6);
-    parts.push([tier(r, h, y, 0.32), greens[Math.min(greens.length - 1, Math.floor(k * greens.length))]!]);
-    // snow load on the upper side of the tier, thinner on the slim spruce
-    parts.push([tier(r * (fir ? 0.86 : 0.78), h * 0.5, y + h * (fir ? 0.42 : 0.47), 0.2), 0xeef4fb]);
-  }
-  parts.push([new THREE.ConeGeometry(0.28, 1.1, 6).translate(0, 1.7 + (fir ? 8.4 : 9.6) + 1.6, 0), 0xeef4fb]);
-  return mergeColoured(parts);
-}
-
-/** Far-away stand-in for the conifers: three open cones and a snow cap, ~40 triangles. */
-function farConifer(): THREE.BufferGeometry {
-  return mergeColoured([
-    [new THREE.ConeGeometry(2.3, 4.2, 6, 1, true).translate(0, 1.4 + 2.1, 0), 0x1e4a33],
-    [new THREE.ConeGeometry(1.7, 3.6, 6, 1, true).translate(0, 4.4 + 1.8, 0), 0x245a3b],
-    [new THREE.ConeGeometry(1.1, 3.2, 6, 1, true).translate(0, 7.2 + 1.6, 0), 0x2b6844],
-    [new THREE.ConeGeometry(0.6, 2.0, 6, 1, true).translate(0, 10 + 1.0, 0), 0xeef4fb],
-  ]);
-}
-
-/** Weathered boulder: noise-displaced icosphere, grey rock with snow where the surface faces up. */
+/** Weathered block: a sphere cut by random planes (fracture faces) and roughened. The snow on top comes from the material. */
 function boulder(radius: number, seed: number): THREE.BufferGeometry {
-  const g = new THREE.IcosahedronGeometry(radius, 2);
+  const src = new THREE.IcosahedronGeometry(1, 9);
+  src.deleteAttribute('uv');
+  src.deleteAttribute('normal');
+  const g = mergeVertices(src);
+  const r = rand(seed);
+  const cuts = Array.from({ length: 13 }, () => ({ n: new THREE.Vector3(r() - 0.5, (r() - 0.5) * 0.8, r() - 0.5).normalize(), d: 0.58 + r() * 0.3 }));
   const p = g.getAttribute('position') as THREE.BufferAttribute;
   const v = new THREE.Vector3();
   for (let i = 0; i < p.count; i++) {
-    v.fromBufferAttribute(p, i).normalize();
-    const n = vnoise(v.x * 2.2 + seed, v.y * 2.2 + v.z * 1.7) * 0.55 + vnoise(v.x * 5 + seed, v.z * 5 + v.y * 3) * 0.25;
-    const flat = v.y < -0.3 ? 0.55 : 1; // flattened base sits on the snow
-    v.multiplyScalar(radius * (0.72 + n) * (v.y < -0.3 ? flat + (1 - flat) * (1 + v.y) : 1));
+    v.fromBufferAttribute(p, i);
+    let len = 1;
+    for (const c of cuts) {
+      const k = v.dot(c.n);
+      if (k > 0.05) len = Math.min(len, c.d / k);
+    }
+    len *= 0.93 + vnoise(v.x * 4 + seed, v.y * 4 + v.z * 3) * 0.13 + vnoise(v.x * 11 + seed, v.z * 11 + v.y * 9) * 0.05;
+    v.multiplyScalar(radius * 1.15 * len);
     p.setXYZ(i, v.x, v.y, v.z);
   }
-  const ng = g.toNonIndexed();
-  ng.computeVertexNormals();
-  const np = ng.getAttribute('position') as THREE.BufferAttribute;
-  const nn = ng.getAttribute('normal') as THREE.BufferAttribute;
-  const col = new Float32Array(np.count * 3);
-  const rock = new THREE.Color(0x6e6a66);
-  const dark = new THREE.Color(0x4a4744);
-  const snow = new THREE.Color(0xf1f6fc);
-  const c = new THREE.Color();
-  for (let i = 0; i < np.count; i++) {
-    const up = nn.getY(i);
-    c.copy(dark).lerp(rock, vnoise(np.getX(i) * 0.8 + seed, np.getZ(i) * 0.8));
-    if (up > 0.55) c.lerp(snow, Math.min(1, (up - 0.55) * 4));
-    col[i * 3] = c.r;
-    col[i * 3 + 1] = c.g;
-    col[i * 3 + 2] = c.b;
-  }
-  ng.setAttribute('color', new THREE.BufferAttribute(col, 3));
-  return ng;
+  g.computeVertexNormals();
+  return g;
 }
 
 /** Chair-lift chair (4 seats): hanger rod, frame, red seat and backrest, footrest and safety bar. Origin = cable grip. */
@@ -1075,54 +1012,16 @@ const SPECTATOR = (() => {
   const scarf = new THREE.TorusGeometry(0.12, 0.05, 4, 8).rotateX(Math.PI / 2).translate(0, -0.17, 0);
   const rest = mergeColoured([[face, 0xe8b79a], [legs(-1), 0x1e293b], [legs(1), 0x1e293b], [boot(-1), 0x3b2a1e], [boot(1), 0x3b2a1e], [scarf, 0xd62828]]);
   // far stand-ins: same silhouette from a few boxes / low spheres
+  const armLo = (sx: number) => new THREE.CylinderGeometry(0.055, 0.075, 0.62, 5, 1, true).translate(0, 0.31, 0).rotateZ(sx * -0.55).translate(sx * 0.2, 0.46, 0);
   const jacketLo = mergeColoured([
-    [new THREE.BoxGeometry(0.42, 0.9, 0.32).translate(0, 0.28, 0), 0xffffff],
-    [new THREE.BoxGeometry(0.11, 0.5, 0.11).rotateZ(0.55).translate(-0.3, 0.72, 0), 0xffffff],
-    [new THREE.BoxGeometry(0.11, 0.5, 0.11).rotateZ(-0.55).translate(0.3, 0.72, 0), 0xffffff],
+    [new THREE.CylinderGeometry(0.17, 0.25, 0.92, 7, 1, true).scale(1, 1, 0.72).translate(0, 0.27, 0), 0xffffff],
+    [armLo(-1), 0xffffff], [armLo(1), 0xffffff],
+    [new THREE.ConeGeometry(0.17, 0.2, 6, 1, true).translate(0, 0.96, 0), 0xffffff],
   ]);
-  const restLo = mergeColoured([
-    [new THREE.SphereGeometry(0.16, 6, 4), 0xe8b79a],
-    [new THREE.BoxGeometry(0.32, 0.8, 0.2).translate(0, -1.38, 0), 0x1e293b],
-  ]);
+  const legLo = (sx: number) => new THREE.CylinderGeometry(0.1, 0.075, 0.85, 5, 1, true).translate(sx * 0.1, -1.36, 0);
+  const restLo = mergeColoured([[new THREE.SphereGeometry(0.15, 6, 4), 0xdba98a], [legLo(-1), 0x1e293b], [legLo(1), 0x1e293b]]);
   return { jacket, rest, jacketLo, restLo };
 })();
-
-/** Tileable snow maps: normal map from a wind-crust height field, roughness map with sparse glints. */
-function snowSurfaceMaps(): { normalMap: THREE.CanvasTexture; roughnessMap: THREE.CanvasTexture } {
-  const N = 256;
-  const h = noiseField(N, 8, 5, 21);
-  const fine = noiseField(N, 64, 2, 22);
-  const [nc, ng] = canvas(N, N);
-  const [rc, rg] = canvas(N, N);
-  const nimg = ng.createImageData(N, N);
-  const rimg = rg.createImageData(N, N);
-  const r = rand(23);
-  const at = (x: number, y: number) => {
-    const i = ((y + N) % N) * N + ((x + N) % N);
-    return h[i]! * 0.8 + fine[i]! * 0.2;
-  };
-  for (let y = 0; y < N; y++) {
-    for (let x = 0; x < N; x++) {
-      const dx = (at(x + 1, y) - at(x - 1, y)) * 6;
-      const dy = (at(x, y + 1) - at(x, y - 1)) * 6;
-      const l = Math.hypot(dx, dy, 1);
-      const k = (y * N + x) * 4;
-      nimg.data[k] = (0.5 - dx / l * 0.5) * 255;
-      nimg.data[k + 1] = (0.5 - dy / l * 0.5) * 255;
-      nimg.data[k + 2] = (0.5 + 0.5 / l) * 255;
-      nimg.data[k + 3] = 255;
-      const glint = r() < 0.012 ? 0.18 : 0.88 + r() * 0.1;
-      const v = glint * 255;
-      rimg.data[k] = v;
-      rimg.data[k + 1] = v;
-      rimg.data[k + 2] = v;
-      rimg.data[k + 3] = 255;
-    }
-  }
-  ng.putImageData(nimg, 0, 0);
-  rg.putImageData(rimg, 0, 0);
-  return { normalMap: tex(nc, false, true), roughnessMap: tex(rc, false, true) };
-}
 
 function wrap(v: number, half: number): number {
   const s = half * 2;

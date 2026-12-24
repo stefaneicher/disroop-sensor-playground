@@ -10,12 +10,21 @@ import { newScore, scorePoint, servingSide, type Score } from './scoring.ts';
 import type { Side, Stroke } from '../../../../input/swing.ts';
 
 export const WINDOW = 0.25; // s, hit window around the ball arrival
-export const REACH = 1.5; // m, lateral racket reach of the player
+export const REACH = 1.7; // m, lateral racket reach of the player
 export const BASE_Z = 11.4; // players' ready position (|z|)
 const RUN = 5.5; // m/s auto-run
+const ACCEL = 26; // m/s²: players start and stop like people, not like chess pieces
+const SETTLE = 0.28; // s a player finishes the stroke before running back
+/** Where the ball is met relative to the body: to the side (forehand / backhand) and in front of it. */
+export const CONTACT_SIDE = { forehand: 0.82, backhand: 0.58 } as const;
+export const CONTACT_FRONT = 0.42;
+/** The racket meets the ball at most this much before / after the ideal moment. */
+const EARLY = 0.1;
+const LATE = 0.13;
+const CPU_SWING = 0.17; // s before contact the cpu starts its forward swing
 const STEER = 3.5; // m/s added by tilt steering
 const TOSS_DELAY = 1.0; // s until the automatic toss
-const TOSS_VY = 5.2;
+const TOSS: V3 = [0.42, 5.4, 0.2]; // from the left hand up to the contact point above the right shoulder
 const SERVE_WINDOW: [number, number] = [0.3, 0.95]; // s after the toss
 const POINT_PAUSE = 1.8;
 
@@ -24,6 +33,19 @@ export interface GameSwing {
   speedKmh: number;
   side: Side;
   kind: Stroke;
+  /** Seconds from the input to the contact: 0 for a sensor swing (t is its peak), > 0 for a tap that starts the swing. */
+  lead?: number;
+}
+
+/** What a player's racket is doing, for the animation. */
+export interface StrokeInfo {
+  kind: 'forehand' | 'backhand' | 'serve';
+  slice: boolean;
+  /** Contact time (game seconds) and point; while preparing this is the expected contact. */
+  t: number;
+  p: V3;
+  /** Start of the forward swing, or null while the racket is only taken back. */
+  from: number | null;
 }
 
 export interface Input {
@@ -50,6 +72,7 @@ interface Expect {
   who: Who;
   p: V3;
   t: number;
+  side: Side;
 }
 
 export interface Pos {
@@ -69,6 +92,7 @@ export class Game {
   message = '';
   difficulty: Difficulty;
   expect: Expect | null = null;
+  readonly strokes: Record<Who, StrokeInfo | null> = { player: null, cpu: null };
 
   private rng: Rng;
   private phaseT = 0;
@@ -78,7 +102,9 @@ export class Game {
   private lastHitter: Who | null = null;
   private bounces = 0;
   private hitT = 0;
-  private pending: { swing: GameSwing; offset: number } | null = null;
+  private pending: { swing: GameSwing; offset: number; at: number } | null = null;
+  private readonly vel: Record<Who, { x: number; z: number }> = { player: { x: 0, z: 0 }, cpu: { x: 0, z: 0 } };
+  private readonly busyUntil: Record<Who, number> = { player: 0, cpu: 0 };
   private cpuStart = 0;
 
   constructor(opts: { difficulty?: Difficulty; seed?: number; firstServer?: Who; gamesPerSet?: number } = {}) {
@@ -118,7 +144,8 @@ export class Game {
         break;
       case 'point':
         this.flyBall(h, ev, false);
-        if (this.t - this.phaseT > POINT_PAUSE) this.startServe();
+        // a tap skips the rest of the pause
+        if (this.t - this.phaseT > (input.swings.some((sw) => sw.lead) ? 0.7 : POINT_PAUSE)) this.startServe();
         break;
       case 'over':
         this.flyBall(h, ev, false);
@@ -138,37 +165,51 @@ export class Game {
     const s = this.server;
     // player: right = +x; cpu (facing +z): right = -x
     this.player = s === 'player' ? { x: deuce ? 0.8 : -0.8, z: COURT.halfLength + 0.4 } : { x: deuce ? 2.4 : -2.4, z: BASE_Z };
+    this.vel.player = { x: 0, z: 0 };
+    this.vel.cpu = { x: 0, z: 0 };
+    this.strokes.player = this.strokes.cpu = null;
     this.cpu = s === 'cpu' ? { x: deuce ? -0.8 : 0.8, z: -COURT.halfLength - 0.4 } : { x: deuce ? -2.4 : 2.4, z: -BASE_Z };
     this.holdBall();
   }
 
   private holdBall(): void {
+    // in the left hand, in front of the body (the cpu faces +z: mirrored)
     const p = this.server === 'player' ? this.player : this.cpu;
-    const dz = this.server === 'player' ? -0.3 : 0.3;
-    this.ball = { p: [p.x + 0.3, 1.0, p.z + dz], v: [0, 0, 0], spin: 0 };
+    const f = this.server === 'player' ? 1 : -1;
+    this.ball = { p: [p.x - 0.03 * f, 1.0, p.z - 0.4 * f], v: [0, 0, 0], spin: 0 };
   }
 
   private serveTick(h: number, input: Input, ev: GameEvent[]): void {
     const s = this.server;
     if (this.tossT < 0) {
-      if (this.t - this.phaseT >= TOSS_DELAY || (s === 'player' && input.serve)) {
+      const tap = input.swings.some((sw) => sw.lead); // a tap before the toss throws the ball
+      if (this.t - this.phaseT >= TOSS_DELAY || (s === 'player' && (input.serve || tap))) {
         this.tossT = this.t;
-        this.ball.v = [0, TOSS_VY, 0];
+        const f = s === 'player' ? 1 : -1;
+        this.ball.v = [TOSS[0] * f, TOSS[1], TOSS[2] * f];
+        this.strokes[s] = { kind: 'serve', slice: false, t: this.t + 0.6, p: this.tossPoint(0.6), from: s === 'cpu' ? this.t + 0.6 - CPU_SWING : null };
         ev.push({ type: 'toss', who: s });
       }
       return;
     }
-    this.ball.p = [this.ball.p[0], this.ball.p[1] + this.ball.v[1] * h, this.ball.p[2]];
-    this.ball.v = [0, this.ball.v[1] - 9.81 * h, 0];
+    this.ball.p = [this.ball.p[0] + this.ball.v[0] * h, this.ball.p[1] + this.ball.v[1] * h, this.ball.p[2] + this.ball.v[2] * h];
+    this.ball.v = [this.ball.v[0], this.ball.v[1] - 9.81 * h, this.ball.v[2]];
     const age = this.t - this.tossT;
     if (s === 'player') {
       for (const sw of input.swings) {
-        const a = sw.t - this.tossT;
+        if (this.pending) continue;
+        const a = sw.t + (sw.lead ?? 0) - this.tossT;
         if (a >= SERVE_WINDOW[0] && a <= SERVE_WINDOW[1]) {
-          this.playerServe(sw, a, ev);
-          return;
+          const at = Math.max(this.t, this.tossT + a);
+          this.pending = { swing: sw, offset: a, at };
+          this.strokes.player = { kind: 'serve', slice: sw.kind === 'slice', t: at, p: this.tossPoint(at - this.t), from: this.t };
+          continue;
         }
         ev.push({ type: 'whiff', timing: a < SERVE_WINDOW[0] ? 'früh' : 'spät' });
+      }
+      if (this.pending && this.t >= this.pending.at) {
+        this.playerServe(this.pending.swing, this.pending.offset, ev);
+        return;
       }
     } else if (age >= 0.6) {
       const plan = cpuServe(this.rng, CPU[this.difficulty], this.score.deuceCourt());
@@ -181,6 +222,12 @@ export class Game {
       this.tossT = -1;
       this.holdBall();
     }
+  }
+
+  /** Position of the tossed ball s seconds from now. */
+  private tossPoint(s: number): V3 {
+    const { p, v } = this.ball;
+    return [p[0] + v[0] * s, p[1] + v[1] * s - 0.5 * 9.81 * s * s, p[2] + v[2] * s];
   }
 
   private playerServe(sw: GameSwing, age: number, ev: GameEvent[]): void {
@@ -202,7 +249,7 @@ export class Game {
   // ---- rally -------------------------------------------------------------
 
   private strike(who: Who, plan: ShotPlan, serve: boolean, ev: GameEvent[], info: { speedKmh: number; kind: Stroke; timing?: Timing }): void {
-    const from: V3 = [this.ball.p[0], Math.max(serve ? 2.4 : 0.5, this.ball.p[1]), this.ball.p[2]];
+    const from: V3 = [this.ball.p[0], Math.max(0.3, this.ball.p[1]), this.ball.p[2]];
     this.ball = launch(from, plan.target, plan.speed, plan.spin);
     this.lastHitter = who;
     this.bounces = 0;
@@ -215,6 +262,14 @@ export class Game {
     if (info.timing) ex.timing = info.timing;
     ev.push(ex);
     this.expect = this.predictHit(other(who));
+    this.busyUntil[who] = this.t + SETTLE;
+    const s = this.strokes[who];
+    if (s) { // the follow-through starts exactly here
+      s.t = this.t;
+      s.p = from;
+    }
+    const ex2 = this.expect;
+    if (ex2) this.strokes[ex2.who] = { kind: ex2.side, slice: false, t: ex2.t, p: ex2.p, from: null };
   }
 
   /** Where and when the receiver meets the ball: after its bounce, when it drops to hip height or passes the baseline. */
@@ -227,7 +282,8 @@ export class Game {
       5,
     );
     if (!hit) return null;
-    return { who, p: hit.p, t: this.t + hit.t };
+    const right = sign * (hit.p[0] - (who === 'player' ? this.player : this.cpu).x); // ball to the right of the body
+    return { who, p: hit.p, t: this.t + hit.t, side: right >= -0.4 ? 'forehand' : 'backhand' };
   }
 
   private rallyTick(h: number, input: Input, ev: GameEvent[]): void {
@@ -235,32 +291,92 @@ export class Game {
     this.moveCpu(h);
     const ex = this.expect;
     for (const sw of input.swings) {
-      if (!ex || ex.who !== 'player' || this.pending) continue;
-      const offset = sw.t - ex.t;
-      if (Math.abs(offset) > WINDOW) {
-        ev.push({ type: 'whiff', timing: offset < 0 ? 'früh' : 'spät' });
+      if (this.pending) continue;
+      const lead = sw.lead ?? 0;
+      const offset = ex?.who === 'player' ? sw.t + lead - ex.t : -Infinity;
+      if (!ex || Math.abs(offset) > WINDOW) {
+        // no ball there: the racket still swings, through the air
+        this.airSwing(sw);
+        if (ex?.who === 'player') ev.push({ type: 'whiff', timing: offset < 0 ? 'früh' : 'spät' });
         continue;
       }
-      this.pending = { swing: sw, offset };
+      const at = this.contactTime(Math.max(this.t, Math.min(ex.t + LATE, Math.max(ex.t - EARLY, sw.t + lead))), ex);
+      this.pending = { swing: sw, offset, at };
+      const p = this.ballIn(at - this.t);
+      this.strokes.player = { kind: ex.side, slice: sw.kind === 'slice', t: at, p, from: this.t };
     }
-    if (ex && this.t >= ex.t) {
+    if (ex?.who === 'cpu') {
+      const s = this.strokes.cpu;
+      if (s && s.from === null && this.t >= ex.t - CPU_SWING && Math.abs(this.cpu.x - ex.p[0]) < 2.2) s.from = this.t;
+    }
+    if (ex && (this.pending ? this.t >= this.pending.at : this.t >= ex.t)) {
       if (ex.who === 'player' && this.pending) {
-        if (Math.abs(ex.p[0] - this.player.x) <= REACH) {
+        if (Math.abs(this.ball.p[0] - this.player.x) <= REACH) {
           this.playerHit(this.pending.swing, this.pending.offset, ev);
           return;
         }
         this.pending = null;
+        this.expect = null;
         ev.push({ type: 'whiff', timing: 'weit' });
+        this.flyBall(h, ev, true);
+        return;
       }
-      if (ex.who === 'cpu' && Math.abs(this.cpu.x - ex.p[0]) <= CPU[this.difficulty].reach) {
-        this.strike('cpu', cpuShot(this.rng, CPU[this.difficulty], this.player.x), false, ev, { speedKmh: 0, kind: this.ball.p[0] < this.cpu.x ? 'forehand' : 'backhand' });
+      if (ex.who === 'cpu' && Math.abs(this.cpu.x - ex.p[0]) <= CPU[this.difficulty].reach + 0.4) {
+        this.strike('cpu', cpuShot(this.rng, CPU[this.difficulty], this.player.x), false, ev, { speedKmh: 0, kind: ex.side });
         const hit = ev[ev.length - 1];
         if (hit?.type === 'hit') hit.speedKmh = Math.round(Math.hypot(this.ball.v[0], this.ball.v[1], this.ball.v[2]) * 3.6);
         return;
       }
-      if (this.t > ex.t + WINDOW) this.expect = null; // missed: the ball runs on
+      if (this.t > ex.t + WINDOW) { // missed: the ball runs on
+        this.expect = null;
+        const s = this.strokes[ex.who];
+        if (s && s.from === null) this.strokes[ex.who] = null;
+      }
     }
     this.flyBall(h, ev, true);
+  }
+
+  /** Ball position s seconds from now. */
+  private ballIn(s: number): V3 {
+    const c: Ball = { p: [...this.ball.p], v: [...this.ball.v], spin: this.ball.spin };
+    for (let left = s; left > 1e-9; left -= DT) step(c, Math.min(DT, left));
+    return c.p;
+  }
+
+  /** Moves the wished contact time towards the ideal one until arm and racket can reach the ball. */
+  private contactTime(at: number, ex: Expect): number {
+    const spot = this.spotFor(ex);
+    for (let k = 0; k < 40; k++) {
+      const p = this.ballIn(at - this.t);
+      const run = RUN * (at - this.t); // where the player will stand by then
+      const d = Math.hypot(spot.x - this.player.x, spot.z - this.player.z);
+      const f = d > run ? run / d : 1;
+      const x = this.player.x + (spot.x - this.player.x) * f + (ex.side === 'forehand' ? 0.17 : 0.1);
+      const z = this.player.z + (spot.z - this.player.z) * f;
+      if (Math.hypot(p[0] - x, p[1] - 1.42, p[2] - z) < 1.04) break;
+      const next = at + Math.sign(ex.t - at) * Math.min(1 / 120, Math.abs(ex.t - at));
+      if (next < this.t || next === at) break;
+      at = next;
+    }
+    return at;
+  }
+
+  /** Where the player stands to hit this ball. */
+  private spotFor(ex: Expect): Pos {
+    return {
+      x: ex.p[0] - (ex.side === 'forehand' ? CONTACT_SIDE.forehand : -CONTACT_SIDE.backhand),
+      z: Math.max(4, Math.min(COURT.halfLength + 2.5, ex.p[2] + CONTACT_FRONT)),
+    };
+  }
+
+  private airSwing(sw: GameSwing): void {
+    const s = this.strokes.player;
+    if (s && s.from !== null && this.t < s.t + 0.25) return; // still swinging
+    const side = this.expect?.who === 'player' ? this.expect.side : sw.side;
+    this.strokes.player = {
+      kind: side, slice: sw.kind === 'slice', t: this.t + 0.12, from: this.t,
+      p: [this.player.x + (side === 'forehand' ? CONTACT_SIDE.forehand : -CONTACT_SIDE.backhand), 1, this.player.z - CONTACT_FRONT],
+    };
   }
 
   private playerHit(sw: GameSwing, offset: number, ev: GameEvent[]): void {
@@ -284,26 +400,40 @@ export class Game {
     this.strike('player', { target: [x, z], speed, spin }, false, ev, { speedKmh: sw.speedKmh, kind: sw.kind, timing });
   }
 
+  /** Runs towards (tx, tz) with limited speed and acceleration. */
+  private runTo(who: Who, pos: Pos, tx: number, tz: number, speed: number, h: number, extra = 0): Pos {
+    const v = this.vel[who];
+    const dx = tx - pos.x;
+    const dz = tz - pos.z;
+    const d = Math.hypot(dx, dz);
+    const want = this.t < this.busyUntil[who] ? 0 : Math.min(speed, Math.sqrt(2 * ACCEL * 0.6 * d)); // brakes in time
+    const k = d > 1e-4 ? want / d : 0;
+    const ax = dx * k + extra - v.x;
+    const az = dz * k - v.z;
+    const a = Math.hypot(ax, az);
+    const s = a > ACCEL * h ? (ACCEL * h) / a : 1;
+    v.x += ax * s;
+    v.z += az * s;
+    return { x: pos.x + v.x * h, z: pos.z + v.z * h };
+  }
+
   private movePlayer(h: number, steer: number): void {
     const ex = this.expect?.who === 'player' ? this.expect : null;
-    const tx = ex ? ex.p[0] - 0.5 : 0;
-    const tz = ex ? Math.max(6, Math.min(COURT.halfLength + 2, ex.p[2])) : BASE_Z;
-    const dx = Math.max(-RUN * h, Math.min(RUN * h, tx - this.player.x)) + steer * STEER * h;
-    const dz = Math.max(-RUN * h, Math.min(RUN * h, tz - this.player.z));
-    this.player = { x: Math.max(-7, Math.min(7, this.player.x + dx)), z: this.player.z + dz };
+    const spot = ex ? this.spotFor(ex) : { x: 0, z: BASE_Z };
+    const tx = spot.x;
+    let tz = spot.z;
+    if (ex && this.t > ex.t) tz = Math.max(tz, this.ball.p[2] + 0.2); // late: give ground, keep the ball in reach
+    const p = this.runTo('player', this.player, tx, tz, RUN, h, steer * STEER);
+    this.player = { x: Math.max(-7, Math.min(7, p.x)), z: p.z };
   }
 
   private moveCpu(h: number): void {
     const p = CPU[this.difficulty];
     if (this.t < this.cpuStart) return;
     const ex = this.expect?.who === 'cpu' ? this.expect : null;
-    const tx = ex ? ex.p[0] + 0.4 : 0;
-    const tz = ex ? Math.min(-6, Math.max(-COURT.halfLength - 2, ex.p[2])) : -BASE_Z;
-    const s = p.speed * h;
-    this.cpu = {
-      x: this.cpu.x + Math.max(-s, Math.min(s, tx - this.cpu.x)),
-      z: this.cpu.z + Math.max(-s, Math.min(s, tz - this.cpu.z)),
-    };
+    const tx = ex ? ex.p[0] + (ex.side === 'forehand' ? CONTACT_SIDE.forehand : -CONTACT_SIDE.backhand) : 0;
+    const tz = ex ? Math.min(-6, Math.max(-COURT.halfLength - 2.5, ex.p[2] - CONTACT_FRONT)) : -BASE_Z;
+    this.cpu = this.runTo('cpu', this.cpu, tx, tz, p.speed, h);
   }
 
   /** Moves the ball; with judge=true applies the rules on bounces. */
@@ -387,14 +517,14 @@ export class Autopilot {
   /** Swings to feed into the next update(dt) call. */
   swings(g: Game, dt: number): GameSwing[] {
     const speedKmh = Math.round(95 + this.rng() * 40);
-    if (g.phase === 'serve' && g.server === 'player' && g.tossAge >= 0.6 - dt && this.served !== g.tossAge - g.t) {
+    if (g.phase === 'serve' && g.server === 'player' && g.tossAge >= 0.42 - dt && this.served !== g.tossAge - g.t) {
       this.served = g.tossAge - g.t;
       return [{ t: g.t - g.tossAge + 0.6, speedKmh, side: 'forehand', kind: 'forehand' }];
     }
     const ex = g.expect;
-    if (g.phase === 'rally' && ex?.who === 'player' && ex !== this.answered && g.t + dt >= ex.t - 0.1) {
+    if (g.phase === 'rally' && ex?.who === 'player' && ex !== this.answered && g.t + dt >= ex.t - 0.16) {
       this.answered = ex;
-      const side: Side = ex.p[0] >= g.player.x ? 'forehand' : 'backhand';
+      const side = ex.side;
       return [{ t: ex.t + (this.rng() - 0.5) * 0.44, speedKmh, side, kind: this.rng() < 0.15 ? 'slice' : side }];
     }
     return [];

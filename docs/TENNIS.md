@@ -55,6 +55,13 @@ Nützliche URL-Parameter: `?demo=1` (Autopilot spielt), `?cam=first|tv`, `?diff=
 Zählweise wie im Tennis: 15/30/40, Einstand, Vorteil, Spiel; ein Satz bis 6 (zwei Spiele Vorsprung, Tiebreak bei 6:6).
 Schwierigkeit `leicht`/`mittel`/`schwer` ändert Laufgeschwindigkeit, Reaktion, Reichweite und Fehlerquote der CPU.
 
+## Schlag und Ballkontakt
+
+- Das Spiel sagt den Treffpunkt voraus. Die Figur läuft so hin, dass der Ball seitlich vor dem Körper liegt, und holt früh aus.
+- Der Schläger wird aus dem Ball berechnet (`gfx/stroke.ts`): Im Kontakt liegt die Mitte der Saiten auf dem Ball, der Ball fliegt genau dort los. Vorhand, beidhändige Rückhand, Slice und Aufschlag haben eigene Wege. Bei tiefen Bällen geht die Figur in die Knie.
+- Tippen oder Leertaste startet den Schwung sofort, der Kontakt folgt nach 0,12 s. Optimal ist der Tipp also kurz bevor der Ball da ist. Auch ohne Ball schwingt der Schläger.
+- Mit dem Thingy führt deine Bewegung den Arm, nur im Kontakt zieht das Spiel den Schläger auf den Ball.
+
 ## Sensor-Mapping
 
 | Thingy | Kanal | im Spiel |
@@ -82,8 +89,8 @@ Thingy ──BLE 100 Hz──▶ thingy.exe ──WebSocket /api/motion──▶
   `court` · `limits` · `physics`
   (Schwerkraft, Luftwiderstand, Magnus/Drall, Absprung, Netz, Bisektion für Zielschläge) · `scoring` · `cpu` · `game`
   (Zustandsmaschine Aufschlag → Rally → Punkt, Autopilot für Demo/Menü) · `rng`.
-- **`games/tennis/src/`**: Browser-Teil – `scene.ts` (Flutlicht-Platz, Schatten, ACES-Tonemapping, Ballspur, 3 Kameras,
-  devicePixelRatio ≤ 2), `hud.ts`, `audio.ts` (WebAudio: Schlag, Aufsprung, Netz, Publikum), `main.ts`.
+- **`games/tennis/src/`**: Browser-Teil – `scene.ts` (Stadion bei Tageslicht mit Himmelsfoto, Schatten, 3 Kameras; auf Handys einfacheres Profil,
+  Auflösung sinkt unter 45 FPS bis 60 %), `gfx/stroke.ts` (Schlägerweg), `gfx/humanoid.ts` (Figur), `hud.ts`, `audio.ts` (WebAudio: Schlag, Aufsprung, Netz, Publikum), `main.ts`.
 - **Kein Bundler:** `tsc` übersetzt nach `games/tennis/dist/js`, `three` (npm, Version fest) wird nach `dist/vendor/three` kopiert
   und per Importmap geladen – das Spiel läuft offline.
 - **Bridge:** `./project tennis build` kopiert `games/tennis/dist` nach `hardware/thingy-bridge/internal/tennisapp/dist`, das per `go:embed` in die

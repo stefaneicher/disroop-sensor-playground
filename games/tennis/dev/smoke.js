@@ -12,7 +12,7 @@ const { values: opts } = parseArgs({
   options: { url: { type: 'string' }, screenshot: { type: 'string' }, 'expect-sim': { type: 'boolean' }, cam: { type: 'string' } },
 });
 const dist = join(dirname(fileURLToPath(import.meta.url)), '..', 'dist');
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png' };
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.webp': 'image/webp' };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function staticServer() {

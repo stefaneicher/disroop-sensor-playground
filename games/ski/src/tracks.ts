@@ -3,11 +3,12 @@
  * of SEG segments per ski; a new segment every STEP metres. Jumps and teleports break the track.
  */
 import * as THREE from 'three';
+import { STANCE } from './skier.ts';
 
 const SEG = 360;
 const STEP = 0.7;
-const HALF_GAP = 0.12; // ski centre to body centre
-const WIDTH = 0.085;
+const HALF_GAP = STANCE;
+const WIDTH = 0.05;
 const LIFE_M = SEG * STEP;
 
 export class SkiTracks {

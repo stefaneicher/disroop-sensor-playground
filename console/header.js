@@ -1,4 +1,5 @@
-// Gemeinsamer Header (Dashboard, Tennis, Ski). Einbindung: header.css + header.js.
+// Der eine Header der Spiele (Tennis, Ski): Marke, Navigation, Spielstand, Steuerung. Einbindung: header.css + header.js.
+// Spielstand (.score) und Steuerungs-Anzeige (.badges) der Seite werden in den Header gehängt, es gibt keine zweite Leiste.
 // Daten: Bridge per /api/stream (SSE), Android per window.__thingyHeader({name, battery}).
 (() => {
   const here = location.pathname;
@@ -15,13 +16,31 @@
   const bar = document.createElement('header');
   bar.id = 'thingy-header';
   bar.classList.toggle('hosted', hosted);
-  bar.innerHTML = `<a class="brand" href="${android ? '#' : links[0][1]}"><img class="logo" src="${root}disroop.png" alt="Disroop"><span><span class="name">Playground</span><br><span class="dev">–</span></span></a>`
-    + `<nav aria-label="Bereiche">${nav}</nav>`
-    + '<div class="st"><span class="pill"><i class="dot"></i><span class="status">Keine Daten</span></span>'
-    + '<span class="pill opt time" title="Zeitpunkt des letzten Messwerts">–</span>'
-    + '<span class="pill opt rssi" title="Signalstärke">▂ –</span><span class="pill bat" title="Akku">🔋 –</span></div>';
+  bar.innerHTML = `<div class="left"><a class="brand" href="${android ? '#' : links[0][1]}"><img class="logo" src="${root}disroop.png" alt="Disroop"><span class="name">Playground</span></a>`
+    + `<nav aria-label="Bereiche">${nav}</nav></div>`
+    + '<div class="mid"></div>'
+    + '<div class="st"><span class="pill link" title="Sensor: keine Daten"><i class="dot"></i></span><span class="pill bat" title="Akku">🔋 –</span>'
+    + '<button type="button" class="tomenu">☰ <span>Menü</span></button></div>';
   const q = (c) => bar.querySelector('.' + c);
-  const mount = () => { document.body.classList.add('has-thingy-header'); document.body.prepend(bar); };
+  const mount = () => {
+    document.body.classList.add('has-thingy-header');
+    document.body.prepend(bar);
+    const top = document.querySelector('#hud .top');
+    const score = top?.querySelector('.score');
+    const badges = top?.querySelector('.badges');
+    if (score) q('mid').append(score);
+    if (badges) q('st').prepend(badges);
+    top?.remove();
+    // während des Spiels: Menüknopf, auf dem Handy Spielstand statt Navigation
+    const menu = document.getElementById('menu');
+    const sync = () => bar.classList.toggle('playing', !!menu?.hidden);
+    if (menu) new MutationObserver(sync).observe(menu, { attributes: true, attributeFilter: ['hidden'] });
+    sync();
+    q('tomenu').onclick = (e) => {
+      e.currentTarget.blur();
+      for (const type of ['keydown', 'keyup']) window.dispatchEvent(new KeyboardEvent(type, { key: 'Escape' }));
+    };
+  };
   if (document.body) mount(); else addEventListener('DOMContentLoaded', mount);
 
   const setBattery = (pct) => {
@@ -30,12 +49,15 @@
     q('bat').classList.add('known');
     q('bat').classList.toggle('low', pct <= 15);
   };
-  const setLink = (on, text) => { bar.classList.toggle('on', !!on); q('status').textContent = text || (on ? 'Verbunden' : 'Keine Daten'); };
+  let device = '';
+  let state = 'keine Daten';
+  const title = () => { q('link').title = `Sensor: ${[state, device].filter(Boolean).join(' · ')}`; };
+  const setLink = (on, text) => { bar.classList.toggle('on', !!on); state = text || (on ? 'verbunden' : 'keine Daten'); title(); };
 
   const prevLink = window.__thingyLink;
   window.__thingyLink = (source, text) => { setLink(!!source, text); if (typeof prevLink === 'function') prevLink(source, text); };
   window.__thingyHeader = (s) => {
-    if (s.name !== undefined) q('dev').textContent = s.name || '–';
+    if (s.name !== undefined) { device = s.name || ''; title(); }
     setBattery(s.battery);
   };
 
@@ -44,10 +66,8 @@
   es.addEventListener('telemetry', (e) => {
     let s; try { s = JSON.parse(e.data); } catch { return; }
     const d = s.device || {};
-    setLink(s.connected, s.connected ? (d.source === 'sim' ? 'Simulator' : 'Verbunden') : 'Keine Daten');
-    q('dev').textContent = [d.name, d.address].filter(Boolean).join(' · ') || '–';
-    if (s.ts) q('time').textContent = new Date(s.ts).toLocaleTimeString('de-CH');
-    if (typeof d.rssi === 'number') q('rssi').textContent = (d.rssi > -60 ? '▂▄▆' : d.rssi > -75 ? '▂▄' : '▂') + ' ' + d.rssi + ' dBm';
+    device = [d.name, d.address, typeof d.rssi === 'number' ? `${d.rssi} dBm` : ''].filter(Boolean).join(' · ');
+    setLink(s.connected, s.connected && d.source === 'sim' ? 'Simulator' : '');
     setBattery(d.battery_pct);
   });
   es.addEventListener('error', () => setLink(false));

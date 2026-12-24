@@ -35,7 +35,7 @@ const PAGES = [
 // Läuft in der Seite: sichtbare Kästen der obersten Ebene paarweise vergleichen.
 const CHECK = `(() => {
   const vis = (e) => { const c = getComputedStyle(e), r = e.getBoundingClientRect(); return c.display !== 'none' && c.visibility !== 'hidden' && +c.opacity > .05 && r.width > 1 && r.height > 1 && (e.textContent.trim() || e.querySelector('img,canvas')); };
-  const sel = ['#thingy-header .brand', '#thingy-header nav', '#thingy-header .st .pill', '.top .score', '.top .badges .badge', '.swing', '.hint', '.msg', '.infobox', '.keys', '#fps'];
+  const sel = ['#thingy-header .brand', '#thingy-header nav', '#thingy-header .st .pill', '#thingy-header .tomenu', '#thingy-header .score', '#thingy-header .badge', '.swing', '.hint', '.msg', '.infobox', '.keys', '#fps'];
   const box = sel.flatMap((s) => [...document.querySelectorAll(s)].filter(vis).map((e) => ({ s, r: e.getBoundingClientRect() })));
   const bad = [];
   const hit = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1;

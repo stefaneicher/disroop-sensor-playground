@@ -82,6 +82,44 @@ test('a timed swing returns the ball; timing picks the direction', () => {
   assert.ok(bhEarly[0] > centre[0] + 1, 'backhand mirrored');
 });
 
+test('early, perfect and late taps meet the ball within reach of arm and racket', () => {
+  let hits = 0;
+  for (const seed of [1, 3, 4, 7, 9, 12]) {
+    for (const off of [-0.2, -0.1, 0, 0.08, 0.15]) {
+      const g = new Game({ firstServer: 'cpu', seed, difficulty: 'mittel' });
+      untilPlayerBall(g);
+      const lead = 0.12;
+      let sent = false;
+      const ev = run(g, 5, (e, gg) => e.some((x) => x.type === 'hit' && x.who === 'player') || gg.phase !== 'rally', (gg) => {
+        if (sent || !gg.expect || gg.t < gg.expect.t + off - lead) return idle;
+        sent = true;
+        return { ...idle, swings: [swingAt(gg.t, { lead, side: gg.expect.side, kind: gg.expect.side })] };
+      });
+      if (!ev.some((e) => e.type === 'hit' && e.who === 'player')) continue;
+      hits++;
+      const s = g.strokes.player!;
+      const d = Math.hypot(s.p[0] - g.player.x, s.p[1] - 1.42, s.p[2] - g.player.z);
+      assert.ok(d < 1.32, `seed ${seed} offset ${off}: ball ${d.toFixed(2)} m from the shoulder`);
+      assert.ok(s.from !== null && s.t - s.from <= 0.36, 'the racket moves right after the tap');
+    }
+  }
+  assert.ok(hits >= 20, `only ${hits} hits`);
+});
+
+test('a tap before the toss throws the ball at once and is not a stroke', () => {
+  const g = new Game({ firstServer: 'player', seed: 3 });
+  g.update(0.1, idle);
+  const ev = g.update(FRAME, { ...idle, swings: [swingAt(g.t, { lead: 0.12 })] });
+  assert.ok(ev.some((e) => e.type === 'toss') && !ev.some((e) => e.type === 'whiff'));
+});
+
+test('a tap without a ball still swings the racket', () => {
+  const g = new Game({ firstServer: 'cpu', seed: 3 });
+  untilPlayerBall(g);
+  g.update(FRAME, { ...idle, swings: [swingAt(g.t, { lead: 0.12 })] });
+  assert.ok(g.strokes.player?.from !== null && g.strokes.player!.t - g.t < 0.13);
+});
+
 test('a swing outside the window is a whiff', () => {
   const g = new Game({ firstServer: 'cpu', seed: 3 });
   untilPlayerBall(g);

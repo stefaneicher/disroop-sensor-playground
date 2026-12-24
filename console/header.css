@@ -1,31 +1,49 @@
-/* Gemeinsamer Header (Dashboard, Tennis, Ski): links Marke, Mitte Navigation, rechts Status. */
+/* Der eine Header der Spiele (Tennis, Ski): links Marke und Navigation, Mitte Spielstand, rechts Steuerung. */
 :root{--hdr-h:56px}
-#thingy-header{position:fixed;top:0;left:0;right:0;height:var(--hdr-h);z-index:1000;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px;padding:0 clamp(10px,2.5vw,28px);background:rgba(17,24,39,.95);color:#f9fafb;font:14px/1.2 system-ui,sans-serif;border-bottom:2px solid #65a30d;box-sizing:border-box}
-#thingy-header .brand{display:flex;gap:10px;align-items:center;min-width:0;color:inherit;text-decoration:none;background:none;border:0;padding:0}
+#thingy-header{position:fixed;top:0;left:0;right:0;height:var(--hdr-h);z-index:1000;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:14px;padding:0 clamp(10px,1.6vw,22px);background:rgba(17,24,39,.95);color:#f9fafb;font:14px/1.2 system-ui,sans-serif;border-bottom:2px solid #65a30d;box-sizing:border-box}
+#thingy-header .left{display:flex;align-items:center;gap:14px;min-width:0}
+#thingy-header .brand{display:flex;gap:10px;align-items:center;color:inherit;text-decoration:none;background:none;border:0;padding:0}
 #thingy-header .logo{width:34px;height:34px;flex:none;display:block}
 #thingy-header .name{font-weight:700;font-size:1.05rem;color:#a3e635}
-#thingy-header .dev{color:#9ca3af;font-size:.75rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#thingy-header nav{display:flex;gap:4px;background:#0b1120;border:1px solid #374151;border-radius:999px;padding:3px}
-#thingy-header nav a{color:#9ca3af;text-decoration:none;padding:5px 14px;border-radius:999px;white-space:nowrap}
+#thingy-header nav{display:flex;gap:2px;background:#0b1120;border:1px solid #374151;border-radius:999px;padding:3px}
+#thingy-header nav a{color:#9ca3af;text-decoration:none;padding:5px 12px;border-radius:999px;white-space:nowrap}
 #thingy-header nav a:hover{color:#f9fafb}
 #thingy-header nav a.on{background:#365314;color:#ecfccb;font-weight:600}
-#thingy-header .st{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap;min-width:0}
-#thingy-header .pill{border:1px solid #374151;border-radius:999px;padding:3px 9px;font-size:.75rem;color:#9ca3af;white-space:nowrap;font-variant-numeric:tabular-nums}
-#thingy-header .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ef4444;margin-right:5px}
-#thingy-header.on .dot{background:#a3e635}
-#thingy-header.on .status{color:#bef264}
+#thingy-header .mid{min-width:0}
+#thingy-header .score{background:none;border:0;padding:0;font-family:ui-monospace,Consolas,monospace;line-height:1.25}
+#thingy-header .score .sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#thingy-header .st{display:flex;gap:8px;justify-content:flex-end;align-items:center;min-width:0}
+#thingy-header .badge{font-size:.72rem;padding:4px 9px;background:none}
+#thingy-header .badge.live{background:var(--lime)}
+#thingy-header .badge.sim{background:var(--teal)}
+#thingy-header .pill{font-size:.75rem;color:#9ca3af;white-space:nowrap;font-variant-numeric:tabular-nums}
+#thingy-header .bat:not(.known){display:none}
 #thingy-header .bat.low{color:#f87171}
+#thingy-header .dot{display:block;width:10px;height:10px;border-radius:50%;background:#ef4444}
+#thingy-header.on .dot{background:#a3e635}
+#thingy-header.hosted .link{display:none}
+#thingy-header .tomenu{display:none;min-height:0;height:36px;padding:0 12px;font-size:.85rem;white-space:nowrap}
+#thingy-header.playing .tomenu{display:block}
 body.has-thingy-header #stage{top:var(--hdr-h)}
-#thingy-header.hosted .st,#thingy-header.hosted .dev{display:none}
-/* Handy: Logo, Menü, Verbindungspunkt. Der Akku erscheint erst, wenn er bekannt ist. */
-@media (max-width:760px){
+@media (max-width:1100px){#thingy-header .name,#thingy-header .badge.cam,#thingy-header .tomenu span{display:none}}
+/* Handy: im Menü die Navigation, während des Spiels an derselben Stelle der Spielstand */
+@media (max-width:760px),(orientation:landscape) and (max-height:520px){
 #thingy-header{grid-template-columns:auto minmax(0,1fr) auto;gap:8px;padding:0 10px}
-#thingy-header .brand>span,#thingy-header .opt,#thingy-header .bat:not(.known){display:none}
-#thingy-header nav{justify-self:center}
 #thingy-header nav a{padding:8px 11px;font-size:.85rem}
-#thingy-header .st{flex-wrap:nowrap;align-items:center}
-#thingy-header .pill{border:0;padding:0}
-#thingy-header .status{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-#thingy-header .dot{width:10px;height:10px;margin:0}
+#thingy-header:not(.playing) .mid,#thingy-header.playing nav,#thingy-header.playing .badges{display:none}
+#thingy-header .tomenu{height:44px;min-width:44px;padding:0 10px}
+#thingy-header .score .sub{font-family:system-ui,sans-serif}
 }
-@media (max-width:400px){#thingy-header nav a{padding:8px 9px;font-size:.8rem}}
+@media (max-width:760px){
+#thingy-header:not(.playing) .badges{display:none}
+#thingy-header:not(.playing){grid-template-columns:minmax(0,1fr) 0 auto}
+#thingy-header:not(.playing) .left{justify-content:space-between}
+}
+@media (max-width:400px){#thingy-header nav a{padding:8px 9px;font-size:.8rem}#thingy-header .score .who{display:none}}
+@media (orientation:landscape) and (max-height:520px){
+:root{--hdr-h:46px}
+#thingy-header nav a{padding:5px 11px}
+#thingy-header .logo{width:28px;height:28px}
+#thingy-header .tomenu{height:40px}
+#thingy-header .score .main,#thingy-header .score .sub{display:inline-block;vertical-align:middle;margin:0 6px}
+}

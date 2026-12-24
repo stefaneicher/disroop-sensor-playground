@@ -1,5 +1,6 @@
 /** Ski: Lauberhorn and Streif downhill, steered by tilting the Thingy:52 (roll = steer, nose down = tuck, shock = jump). */
 import * as THREE from 'three';
+import { skyLight } from '../../tennis/src/gfx/sky.ts';
 import { MotionController } from '../../../input/controller.ts';
 import type { MotionFrame } from '../../../input/motion.ts';
 import { pitchDeg } from '../../../input/quat.ts';
@@ -14,7 +15,8 @@ import { SkierModel } from './skier.ts';
 import { SkiTracks } from './tracks.ts';
 import { SkiSfx } from './sfx.ts';
 import { Track, type CourseDef } from './track.ts';
-import { World } from './world.ts';
+import { loadAssets } from './assets.ts';
+import { SUN, World } from './world.ts';
 
 type Mode = 'menu' | 'cal' | 'ready' | 'run' | 'done' | 'demo' | 'test';
 type CamMode = 'chase' | 'cockpit' | 'tv';
@@ -32,7 +34,7 @@ const renderer = new THREE.WebGLRenderer({ antialias: window.devicePixelRatio < 
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 0.95;
+renderer.toneMappingExposure = 0.96;
 stage.prepend(renderer.domElement);
 const camera = new THREE.PerspectiveCamera(62, 16 / 9, 0.3, 9000);
 
@@ -95,7 +97,10 @@ let courseIdx = Math.max(0, COURSES.findIndex((c) => c.id === params.get('course
 let def: CourseDef = COURSES[courseIdx]!;
 let track = new Track(def);
 let phys: PhysWorld = { track, gates: track.gates() };
-let world = new World(track);
+const assets = await loadAssets(renderer.capabilities.getMaxAnisotropy());
+/** Ambient light and reflections from the same photographed sky, with bright snow below the horizon. */
+const env = skyLight(renderer, SUN.clone().normalize(), assets.sky, 0xdfe8f2);
+let world = new World(track, assets, env);
 const model = new SkierModel();
 world.scene.add(model.root);
 let sk: SkierState = startSkier(track);
@@ -121,15 +126,24 @@ world.scene.add(spray.points);
 const skiTracks = new SkiTracks();
 world.scene.add(skiTracks.mesh);
 
-function buildSpray(): { points: THREE.Points; pos: Float32Array; vel: Float32Array; life: Float32Array; head: number } {
-  const n = 900;
+function buildSpray(): { points: THREE.Points; pos: Float32Array; vel: Float32Array; life: Float32Array; age: Float32Array; head: number } {
+  const n = 1600;
   const pos = new Float32Array(n * 3).fill(-9999);
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  const m = new THREE.PointsMaterial({ map: radialTexture([[0, 1], [0.5, 0.6], [1, 0]]), color: 0xffffff, size: 0.75, transparent: true, opacity: 0.85, depthWrite: false });
+  const age = new Float32Array(n);
+  g.setAttribute('age', new THREE.BufferAttribute(age, 1));
+  const m = new THREE.PointsMaterial({ map: radialTexture([[0, 0.8], [0.35, 0.4], [1, 0]]), color: 0xf4f8ff, size: 1, transparent: true, opacity: 0.3, depthWrite: false });
+  // powder: a fine jet at the edge that spreads into a thin cloud
+  m.onBeforeCompile = (s) => {
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float age;\nvarying float vAge;')
+      .replace('gl_PointSize = size;', 'vAge = age; gl_PointSize = size * (0.1 + 0.95 * age);');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vAge;')
+      .replace('#include <map_particle_fragment>', '#include <map_particle_fragment>\ndiffuseColor.a *= (1.0 - vAge) * (1.6 - 1.1 * vAge);');
+  };
   const points = new THREE.Points(g, m);
   points.frustumCulled = false;
-  return { points, pos, vel: new Float32Array(n * 3), life: new Float32Array(n), head: 0 };
+  return { points, pos, vel: new Float32Array(n * 3), life: new Float32Array(n), age, head: 0 };
 }
 
 // ---- course handling -------------------------------------------------------------
@@ -161,7 +175,7 @@ function loadCourse(i: number): void {
   });
   track = new Track(def);
   phys = { track, gates: track.gates() };
-  world = new World(track);
+  world = new World(track, assets, env);
   warmup = 2.5; // building the new course stalls a few frames
   world.scene.add(model.root, spray.points, skiTracks.mesh);
   buildGhost();
@@ -549,6 +563,8 @@ function rollout(dt: number): void {
 
 const tmp = new THREE.Vector3();
 const fwd = new THREE.Vector3();
+/** Test hook: fixed camera offset from the racer (right, up, forward). */
+let lookFrom: THREE.Vector3 | null = null;
 let pitchSmooth = 0;
 let frameDt = 1 / 60;
 
@@ -573,7 +589,7 @@ function placeSkier(): void {
 function emitSpray(dt: number): void {
   const s = spray;
   const carve = Math.abs(sk.lean) * Math.min(1, sk.v / 25) + Math.abs(sk.psi);
-  const rate = sk.air ? 0 : Math.min(420, carve * sk.v * 12 + sk.v * 1.6);
+  const rate = sk.air ? 0 : Math.min(1100, carve * sk.v * 26 + sk.v * 7);
   const n = Math.floor(rate * dt + Math.random());
   const pos = skierPos();
   const h = track.sampleAt(sk.s).heading + sk.psi;
@@ -581,13 +597,15 @@ function emitSpray(dt: number): void {
   for (let i = 0; i < n; i++) {
     const k = s.head;
     s.head = (s.head + 1) % s.life.length;
-    s.pos[k * 3] = pos.x + Math.cos(h) * side * 0.4;
-    s.pos[k * 3 + 1] = pos.y + 0.1;
-    s.pos[k * 3 + 2] = pos.z + Math.sin(h) * side * 0.4;
-    const out = (1 + Math.random() * 3) * side;
-    s.vel[k * 3] = Math.cos(h) * out - Math.sin(h) * sk.v * 0.25 + (Math.random() - 0.5);
-    s.vel[k * 3 + 1] = 1 + Math.random() * 2.5;
-    s.vel[k * 3 + 2] = Math.sin(h) * out + Math.cos(h) * sk.v * 0.25 + (Math.random() - 0.5);
+    const foot = (i % 2 ? 1 : -1) * 0.18 + side * 0.08;
+    const back = 0.5 + Math.random() * (0.6 + sk.v * dt); // spread over the way of this frame, not in clumps
+    s.pos[k * 3] = pos.x + Math.cos(h) * foot - Math.sin(h) * back;
+    s.pos[k * 3 + 1] = pos.y + 0.04 + track.sampleAt(sk.s).grad * back;
+    s.pos[k * 3 + 2] = pos.z + Math.sin(h) * foot + Math.cos(h) * back;
+    const out = (0.4 + Math.random() * (0.8 + carve * 6)) * side;
+    s.vel[k * 3] = Math.cos(h) * out + Math.sin(h) * sk.v * 0.3 + (Math.random() - 0.5);
+    s.vel[k * 3 + 1] = 0.4 + Math.random() * (1.1 + carve * 3);
+    s.vel[k * 3 + 2] = Math.sin(h) * out - Math.cos(h) * sk.v * 0.3 + (Math.random() - 0.5);
     s.life[k] = 0.7 + Math.random() * 0.5;
   }
   for (let k = 0; k < s.life.length; k++) {
@@ -596,14 +614,17 @@ function emitSpray(dt: number): void {
       continue;
     }
     s.life[k] = s.life[k]! - dt;
+    s.age[k] = Math.max(0, Math.min(1, 1 - s.life[k]! / 1.2));
     s.vel[k * 3 + 1] = s.vel[k * 3 + 1]! - 6 * dt;
     s.pos[k * 3] = s.pos[k * 3]! + s.vel[k * 3]! * dt;
     s.pos[k * 3 + 1] = s.pos[k * 3 + 1]! + s.vel[k * 3 + 1]! * dt;
     s.pos[k * 3 + 2] = s.pos[k * 3 + 2]! + s.vel[k * 3 + 2]! * dt;
   }
   (s.points.geometry.getAttribute('position') as THREE.BufferAttribute).needsUpdate = true;
+  (s.points.geometry.getAttribute('age') as THREE.BufferAttribute).needsUpdate = true;
 }
 
+const camFrom = new THREE.Vector3();
 function updateCamera(dt: number): void {
   const p = track.sampleAt(sk.s);
   const pos = skierPos().clone();
@@ -615,6 +636,7 @@ function updateCamera(dt: number): void {
   const speedK = Math.min(1, sk.v / 40);
   let fov = 58 + 10 * speedK;
   if (camMode === 'chase') {
+    if (camFrom.distanceTo(pos) < 5) camPos.add(pos).sub(camFrom); // rides along: no lag that grows with the speed
     const dist = 5.2 + 1.8 * speedK;
     const target = pos.clone().addScaledVector(fwd, -dist);
     const ground = track.sampleAt(Math.max(0, sk.s - dist)).y;
@@ -638,6 +660,15 @@ function updateCamera(dt: number): void {
     camPos.copy(tvPos);
     camLook.copy(pos);
     fov = 36;
+  }
+  camFrom.copy(pos);
+  if (lookFrom) {
+    camPos.copy(pos).addScaledVector(fwd, lookFrom.z);
+    camPos.x += Math.cos(camYaw) * lookFrom.x;
+    camPos.z += Math.sin(camYaw) * lookFrom.x;
+    camPos.y += lookFrom.y;
+    camLook.copy(pos).y += 0.7;
+    fov = 40;
   }
   if (!Number.isFinite(camPos.x)) camPos.copy(pos);
   camera.position.copy(camPos);
@@ -725,6 +756,7 @@ window.ski = {
   course: (i: number) => loadCourse(i),
   cam: (m: CamMode) => (camMode = m),
   cheer: () => world.cheerAll(),
+  look: (x: number, y: number, z: number) => (lookFrom = new THREE.Vector3(x, y, z)),
   stats: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, scale }),
   link,
 };

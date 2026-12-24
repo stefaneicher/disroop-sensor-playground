@@ -1,10 +1,12 @@
-/** three.js arena: floodlit stadium (stands, crowd, sky), PBR court, articulated players, ball with glow trail, cameras. */
+/** three.js arena: stadium in daylight (stands, crowd, photo sky), PBR court, articulated players, ball with glow trail, cameras. */
 import * as THREE from 'three';
 import { COURT } from './core/court.ts';
 import type { Quat } from '../../../input/quat.ts';
-import type { Side } from '../../../input/swing.ts';
+import { TOUCH } from '../../../input/touch.ts';
+import type { StrokeInfo } from './core/game.ts';
 import { Court, FLOOR_L, FLOOR_W } from './gfx/court.ts';
 import { Humanoid, type Kit } from './gfx/humanoid.ts';
+import { buildSky, skyLight } from './gfx/sky.ts';
 import { Stadium } from './gfx/stadium.ts';
 import { ballTexture, radialTexture } from './gfx/textures.ts';
 
@@ -17,11 +19,18 @@ export interface View {
   ballVisible: boolean;
   player: { x: number; z: number };
   cpu: { x: number; z: number };
+  /** Game clock (s) and what the rackets are doing. */
+  t: number;
+  strokes: { player: StrokeInfo | null; cpu: StrokeInfo | null };
+  /** Who holds the ball before the toss. */
+  holder: 'player' | 'cpu' | null;
   /** Live racket rotation (three.js axes, relative to the neutral pose) or null for the animation. */
   racket: Quat | null;
 }
 
-const TRAIL = 40;
+const TRAIL = 14;
+/** Direction to the sun: afternoon, from behind left. */
+const SUN = new THREE.Vector3(-0.62, 0.72, 0.42).normalize();
 
 const ME: Kit = { shirt: 0x84cc16, shorts: 0x1f2937, skin: 0xe0b48a, hair: 0x3b2a1e, shoes: 0xf9fafb, accent: 0x14532d, cap: true };
 const CPU: Kit = { shirt: 0x2aa5a1, shorts: 0xf9fafb, skin: 0xb98260, hair: 0x15110d, shoes: 0x111827, accent: 0xf9fafb };
@@ -42,8 +51,8 @@ function integratedGpu(): boolean {
 
 function quality(): Quality {
   const p = new URLSearchParams(location.search).get('q');
-  const low = p ? p === 'low' : integratedGpu();
-  return low ? { low, maxDpr: 1, shadow: 1024 } : { low, maxDpr: 2, shadow: 4096 };
+  const low = p ? p === 'low' : TOUCH || integratedGpu(); // phones: every millisecond between tap and picture counts
+  return low ? { low, maxDpr: TOUCH ? 1.5 : 1, shadow: 1024 } : { low, maxDpr: 2, shadow: 4096 };
 }
 
 export class Arena {
@@ -65,6 +74,12 @@ export class Arena {
   private time = 0;
   camera_mode: CameraMode = 'third';
   private readonly q: Quality;
+  /** Render scale 0.6..1, lowered while the device cannot keep up. */
+  private scale = 1;
+  private frameAvg = 1 / 60;
+  private slowFor = 0;
+  private warmup = 2.5;
+  private resize: () => void = () => {};
 
   constructor(parent: HTMLElement) {
     const q = quality();
@@ -74,16 +89,16 @@ export class Arena {
     const r = new THREE.WebGLRenderer({ antialias: !q.low, powerPreference: 'high-performance', preserveDrawingBuffer });
     r.setPixelRatio(Math.min(window.devicePixelRatio, q.maxDpr));
     r.shadowMap.enabled = true;
-    r.shadowMap.type = q.low ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
+    r.shadowMap.type = THREE.PCFShadowMap;
     r.toneMapping = THREE.ACESFilmicToneMapping;
-    r.toneMappingExposure = 1.0;
+    r.toneMappingExposure = 0.85;
     r.outputColorSpace = THREE.SRGBColorSpace;
     parent.prepend(r.domElement);
     this.renderer = r;
 
     const s = this.scene;
-    s.background = new THREE.Color(0x070d18);
-    s.fog = new THREE.Fog(0x0b1424, 55, 150);
+    s.background = new THREE.Color(0xa9c6e4);
+    s.fog = new THREE.Fog(0xb9cfe4, 90, 420);
     this.buildLights();
     this.stadium = new Stadium(FLOOR_W, FLOOR_L);
     s.add(this.stadium.group);
@@ -97,19 +112,19 @@ export class Arena {
     const bt = ballTexture();
     this.ball = new THREE.Mesh(
       new THREE.SphereGeometry(0.045, 32, 20),
-      new THREE.MeshStandardMaterial({ map: bt, color: 0xe8ff4a, roughness: 0.85, emissive: 0x9acd1a, emissiveIntensity: 0.35 }),
+      new THREE.MeshStandardMaterial({ map: bt, color: 0xe8ff4a, roughness: 0.85, emissive: 0x9acd1a, emissiveIntensity: 0.22 }),
     );
     this.ball.castShadow = true;
     s.add(this.ball);
     this.glow = new THREE.Sprite(
-      new THREE.SpriteMaterial({ map: radialTexture([[0, 0.9], [0.4, 0.25], [1, 0]]), color: 0xc6f24a, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }),
+      new THREE.SpriteMaterial({ map: radialTexture([[0, 0.9], [0.4, 0.25], [1, 0]]), color: 0xc6f24a, opacity: 0.12, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }),
     );
-    this.glow.scale.setScalar(0.45);
+    this.glow.scale.setScalar(0.24);
     s.add(this.glow);
 
     const fade = new Float32Array(TRAIL * 3);
     for (let i = 0; i < TRAIL; i++) {
-      const k = (1 - i / TRAIL) ** 2;
+      const k = 0.22 * (1 - i / TRAIL) ** 2; // faint streak like motion blur
       fade.set([0.64 * k, 0.9 * k, 0.2 * k], i * 3);
     }
     this.trailGeo.setAttribute('position', new THREE.BufferAttribute(this.trailPos, 3));
@@ -117,7 +132,7 @@ export class Arena {
     const trail = new THREE.Points(
       this.trailGeo,
       new THREE.PointsMaterial({
-        size: 0.16,
+        size: 0.085,
         map: radialTexture(),
         vertexColors: true,
         blending: THREE.AdditiveBlending,
@@ -136,46 +151,73 @@ export class Arena {
     this.blob.position.y = 0.02;
     s.add(this.blob);
 
-    const resize = () => {
+    const resize = (this.resize = () => {
       const w = parent.clientWidth || window.innerWidth;
       const h = parent.clientHeight || window.innerHeight;
-      r.setPixelRatio(Math.min(window.devicePixelRatio, q.maxDpr));
+      r.setPixelRatio(Math.min(window.devicePixelRatio, q.maxDpr) * this.scale);
       r.setSize(w, h, false);
       this.camera.aspect = w / h;
       this.camera.fov = w / h < 1 ? 70 : 50;
       this.camera.updateProjectionMatrix();
-    };
+    });
     new ResizeObserver(resize).observe(parent);
     resize();
   }
 
   private buildLights(): void {
     const s = this.scene;
-    s.add(new THREE.HemisphereLight(0x9ec9ff, 0x1a2a3a, 0.45));
-    const sun = new THREE.DirectionalLight(0xfff4e6, 1.3);
-    sun.position.set(9, 24, 12);
+    const hemi = new THREE.HemisphereLight(0xcfe2ff, 0x54705c, 1.1); // until the sky photo is there
+    s.add(hemi);
+    new THREE.TextureLoader().load(new URL('ski/assets/sky.webp', document.baseURI).href, (map) => {
+      map.colorSpace = THREE.SRGBColorSpace;
+      map.wrapS = THREE.RepeatWrapping;
+      map.generateMipmaps = false;
+      map.minFilter = THREE.LinearFilter;
+      s.add(buildSky(SUN, map, 0xb9cfe4));
+      s.environment = skyLight(this.renderer, SUN, map, 0x5f7a72);
+      s.environmentIntensity = 0.75;
+      s.remove(hemi);
+    });
+    const sun = new THREE.DirectionalLight(0xfff1dc, 3.2);
+    sun.position.copy(SUN).multiplyScalar(60);
     sun.castShadow = true;
     sun.shadow.mapSize.set(this.q.shadow, this.q.shadow);
     sun.shadow.bias = -0.0004;
     sun.shadow.normalBias = 0.03;
-    Object.assign(sun.shadow.camera, { left: -17, right: 17, top: 26, bottom: -26, near: 1, far: 70 });
+    Object.assign(sun.shadow.camera, { left: -24, right: 24, top: 24, bottom: -24, near: 1, far: 120 });
     s.add(sun);
-    const masts = this.q.low ? ([[-13, -19], [13, 19]] as const) : ([[-13, -19], [13, -19], [-13, 19], [13, 19]] as const);
-    for (const [x, z] of masts) {
-      const sp = new THREE.SpotLight(0xf5f7ff, this.q.low ? 520 : 260, 70, 0.7, 0.7, 1.6);
-      sp.position.set(x, 14, z);
-      sp.target.position.set(0, 0, 0);
-      s.add(sp, sp.target);
-    }
   }
 
-  /** Starts the stroke animation (keyboard play, cpu, or when no live racket pose is available). */
-  swing(who: 'player' | 'cpu', side: Side): void {
-    (who === 'player' ? this.me : this.cpu).strike(side);
+  /** Distance between the middle of the strings and the ball (m), for tests. */
+  racketToBall(who: 'player' | 'cpu'): number {
+    return (who === 'player' ? this.me : this.cpu).racketHead().distanceTo(this.ball.position);
+  }
+
+  private stroke(s: StrokeInfo | null, t: number) {
+    if (!s) return null;
+    const forward = s.from === null ? null : THREE.MathUtils.clamp((t - s.from) / Math.max(0.03, s.t - s.from), 0, 1);
+    return { kind: s.kind, slice: s.slice, since: t - s.t, forward, ball: new THREE.Vector3(...s.p) };
+  }
+
+  /** Drops the resolution after 0.8 s below 45 FPS: a prompt picture feels better than a sharp one. */
+  private adapt(dt: number): void {
+    if (document.hidden || new URLSearchParams(location.search).has('q')) return;
+    if (this.warmup > 0) {
+      this.warmup -= dt;
+      return;
+    }
+    this.frameAvg += (dt - this.frameAvg) * 0.1;
+    this.slowFor = this.frameAvg > 1 / 45 ? this.slowFor + dt : 0;
+    if (this.slowFor > 0.8 && this.scale > 0.6) {
+      this.scale = Math.max(0.6, this.scale - 0.12);
+      this.slowFor = 0;
+      this.resize();
+    }
   }
 
   render(v: View, dt: number): void {
     this.time += dt;
+    this.adapt(dt);
     this.me.root.position.set(v.player.x, 0, v.player.z);
     this.cpu.root.position.set(v.cpu.x, 0, v.cpu.z);
     this.tmpV.set(...v.ball);
@@ -186,6 +228,10 @@ export class Arena {
       if (!this.me.live) this.me.live = this.tmpQ.clone();
       else this.me.live.slerp(this.tmpQ, Math.min(1, dt * 30));
     } else this.me.live = null;
+    this.me.play(this.stroke(v.strokes.player, v.t));
+    this.cpu.play(this.stroke(v.strokes.cpu, v.t));
+    this.me.holding = v.holder === 'player' && !v.racket ? this.tmpV.clone() : null;
+    this.cpu.holding = v.holder === 'cpu' ? this.tmpV.clone() : null;
     this.me.update(dt);
     this.cpu.update(dt);
     this.stadium.update(this.time);
@@ -199,7 +245,7 @@ export class Arena {
     this.glow.position.set(x, y, z);
     this.blob.position.set(x, 0.02, z);
     this.blob.scale.setScalar(1 + y * 0.35);
-    (this.blob.material as THREE.MeshBasicMaterial).opacity = Math.max(0.15, 0.9 - y * 0.18);
+    (this.blob.material as THREE.MeshBasicMaterial).opacity = Math.max(0.06, 0.3 - y * 0.1);
     const tp = this.trailPos;
     const jump = Math.hypot(tp[0]! - x, tp[1]! - y, tp[2]! - z) > 3; // new point / first frame: no streak
     if (jump || !v.ballVisible) {

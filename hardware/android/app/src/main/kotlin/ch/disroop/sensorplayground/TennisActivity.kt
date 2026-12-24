@@ -158,6 +158,7 @@ class TennisActivity : ComponentActivity() {
             "json" -> "application/json"
             "png" -> "image/png"
             "jpg", "jpeg" -> "image/jpeg"
+            "webp" -> "image/webp"
             "svg" -> "image/svg+xml"
             "ico" -> "image/x-icon"
             else -> "application/octet-stream"

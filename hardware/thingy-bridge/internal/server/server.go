@@ -103,7 +103,7 @@ func staticTypes(next http.Handler) http.Handler {
 	types := map[string]string{
 		".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8",
 		".css": "text/css; charset=utf-8", ".html": "text/html; charset=utf-8",
-		".svg": "image/svg+xml", ".json": "application/json", ".webmanifest": "application/manifest+json",
+		".svg": "image/svg+xml", ".json": "application/json", ".webp": "image/webp", ".webmanifest": "application/manifest+json",
 	}
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if t, ok := types[path.Ext(r.URL.Path)]; ok {
