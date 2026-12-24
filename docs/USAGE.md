@@ -8,7 +8,7 @@ Alle Befehle laufen im Repo-Ordner unter **WSL**. Builds und Tests laufen im Dev
 |---|---|
 | `./project help` | Übersicht |
 | `./project image` | Devcontainer-Image `disroop-sensor-playground-dev` neu bauen. Andere Befehle bauen es beim ersten Gebrauch automatisch. |
-| `./project test` | alle Tests: bridge, web, android |
+| `./project test` | alle Tests: repo, bridge, web, tennis, relay, android |
 | `./project build` | `build/thingy.exe`, `build/thingy-linux` und `build/disroop-sensor-playground-debug.apk` |
 | `./project run [args]` | wie `./project bridge run [args]` |
 

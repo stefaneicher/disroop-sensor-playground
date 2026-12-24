@@ -5,8 +5,6 @@ from invoke import task
 
 from ._lib import REPO_URL, ROOT, open_browser, say, sh
 
-DONE, WIP, TODO = "✅", "🔄", "⬜"
-
 
 def doc_titles(docs_dir=ROOT / "docs") -> list[tuple[str, str]]:
     """(relative path, first heading) of README and docs/*.md."""
@@ -20,21 +18,15 @@ def doc_titles(docs_dir=ROOT / "docs") -> list[tuple[str, str]]:
     return result
 
 
-def progress_rows(text: str) -> list[tuple[str, str, str]]:
-    """Milestone rows (nr, title, status emoji) from the PROGRESS.md table."""
-    rows = []
+def open_tasks(text: str) -> list[tuple[str, int]]:
+    """(section, number of open tasks) from TODO.md."""
+    result: list[tuple[str, int]] = []
     for line in text.splitlines():
-        cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
-        if len(cells) >= 3 and cells[0].isdigit():
-            rows.append((cells[0], cells[1].replace("**", ""), cells[2]))
-    return rows
-
-
-def summarize_progress(text: str) -> str:
-    rows = progress_rows(text)
-    counts = " · ".join(f"{icon} {sum(1 for r in rows if r[2] == icon)}" for icon in (DONE, WIP, TODO))
-    open_rows = [f"  {status} {nr:>2} {title}" for nr, title, status in rows if status != DONE]
-    return "\n".join([f"Meilensteine: {counts}", *open_rows])
+        if line.startswith("### "):
+            result.append((line[4:].split(" (")[0].strip(), 0))
+        elif result and line.startswith(("- [ ]", "- [~]")):
+            result[-1] = (result[-1][0], result[-1][1] + 1)
+    return [row for row in result if row[1]]
 
 
 @task(help={"web": "README auf GitHub im Browser öffnen"})
@@ -50,10 +42,10 @@ def docs(c, web=False):
 
 @task
 def status(c):
-    """Projektstand: letzte Commits, offene Meilensteine aus PROGRESS.md, Git-Änderungen."""
+    """Projektstand: letzte Commits, offene Aufgaben aus TODO.md, Git-Änderungen."""
     sh(c, "git --no-pager log --oneline -5", pty=False)
-    progress = ROOT / "PROGRESS.md"
-    if progress.exists():
-        say("\n" + summarize_progress(progress.read_text(encoding="utf-8")))
+    say("\nOffene Aufgaben (TODO.md):")
+    for section, count in open_tasks((ROOT / "TODO.md").read_text(encoding="utf-8")):
+        say(f"  {count:>3}  {section}")
     say("")
     sh(c, "git status --short", pty=False)

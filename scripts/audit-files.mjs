@@ -214,7 +214,7 @@ export function collect(root, { engineering = true } = {}) {
     baseCommit: git(root, 'rev-parse', 'HEAD').trim(),
     trackedCount: tracked.size,
     referenceFilesScanned: corpus.size,
-    ignored: git(root, 'ls-files', '--others', '--ignored', '--exclude-standard', '--directory', '-z').split('\0').filter(Boolean),
+    ignored: git(root, 'ls-files', '--others', '--ignored', '--exclude-standard', '--directory', '-z').split('\0').filter((p) => p && !/^(\.claude|projects)\//.test(p)),
     records, duplicates,
     evidence: engineering ? engineeringEvidence(root) : null,
   };

@@ -1,4 +1,4 @@
-// Handy-Prüfung der veröffentlichten Seite (build/site, siehe scripts/site.sh): Startseite, Tennis und Ski in Handygrössen.
+// Handy-Prüfung der veröffentlichten Seite (build/site, siehe scripts/site.sh): Startseite, Projekt, Motion One, Tennis und Ski in Handygrössen.
 // Fehler, wenn sich Kopfzeile oder Spielanzeigen überlappen, etwas aus dem Bild ragt oder ein Menülink ins Leere zeigt.
 // Aufruf (Repo-Root): node games/tennis/dev/phone-check.js [--shots ordner]
 import { createServer } from 'node:http';
@@ -29,6 +29,8 @@ const base = `http://127.0.0.1:${srv.address().port}${PREFIX}/`;
 const SIZES = [['hoch', 360, 640], ['hoch-gross', 412, 760], ['quer', 740, 360]];
 const PAGES = [
   ['start', '', ''],
+  ['projekt', 'projekt.html', ''],
+  ['motion-one', 'devices/motion-one/media/presentation/', ''],
   ['tennis', 'tennis/static/', 'window.tennis'],
   ['ski', 'tennis/static/ski/?at=1500', 'window.ski'],
 ];
@@ -69,7 +71,7 @@ try {
       const { bad, links, on } = await evalJs(CHECK);
       if (size === 'hoch') {
         for (const l of new Set(links)) if (!(await fetch(l)).ok) bad.push(`toter Menülink ${l.replace(base, '/')}`);
-        if (name !== 'start' && !on?.toLowerCase().includes(name)) bad.push(`falscher Menüpunkt aktiv: ${on}`);
+        if (ready && !on?.toLowerCase().includes(name)) bad.push(`falscher Menüpunkt aktiv: ${on}`);
       }
       console.log(`${bad.length ? 'FAIL' : 'ok  '} ${name} ${size} ${width}×${height}${bad.length ? `: ${bad.join('; ')}` : ''}`);
       failed += bad.length;

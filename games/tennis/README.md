@@ -17,4 +17,4 @@ und Architektur: [docs/TENNIS.md](../../docs/TENNIS.md).
 | `src/` | Browser: Szene, HUD, Audio, `main.ts` |
 | `static/` | `index.html` (Importmap), `style.css`, Logo |
 | `test/` | `node --test` Unit-Tests (`.ts` direkt per Type-Stripping) |
-| `dev/` | `build.js`, `smoke.js` (headless Chromium, Screenshot), `motion-rate.js`, `stats.ts` |
+| `dev/` | `build.js` (Build für Tennis, Ski, Kopfzeile und Handy-Seite), `smoke.js` (headless Chromium, Screenshot), `motion-rate.js`, `stats.ts` |

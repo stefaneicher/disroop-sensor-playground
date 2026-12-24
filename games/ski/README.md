@@ -8,7 +8,7 @@ Abfahrt mit dem Thingy:52 als Lenker. Anleitung, Physik und Strecken: [docs/SKI.
 | `static/` | `index.html`, `ski.css` |
 | `test/` | Unit-Tests |
 
-Steuerung aus [`input/`](../../input/README.md), Kopfzeile aus `console/`. Texturen, `style.css` und den Build (three.js, Smoke) teilt sich Ski mit [`games/tennis/`](../games/tennis/README.md):
+Steuerung aus [`input/`](../../input/README.md), Kopfzeile aus `console/`. Texturen, `style.css` und den Build (three.js, Smoke) teilt sich Ski mit [`games/tennis/`](../tennis/README.md):
 `./project tennis build` legt das Spiel unter `games/tennis/dist/ski/` ab, die Bridge liefert es unter `/ski/` aus.
 
 ## Herkunft der Bilder und Höhendaten (`static/assets/`)

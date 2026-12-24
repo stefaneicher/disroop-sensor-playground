@@ -3,16 +3,16 @@
 ## Devcontainer
 
 Builds und Tests laufen **nur** im Image aus [.devcontainer/Dockerfile](../.devcontainer/Dockerfile). Das Image basiert auf Debian trixie und enthält:
-- Go 1.27.3 + staticcheck + gcc (für `-race`)
+- Go 1.27.3 + staticcheck + gcc (für `-race`) + Unity (Firmware-Tests von Motion One)
 - Node 26.13.0
 - OpenJDK 21
-- Android SDK (platform 36, build-tools 36.1.0)
+- Android SDK (platform 37.1, build-tools 36.1.0)
 - Chromium
 
 So nutzt du das Image:
 - **CLI:** `./project …` startet für jeden Schritt einen Container (`docker run --rm`, Repo unter `/workspace`, eigene UID). Fehlt das Image, baut `./project` es automatisch. Neu bauen: `./project image`.
 - **Caches** liegen im Docker-Volume `disroop-sensor-playground-cache` (`/opt/cache`): Go-Build, Go-Module, Gradle. Leeren mit `docker volume rm disroop-sensor-playground-cache`.
-- **VS Code:** „Reopen in Container“ ([devcontainer.json](../.devcontainer/devcontainer.json)) mit den Extensions Go, Kotlin, Gradle und ESLint.
+- **VS Code:** „Reopen in Container“ ([devcontainer.json](../.devcontainer/devcontainer.json)) mit den Extensions Go, Kotlin und Gradle.
 
 Lokal brauchst du nur WSL2 und Docker. Installiere keine Toolchains lokal.
 
@@ -28,13 +28,14 @@ diesem Ordner, auch im Devcontainer.
 - **Ports & Adapters:** Hardware liegt hinter Interfaces (Go `device.Device`, Android `ThingyConnection`). Die Logik läuft ohne Gerät.
 - **Simulator first:** Jede App hat eine Simulator-Quelle (`source: "sim"`), und jede App hat einen Smoke-Test gegen den Simulator.
 - **Verträge:** [protocol.md](protocol.md), [telemetry.schema.json](telemetry.schema.json) und [hardware/thingy-bridge/shared/chorus.json](../hardware/thingy-bridge/shared/chorus.json) sind verbindlich. Änderst du sie, passt du alle drei Clients an.
-- **Ordner-Besitz:** `scripts/<bereich>.sh` gehört zum jeweiligen Bereich (bridge, web, android).
+- Jeder Bereich hat ein Skript `scripts/<bereich>.sh`, siehe [scripts/](../scripts/README.md).
 
 ## Tests je Bereich
 
 | Bereich | Befehl | Was läuft |
 |---|---|---|
-| alles | `./project test` | bridge → web → tennis → relay → android |
+| alles | `./project test` | repo → bridge → web → tennis → relay → android |
+| Repo | `./project repo test` | tote Links, Shell-Syntax, Zeitkonto der Familienspiele, `./t`, Doku und Firmware-Host-Tests von Motion One |
 | Bridge (Go) | `./project bridge test` | `gofmt -l`, `go vet` + `staticcheck` (Linux **und** `GOOS=windows`), `go test -race ./...`, Build, Smoke |
 | Bridge-Smoke | `./project bridge smoke` | [hardware/thingy-bridge/scripts/smoke.sh](../hardware/thingy-bridge/scripts/smoke.sh): siehe unten |
 | Web-Unit | `./project web unit` | `node --test hardware/thingy-bridge/web/test/` |
@@ -69,7 +70,7 @@ docker run --rm -u "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD":/workspace -v disr
   Das Log liegt in `build/smoke-bridge.log`.
 - **Web** (`hardware/thingy-bridge/web/dev/smoke.js`, Optionen `--url`, `--screenshot`): lädt das Dashboard, wartet auf Live-Werte, bedient Lied und LED und schlägt bei jedem JS-Fehler fehl.
 - **Android** (`SimulatorSmokeTest`): Simulator-Rohbytes → echte Decoder → Reducer → ViewModel-State, auf der JVM.
-- **Hardware:** Diese Tests brauchen einen echten Thingy und laufen nicht in der CI. TODO (in Arbeit): Hardware-Smoke-Test (`tests/hardware/`).
+- **Hardware:** Diese Tests brauchen einen echten Thingy und laufen nicht in der CI, siehe [hardware-smoke.md](hardware-smoke.md).
 
 ## Sensor end-to-end hinzufügen
 
@@ -89,8 +90,8 @@ Beispiel: eine neue Notify-Characteristic `EF68040X`.
 5. **Terminal:** Zeile in `internal/tui/tui.go` (`Render`) + `tui_test.go`.
 6. **Web** (`hardware/thingy-bridge/web`):
    - Wert in `dev/sim.js` erzeugen.
-   - Formatierung und Logik in einem reinen Modul unter `static/js/` mit Test in `test/`.
-   - Element in `static/index.html`, Ausgabe in `view.js`.
+   - Formatierung und Logik in einem reinen Modul unter `src/` mit Test in `test/`.
+   - Element in `static/index.html`, Ausgabe in `view.ts`.
    - Zum Schluss `./project web test`.
 7. **Android** (`hardware/android/protocol`, dann `hardware/android/app`):
    - `ThingyUuids`, Decoder in `ThingyDecoders` + `DecodersTest`
@@ -103,8 +104,10 @@ Beispiel: eine neue Notify-Characteristic `EF68040X`.
 
 ## CI
 
-Geplant: je Bereich ein Workflow `.github/workflows/<bereich>.yml`. Er nutzt dasselbe Devcontainer-Image und ruft `./project <bereich> test` auf. Dazu kommt ein Release mit `thingy.exe` und der APK. TODO: Es existieren noch keine Workflows.
+- **`ci.yml`** läuft bei jedem Push und Pull Request: je Bereich ein Job im Devcontainer-Image, der `./project <bereich> test` aufruft. `bridge` und `android` legen `thingy.exe` und die APK als Artifact ab. Ein Tag `v*` erzeugt daraus ein GitHub-Release.
+- **`pages.yml`** baut bei jedem Push auf `main` die Webseite (`scripts/site.sh`) und bricht bei toten Links ab.
+- **Renovate** schlägt Updates als Pull Request vor.
 
 ## Commits
 
-Commits gehen direkt auf `main`, in kleinen Schritten, mit dem Trailer `Co-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>`. Im Multi-Agent-Betrieb committet nur der Manager.
+Commits gehen direkt auf `main`, in kleinen Schritten. Aufgaben stehen in [TODO.md](../TODO.md), Erledigtes kommt ins [JOURNAL.md](../JOURNAL.md). Im Multi-Agent-Betrieb committet nur der Manager.

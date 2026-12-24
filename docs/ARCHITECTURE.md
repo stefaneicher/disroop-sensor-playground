@@ -1,5 +1,7 @@
 # Architektur
 
+Diese Seite beschreibt den Weg vom Thingy:52 bis zu Dashboard, Spiel und App. Das Warum steht in [MISSION.md](MISSION.md).
+
 ## Überblick
 
 ```mermaid
@@ -98,10 +100,10 @@ Die ganze Logik ist ohne Gerät testbar: Decoder, Store, Session, Player, Server
 
 ## Web-Dashboard
 
-Das Dashboard besteht aus ES-Modulen **ohne Build-Step** (`hardware/thingy-bridge/web/static/js`):
-- Die Logik steckt in reinen, mit `node --test` getesteten Modulen: Reducer `state.js`, `format.js`, `classify.js`, `chart.js`, `ringbuffer.js`, `backoff.js` und weitere.
-- `view.js` und `live-chart.js` sind eine dünne DOM- bzw. Canvas-Schicht.
-- `connection.js` baut die `EventSource` bei Abbruch mit exponentiellem Backoff (0.5–10 s) neu auf.
+Das Dashboard ist TypeScript ohne Bundler: `tsc` übersetzt `hardware/thingy-bridge/web/src` nach `static/js` (nicht im Git):
+- Die Logik steckt in reinen, mit `node --test` getesteten Modulen: Reducer `state.ts`, `format.ts`, `classify.ts`, `series.ts`, `backoff.ts` und weitere.
+- `view.ts` und `time-chart.ts` sind eine dünne DOM- bzw. Canvas-Schicht.
+- `connection.ts` baut die `EventSource` bei Abbruch mit exponentiellem Backoff (0.5–10 s) neu auf.
 - Kommt 3 s lang kein Wert, zeigt das Dashboard „Daten veraltet“.
 
 Details: [hardware/thingy-bridge/web/README.md](../hardware/thingy-bridge/web/README.md).
@@ -143,7 +145,7 @@ WSL2 hat keinen Zugriff auf Bluetooth, und PowerShell kann keine WinRT-BLE-Event
 
 ### Warum ein Devcontainer?
 - Ein Image (`.devcontainer/Dockerfile`) enthält Go, staticcheck, Node, JDK 21, das Android SDK und Chromium.
-- `./project`, VS Code „Reopen in Container“ und die geplante CI nutzen dasselbe Image. Lokal wird nichts installiert, und alle bauen mit denselben Versionen.
+- `./project`, VS Code „Reopen in Container“ und die CI nutzen dasselbe Image. Lokal wird nichts installiert, und alle bauen mit denselben Versionen.
 - Caches (Go-Module, Gradle) liegen im Docker-Volume `disroop-sensor-playground-cache`.
 
 ### Simulator first
@@ -153,5 +155,5 @@ Jede Komponente hat eine Simulator-Quelle: Go `device/sim`, Web `dev/sim.js` + `
 
 - [protocol.md](protocol.md): GATT-Characteristics, Formate, Startsequenz, Lied, NFC-AAR, Bridge-HTTP-API
 - [telemetry.schema.json](telemetry.schema.json): JSON-Schema des Snapshots, Beispiel in [hardware/thingy-bridge/shared/telemetry.example.json](../hardware/thingy-bridge/shared/telemetry.example.json)
-- [hardware/thingy-bridge/shared/chorus.json](../hardware/thingy-bridge/shared/chorus.json): einzige Quelle des Lieds. Bridge, Mock-Server und Android lesen es. Das Dashboard spiegelt nur die Tonhöhen in `static/js/chorus.js`, und `test/chorus.test.js` prüft, dass beide übereinstimmen.
+- [hardware/thingy-bridge/shared/chorus.json](../hardware/thingy-bridge/shared/chorus.json): einzige Quelle des Lieds. Bridge, Mock-Server und Android lesen es. Das Dashboard spiegelt nur die Tonhöhen in `src/chorus.ts`, und `test/chorus.test.ts` prüft, dass beide übereinstimmen.
 - [ENGINEERING.md](ENGINEERING.md): TDD, Clean Code, Smoke-Tests

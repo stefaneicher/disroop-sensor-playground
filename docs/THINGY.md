@@ -17,7 +17,7 @@ Alle Sensorwerte laufen per Bluetooth LE live ins Terminal, in ein Web-Dashboard
 
 ### 2. Tennis
 
-<img src="img/tennis.png" width="640" alt="Tennis: Flutlicht-Platz in 3rd-Person-Ansicht">
+<img src="img/tennis.png" width="640" alt="Tennis: Platz in 3rd-Person-Ansicht">
 
 *Tennis im Browser, der Thingy ist der Schläger: `thingy.exe tennis` (live) oder `thingy.exe tennis --sim`. In der Android-App über „🎾 Tennis“. Mehr in [docs/TENNIS.md](TENNIS.md).*
 
@@ -50,13 +50,13 @@ Das separate Motion-One-Teilprojekt enthält dagegen eigene Firmwareentwürfe.
 - **Lied:** „Highway to Hell“ (Refrain, 24 Noten) über den Thingy-Lautsprecher. Die LED-Farbe folgt der Tonhöhe. Starten und stoppen geht per Taster am Thingy, im Dashboard oder in der App.
 - **NFC:** `thingy.exe nfc` schreibt einen Android Application Record auf den NFC-Tag des Thingy. Hältst du das Handy an den Thingy, öffnet sich die App.
 - **Android-App** `ch.disroop.sensorplayground`: verbindet sich direkt per BLE und zeigt dieselben Werte. Sie hat einen eingebauten Simulator.
-- **Tennis** (`games/tennis/`, eigenes Programm): Tennis-Spiel mit three.js, der Thingy ist der Schläger. Schwung = Schlag, Neigen = laufen. Die Bridge liefert die Bewegung mit 100 Hz per WebSocket und spielt das Spiel unter `/tennis/` aus. Ohne Thingy mit Tastatur oder im Simulator spielbar. Dazu **Ski** (`games/tennis/src/ski/`): Lauberhorn und Streif in 3D, siehe [docs/SKI.md](SKI.md).
+- **Tennis** (`games/tennis/`, eigenes Programm): Tennis-Spiel mit three.js, der Thingy ist der Schläger. Schwung = Schlag, Neigen = laufen. Die Bridge liefert die Bewegung mit 100 Hz per WebSocket und spielt das Spiel unter `/tennis/` aus. Ohne Thingy mit Tastatur oder im Simulator spielbar. Dazu **Ski** (`games/ski/`): Lauberhorn und Streif in 3D, siehe [docs/SKI.md](SKI.md).
 - **Simulator** (`--sim`) für Demos, Tests und CI ohne Hardware.
 - **Alles im Docker-Devcontainer:** Lokal wird ausser Docker nichts installiert.
 
 ## Android-App installieren
 
-1. APK bauen mit `./project android build`. Das ergibt `build/disroop-sensor-playground-debug.apk`. Ein GitHub-Release mit fertiger APK ist geplant, siehe [Releases](https://github.com/stefaneicher/disroop-sensor-playground/releases).
+1. APK bauen mit `./project android build`. Das ergibt `build/disroop-sensor-playground-debug.apk`. Fertige Versionen liegen unter [Releases](https://github.com/stefaneicher/disroop-sensor-playground/releases).
 2. Installieren:
    - **Sideload:** APK aufs Handy kopieren, öffnen und „Unbekannte Apps installieren“ erlauben.
    - **adb (Windows):** `adb install -r build\disroop-sensor-playground-debug.apk`

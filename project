@@ -21,8 +21,9 @@ usage() {
 Usage: ./project <command> [args]
 
   image                 build the devcontainer image (REBUILD=1 forces)
-  test                  run all tests (bridge, web, tennis, relay, android)
+  test                  run all tests (repo, bridge, web, tennis, relay, android)
   build                 build thingy.exe and the Android APK
+  repo test             links, family games, ./t, Motion One docs and firmware (see scripts/repo.sh)
   bridge <cmd> [args]   bridge/terminal/web commands  (see scripts/bridge.sh)
   web <cmd>             dashboard commands            (see scripts/web.sh)
   tennis <cmd>          Tennis game commands   (see scripts/tennis.sh)
@@ -40,11 +41,11 @@ U
 cmd="${1:-help}"; shift || true
 case "$cmd" in
   image)   REBUILD=1 indev true ;;
-  test)    "$ROOT/scripts/bridge.sh" test; "$ROOT/scripts/web.sh" test; "$ROOT/scripts/tennis.sh" test; "$ROOT/scripts/relay.sh" test; "$ROOT/scripts/android.sh" test ;;
+  test)    "$ROOT/scripts/repo.sh" test; "$ROOT/scripts/bridge.sh" test; "$ROOT/scripts/web.sh" test; "$ROOT/scripts/tennis.sh" test; "$ROOT/scripts/relay.sh" test; "$ROOT/scripts/android.sh" test ;;
   build)   "$ROOT/scripts/bridge.sh" build; "$ROOT/scripts/android.sh" build ;;
   run)     "$ROOT/scripts/bridge.sh" run "$@" ;;
   play)    "$ROOT/scripts/bridge.sh" run tennis "$@" ;;
-  bridge|web|tennis|relay|android|video) "$ROOT/scripts/$cmd.sh" "$@" ;;
+  repo|bridge|web|tennis|relay|android|video) "$ROOT/scripts/$cmd.sh" "$@" ;;
   hw)      "$ROOT/hardware/motion-one/docker/hw.sh" "$@" ;;
   help|-h|--help) usage ;;
   *) usage; exit 1 ;;

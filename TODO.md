@@ -5,11 +5,11 @@ Konkrete, offene Aufgaben für das ganze Repo. Ideen ohne Entscheid stehen in [`
 **Regeln**
 - Neue Aufgabe: unten eintragen (`- [ ]`, Bereich in Klammern, kurzer Satz).
 - Erledigt: `- [x]` setzen und das Datum anhängen, Details gehören in `JOURNAL.md`.
-- Der Detailstand je Teilprojekt steht in dessen `RESUME.md`. Hier nur das, was man nicht verlieren darf.
+- Den Detailstand von Motion One führt dessen `PROJECT_STATE.md`. Hier nur das, was man nicht verlieren darf.
 
 ## Offen
 
-### Thingy / Spiele (siehe `RESUME.md`)
+### Thingy / Spiele
 - [ ] (Dashboard) Ausrichtung prüfen: Heading und Pitch-Vorzeichen, dann Würfel, LED-Position und 3D-Modell korrigieren.
 - [x] (NFC) Tag neu schreiben und Tap prüfen — 2026-11-09 gemäss PROGRESS, Meilenstein 11.
 - [ ] (Tennis/Ski) Mit echten Bewegungen live testen, Schwellen nachjustieren.
@@ -32,7 +32,7 @@ Status aller Punkte: **offen**.
 - [x] (Spiele) 21 Familienspiele aus Claude-Artifacts als `games/kids-*` mit `game.json` übernommen — 2026-11-27
 - [x] (Konsole) Startseite `console/kinder/` mit Profilen, Zeitkonto (30 Min. pro Kind, Woche ab Samstag), Eltern-PIN — 2026-11-27
 - [ ] (Test) Startseite auf dem Tablet prüfen (Touch, Vollbild, Warnungen, Abpfiff).
-- [ ] (CI) `tests/kids-zeitkonto.test.mjs` in einen CI-Bereich aufnehmen (z. B. `./project web test`).
+- [x] (CI, 2026-12-24) `tests/kids-zeitkonto.test.mjs` läuft in `./project repo test`.
 - [ ] (Pages) Entscheiden, ob `console/kinder` und `games/kids-*` über Pages laufen sollen; dann Workflow erweitern.
 - [ ] (Android) Kinder-Startseite als Einstieg in der App, Zeitkonto nativ speichern, Spiele nur über die Startseite.
 - [ ] (Flutlicht-Kick) Prototyp-Test Godot + Mixamo (Phase 0 im Zieldesign).
@@ -61,9 +61,9 @@ Stand 2026-12-24: Ski läuft lokal mit simulierten Handys (`./project relay test
 - [ ] (Doku) OPEN-01: Zweckbestimmung bestätigen oder ersetzen (heute angenommen).
 - [ ] (Doku) OPEN-02: Normen beschaffen (kostenpflichtig) und FDA-Leitfäden von Hand laden; `fda.gov` war aus der Sitzung nicht erreichbar.
 - [ ] (Doku) Bedeutung von „SCD“ klären (gelesen als Detailentwurf).
-- [ ] (CI) `python3 hardware/motion-one/regulatory/build_site.py --check` in die CI aufnehmen (prüft Code-Links und Rückverfolgbarkeit).
+- [x] (CI, 2026-12-24) `regulatory/build_site.py --check` läuft in `./project repo test`.
 - [ ] (Firmware) P1-Befunde aus `08_Luecken.md`: Watchdog und Fehlerzustand (GAP-05), Version und UDI (GAP-14), BLE-Sicherheit (GAP-13), ICM-Datenblattabgleich (GAP-12).
-- [ ] (CI) Firmware-Tests und -Build in die CI aufnehmen (GAP-20).
+- [ ] (CI) Firmware-Build in die CI aufnehmen (GAP-20). Host-Tests und Pinchecks laufen seit 2026-12-24 in `./project repo test`.
 - [ ] (Skills) Skills und Agent-Profil aus `09_Skills.md` anlegen, falls gewünscht.
 - [ ] (Prozess) `hardware/motion-one/regulatory/10_Prozessanforderungen.md` mit dem User iterieren (MC/DC, GoogleTest/ZTest, Gherkin, Anforderungssprache), entschieden sind MC/DC, GoogleTest und die Compiler Clang, ARM-GCC, IAR; offen sind Versionen, IAR-Lizenz, Modulumfang (OPEN-10, 11, 13, 14, 15). Nichts umsetzen, bevor entschieden ist.
 - [ ] (Toolchain) Compiler-Matrix mit Warnungen als Fehler, Conan 2 und modernem CMake, siehe `IDEEN.md`.

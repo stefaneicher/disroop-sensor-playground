@@ -1,8 +1,15 @@
 # disroop Playground
 
-**Die Spielkonsole, die KI gebaut hat.** Tennis und Ski laufen im Browser. Gesteuert wird mit Tastatur, Touch oder dem Sensor-Würfel Thingy:52, später auch mit dem Handy und dem eigenen Controller Motion One. Spiele, Bridge, App und der Entwurf des Controllers stammen von KI-Agenten, ein Mensch gibt die Richtung vor.
+**Die Spielkonsole, die KI gebaut hat.** Tennis und Ski laufen im Browser. Gesteuert wird mit Tastatur, Touch oder dem Sensor-Würfel Thingy:52, bald auch mit dem Handy, später mit dem eigenen Controller Motion One. Spiele, Bridge, App und der Entwurf des Controllers stammen von KI-Agenten, ein Mensch gibt die Richtung vor.
 
-<img src="docs/img/ski-streif.png" width="49%" alt="Ski: Streif mit verschneiten Tannen und Netzen"> <img src="docs/img/tennis.png" width="49%" alt="Tennis: Flutlicht-Platz in 3rd-Person-Ansicht">
+<img src="docs/img/ski-streif.png" width="49%" alt="Ski: Streif mit verschneiten Tannen und Netzen"> <img src="docs/img/tennis.png" width="49%" alt="Tennis bei Tageslicht in 3rd-Person-Ansicht">
+
+| Du willst … | Hier entlang |
+|---|---|
+| spielen | [Playground öffnen](https://stefaneicher.github.io/disroop-sensor-playground/) |
+| verstehen, worum es geht | [Projekt von oben nach unten](https://stefaneicher.github.io/disroop-sensor-playground/projekt.html) |
+| Mission, Anforderungen, Nachweise nachlesen | [docs/MISSION.md](docs/MISSION.md) |
+| mitbauen | [Quickstart](#quickstart), dann [Entwicklung](docs/DEVELOPMENT.md) |
 
 ## In einer Minute spielen
 
@@ -13,7 +20,7 @@
 | Stufe | Controller | Stand |
 |---|---|---|
 | 1 | **Tastatur und Touch** | läuft |
-| 2 | **Handy per QR-Code** | geplant, siehe [Konzept](docs/KONZEPT_HANDY_CONTROLLER.md) |
+| 2 | **Handy per QR-Code** | gebaut und simuliert getestet, noch nicht online, siehe [Relay](input/relay/README.md) |
 | 3 | **Thingy:52** über Bluetooth LE, mit [Bridge](docs/THINGY.md) oder [Android-App](docs/THINGY.md#android-app-installieren) | läuft |
 | 4 | **Motion One**, eigener Controller mit Leiterplatte, Firmware und Gehäuse | digitaler Entwurf, nicht gebaut, siehe [Projektstand](hardware/motion-one/management/PROJECT_STATE.md) |
 
@@ -26,7 +33,8 @@ flowchart LR
   E -- WebSocket, 100 Hz --> B[Spiele im Browser<br/>TypeScript, three.js]
   A -- WebView --> B
   K[Tastatur, Touch] --> B
-  H[Handy per QR-Code] -. geplant .-> B
+  H[Handy per QR-Code] -. noch nicht online .-> R[Relay<br/>Go]
+  R -.-> B
   M[Motion One] -. Entwurf .-> E
 ```
 
@@ -61,54 +69,22 @@ Dann im Browser http://localhost:8052 öffnen. `Strg+C` beendet die exe.
 
 Familienspiele unter `games/kids-*`, Startseite mit wöchentlichem Zeitkonto pro Kind unter `console/kinder/`. Lokal starten: `python3 -m http.server` im Repo-Root, dann `http://localhost:8000/console/kinder/` öffnen. Details: [`docs/KONZEPT_KINDER_SPIELPLATZ.md`](docs/KONZEPT_KINDER_SPIELPLATZ.md).
 
-## Projektstruktur
+## Ordner
 
-```
-project                 CLI: ./project <befehl>, ruft scripts/<bereich>.sh auf
-scripts/                bridge.sh, web.sh, tennis.sh, relay.sh, android.sh (Builds und Tests im Devcontainer)
-.devcontainer/          Toolchain-Image (Go, Node, JDK 21, Android SDK, Chromium)
-hardware/thingy-bridge/ Go: thingy.exe (BLE, Decoder, Telemetrie, TUI, HTTP/SSE, Lied, NFC)
-  web/                  Web-Dashboard (TypeScript, kein Bundler), Tests, Mock-Server
-  shared/               chorus.json (Lied), telemetry.example.json (Beispiel-Snapshot)
-input/                  Gemeinsame Steuerung der Spiele: Verbindung, Lage, Kalibrierung, Schwung; Handy als Controller (`pad/`, `relay/`)
-games/ski/              Ski (Lauberhorn, Streif), gebaut zusammen mit Tennis
-console/                Startseite (GitHub Pages), gemeinsame Kopfzeile der Spiele, Kinder-Spielplatz
-games/tennis/           Tennis: eigenes Spiel (TypeScript + three.js, kein Bundler), von der exe unter /tennis/ ausgeliefert
-hardware/android/       Android-App (Kotlin, Compose) + reines Kotlin-Modul :protocol
-docs/                   Protokoll-Vertrag, Schema, Architektur, Anleitungen
-hardware/motion-one/    Eigener Controller „Disroop Motion One“: digitaler Entwurf, nicht hardwarevalidiert
-build/                  Build-Ausgaben (nicht im Git)
-```
+| Ordner | Inhalt |
+|---|---|
+| [`console/`](console/README.md) | Webseite und gemeinsame Kopfzeile der Spiele |
+| [`games/`](games/README.md) | Tennis, Ski, Familienspiele |
+| [`input/`](input/README.md) | Steuerung: macht aus jedem Gerät dieselbe Bewegung, dazu Handy-Seite und Relay |
+| [`hardware/`](hardware/README.md) | Thingy-Bridge (`thingy.exe` mit Dashboard), Android-App, Motion One |
+| [`docs/`](docs/index.md) | Dokumentation von der Mission bis zum Protokoll |
+| [`scripts/`](scripts/README.md), `project` | Bauen und Testen, lokal und in der CI |
+| [`tasks/`](tasks/README.md), `t` | bequeme Befehle für den Alltag |
+| `tests/` | Prüfungen, die zu keinem Programm gehören |
+| [`marketing/video/`](marketing/video/README.md) | Erklärvideo |
+| `.devcontainer/`, `.github/` | Container mit allen Werkzeugen; CI, Agenten-Rollen |
 
-## Motion One: aktueller Stand und Archiv
-
-PCB/Firmware liegen auf r4, das Gehäuse auf r5: digital geprüft, noch nicht gedruckt. Verbindlich ist der
-[Projektstand](hardware/motion-one/management/PROJECT_STATE.md), visuell aufbereitet im
-[aktuellen Überblick](hardware/motion-one/media/presentation/index.html).
-Die [V1-Baseline](hardware/motion-one/releases/V1_BASELINE/VERIFIKATIONSMATRIX.md) und
-der r3-Zwischenbericht bleiben historische Nachweise, keine aktuelle Fertigungsfreigabe.
-
-Das [Dateiaudit](docs/DATEI_AUDIT.html) bewertet Projektpfade, Referenzhinweise und
-bytegleiche Duplikate. Erneut erzeugen: `node scripts/audit-files.mjs`.
-Fehlende Textreferenzen allein rechtfertigen keine Löschung.
-
-Nach Veröffentlichung auf `main` direkt als HTML:
-[Projektüberblick](https://raw.githack.com/stefaneicher/disroop-sensor-playground/main/hardware/motion-one/media/presentation/index.html)
-und [Dateiaudit](https://raw.githack.com/stefaneicher/disroop-sensor-playground/main/docs/DATEI_AUDIT.html).
-
-## Dokumentation
-
-Die Übersicht findest du in [docs/index.md](docs/index.md):
-
-- [Thingy:52: Dashboard, Lied, NFC, Android-App](docs/THINGY.md)
-- [Architektur](docs/ARCHITECTURE.md)
-- [Bedienung](docs/USAGE.md)
-- [Entwicklung](docs/DEVELOPMENT.md)
-- [Troubleshooting](docs/TROUBLESHOOTING.md)
-- [Protokoll-Vertrag](docs/protocol.md)
-- [Tennis](docs/TENNIS.md) und [Ski](docs/SKI.md)
-- [Konzept des Playgrounds](docs/KONZEPT_PLAYGROUND.md)
-- READMEs der Bereiche: [bridge](hardware/thingy-bridge/README.md), [web](hardware/thingy-bridge/web/README.md), [input](input/README.md), [tennis](games/tennis/README.md), [ski](games/ski/README.md), [android](hardware/android/README.md)
+Motion One ist digital geprüft und noch nicht gebaut. Verbindlich ist der [Projektstand](hardware/motion-one/management/PROJECT_STATE.md).
 
 ## Lizenz
 

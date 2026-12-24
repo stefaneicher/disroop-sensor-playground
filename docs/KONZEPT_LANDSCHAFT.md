@@ -1,6 +1,6 @@
 # Systemlandschaft disroop Playground
 
-Status: **Konzept, Umsetzung später** (User, 2026-11-08). Gehört zu [`KONZEPT_PLAYGROUND.md`](KONZEPT_PLAYGROUND.md) und [`KONZEPT_HANDY_CONTROLLER.md`](KONZEPT_HANDY_CONTROLLER.md).
+Status: **teilweise umgesetzt** (Stand 2026-12-24). Relay und Handy-Pad sind gebaut (`input/relay`, `input/pad`), aber noch nicht gehostet. Hosting: Google Cloud Run statt GHCR und eigenem Server. Gehört zu [`KONZEPT_PLAYGROUND.md`](KONZEPT_PLAYGROUND.md) und [`KONZEPT_HANDY_CONTROLLER.md`](KONZEPT_HANDY_CONTROLLER.md).
 
 ## Übersicht
 
@@ -69,7 +69,7 @@ flowchart TB
 1. **Registry:** Das Docker-Image des Relays liegt in GHCR (GitHub Container Registry). Kein weiteres Konto nötig.
 2. **Hosting:** Ein Ort, wo das Relay läuft (Fly.io, Cloud Run oder eigener Server), dazu eine Domain, z. B. `play.disroop.ch`, mit TLS. Ohne `wss://` gibt das Handy keine Sensoren frei.
 3. **Relay-Deploy:** Ein Job in GitHub Actions, der bei einem Push auf `main` das Image baut, nach GHCR schiebt und ausrollt. Das Deploy-Token liegt als Secret in GitHub.
-4. **Betrieb:** Endpunkt `/healthz`, strukturierte Logs und eine kleine Statusanzeige (verbundene Räume und Pads). Am Messetag will man sehen, dass das Relay lebt.
+4. **Betrieb:** Endpunkt `/health`, strukturierte Logs und eine kleine Statusanzeige (verbundene Räume und Pads). Am Messetag will man sehen, dass das Relay lebt.
 
 ### Weitere Lücken
 

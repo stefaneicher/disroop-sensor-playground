@@ -1,24 +1,21 @@
 # Dokumentation
 
-| Dokument | Inhalt |
-|---|---|
-| [../README.md](../README.md) | disroop Playground: spielen, Controller, Zusammenhang, Quickstart |
-| [THINGY.md](THINGY.md) | Thingy:52: Dashboard, Features, Android-Installation, NFC |
-| [../hardware/motion-one/management/PROJECT_STATE.md](../hardware/motion-one/management/PROJECT_STATE.md) | Verbindlicher Motion-One-Stand: Quellenrevisionen, Ergebnisrevisionen und offene Gates |
-| [DATEI_AUDIT.html](DATEI_AUDIT.html) | Suchbares Dateiinventar mit Referenzen, Duplikaten und konservativer Aufräumbewertung |
-| [ARCHITECTURE.md](ARCHITECTURE.md) | Komponenten, Datenfluss, Ports & Adapters, Android-Architektur, Entscheide |
-| [USAGE.md](USAGE.md) | alle `./project`-Befehle, `thingy.exe`-Flags, Dashboard, Lied, LED, NFC, App |
-| [DEVELOPMENT.md](DEVELOPMENT.md) | Devcontainer, TDD, Tests je Bereich, Smoke-Tests, neuen Sensor hinzufügen, CI |
-| [TROUBLESHOOTING.md](TROUBLESHOOTING.md) | Thingy schläft, eine Verbindung, WSL/Bluetooth, Docker, NFC, Android |
-| [protocol.md](protocol.md) | **Vertrag:** GATT-Characteristics, Startsequenz, Lied, NFC-AAR, Bridge-HTTP-API |
-| [telemetry.schema.json](telemetry.schema.json) | **Vertrag:** JSON-Schema des Telemetrie-Snapshots |
-| [TENNIS.md](TENNIS.md) | Tennis: starten, spielen, Sensor-Mapping, Architektur |
-| [KONZEPT_PLAYGROUND.md](KONZEPT_PLAYGROUND.md) | **Konzept:** disroop Playground als Spielkonsole, Ordner alt → neu, Repo-Umbenennung, Präsentation |
-| [KONZEPT_HANDY_CONTROLLER.md](KONZEPT_HANDY_CONTROLLER.md) | Konzept: Handy per QR-Code als Controller (Relay, Stand-Modus) |
-| [KONZEPT_LANDSCHAFT.md](KONZEPT_LANDSCHAFT.md) | Konzept: Systemlandschaft, was fehlt (Relay-Hosting, Deploy, Betrieb) |
-| [ENGINEERING.md](ENGINEERING.md) | Engineering-Regeln (TDD, Clean Code, Simulator first) |
-| [plan.html](plan.html) | ursprünglicher Projektplan (Lavish) |
+Von oben nach unten lesen, bei der Tiefe aufhören, die du brauchst.
 
-Bereichs-READMEs: [bridge](../hardware/thingy-bridge/README.md) · [web](../hardware/thingy-bridge/web/README.md) · [input](../input/README.md) · [tennis](../games/tennis/README.md) · [ski](../games/ski/README.md) · [android](../hardware/android/README.md)
+| Ebene | Frage | Dokument |
+|---|---|---|
+| **1 Warum** | Mission, Ziele, Anforderungen, Nachweise | [MISSION.md](MISSION.md) |
+| **2 Was** | Spielen und bedienen | [Tennis](TENNIS.md) · [Ski](SKI.md) · [Thingy:52](THINGY.md) |
+| **3 Wie** | Bausteine und Datenfluss | [ARCHITECTURE.md](ARCHITECTURE.md) |
+| | **Verträge** zwischen den Bausteinen | [protocol.md](protocol.md) · [telemetry.schema.json](telemetry.schema.json) |
+| **4 Bauen** | Regeln, Container, Tests, CI | [DEVELOPMENT.md](DEVELOPMENT.md) · [ENGINEERING.md](ENGINEERING.md) |
+| | alle Befehle | [USAGE.md](USAGE.md) · [`./t`](../tasks/README.md) |
+| | wenn etwas klemmt | [TROUBLESHOOTING.md](TROUBLESHOOTING.md) |
+| | Test mit echtem Thingy | [hardware-smoke.md](hardware-smoke.md) |
+| **5 Code** | README je Ordner | [console](../console/README.md) · [games](../games/README.md) · [input](../input/README.md) · [hardware](../hardware/README.md) · [scripts](../scripts/README.md) |
 
-Projektstatus: [GOAL.md](../GOAL.md) · [PROGRESS.md](../PROGRESS.md) · [JOURNAL.md](../JOURNAL.md) · [RESUME.md](../RESUME.md)
+**Nachschlagen:** [Messgrössen](MESSGROESSEN.md) · [Sensoren des Thingy:52](sensoren.html) · [Dateiverzeichnis](DATEI_AUDIT.html)
+
+**Konzepte:** [Playground](KONZEPT_PLAYGROUND.md) · [Handy-Controller](KONZEPT_HANDY_CONTROLLER.md) · [Systemlandschaft](KONZEPT_LANDSCHAFT.md) · [Kinder-Spielplatz](KONZEPT_KINDER_SPIELPLATZ.md)
+
+**Stand:** [offene Aufgaben](../TODO.md) · [Ideen](../IDEEN.md) · [Journal](../JOURNAL.md) · [Review 2026-12-24](REVIEW_2026-12-24.md) · [Archiv](archiv/README.md)

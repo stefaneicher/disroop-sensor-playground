@@ -1,5 +1,12 @@
 # Journal
 
+## 2026-12-24 – Review des ganzen Projekts und Aufräumen
+
+- Review aus sieben Rollen in `docs/REVIEW_2026-12-24.md`, Mission, Ziele und Anforderungen neu in `docs/MISSION.md`.
+- Webseite: neue Seite «Projekt» mit fünf Ebenen, gleiche Navigation auf Startseite, Projekt und Motion One. Motion-One-Seite auf r5 nachgeführt.
+- CI: neuer Bereich `repo` prüft tote Links, Familienspiele, `./t`, Doku und Firmware-Host-Tests von Motion One. Bisher lief davon nichts automatisch.
+- GOAL, PROGRESS, RESUME, THREADS und der alte Plan liegen im Archiv `docs/archiv/`.
+
 ## 2026-12-24 – Handy als Controller: Relay, Pad-Seite, QR-Code (lokal)
 
 - Neu `input/relay/` (Go): verbindet Bildschirm und Handy über einen Raum mit 4-stelligem Code, speichert nichts.

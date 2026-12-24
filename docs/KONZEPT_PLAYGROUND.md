@@ -4,12 +4,13 @@ Status: **in Umsetzung** (User, 2026-12-24; Richtung entschieden 2026-11-08).
 
 | Schritt | Stand |
 |---|---|
-| Startseite als Konsole (`index.html`) | umgesetzt 2026-12-24, ohne QR-Code (Handy-Controller fehlt noch) und ohne Kinderspiele (User-Entscheid) |
+| Startseite als Konsole (`console/index.html`) | umgesetzt 2026-12-24, ohne Kinderspiele (User-Entscheid); QR-Code folgt mit dem Hosting des Relays |
 | README nach dem Konsolen-Bild | umgesetzt 2026-12-24, Thingy-Teil liegt in [`THINGY.md`](THINGY.md) |
-| Eigene Domain, Repo umbenennen | offen, braucht den User |
-| Ordner umbauen (Tabelle unten) | offen, nach der Umbenennung |
-| Relay und Handy-Controller | offen, Hosting ist zu entscheiden |
- Weitere Konzepte: [`KONZEPT_HANDY_CONTROLLER.md`](KONZEPT_HANDY_CONTROLLER.md), [`KONZEPT_LANDSCHAFT.md`](KONZEPT_LANDSCHAFT.md).
+| Eigene Domain, Repo umbenennen | zurückgestellt (User, 2026-12-24) |
+| Ordner umbauen (Tabelle unten) | umgesetzt 2026-12-24 |
+| Relay und Handy-Controller | gebaut, liegt unter `input/relay/`; Hosting bei Google Cloud Run offen |
+
+Weitere Konzepte: [`KONZEPT_HANDY_CONTROLLER.md`](KONZEPT_HANDY_CONTROLLER.md), [`KONZEPT_LANDSCHAFT.md`](KONZEPT_LANDSCHAFT.md).
 
 ## Was es ist
 
@@ -35,7 +36,7 @@ Jeder findet sich auf seiner Stufe wieder. Breite Spielfreude vorne, technische 
 | Spielkassetten | `games/*`: je ein Ordner mit `game.json` |
 | Controller | `input/`: Gesten-SDK mit Adaptern (Tastatur, Touch, Handy, Thingy, Motion One, Simulator) |
 | Zubehör / Hardware | `hardware/`: Thingy-Bridge, Android-App, Motion One |
-| Online-Dienst | `relay/`: Handy-Controller und Mehrspieler |
+| Online-Dienst | `input/relay/`: Handy-Controller und Mehrspieler |
 | «Making-of» auf der Packung | `docs/story/`: wie KI-Agenten das gebaut haben |
 
 ## Die Leiter
@@ -52,9 +53,8 @@ Alle Eingabegeräte liefern dieselben Gesten (`tilt`, `swing`, `tuck`, `jump`, `
 ```
 console/     Startseite (Konsole), Spielauswahl aus game.json, Header
 games/       tennis, ski, skicross, kids-*        (je game.json: Name, Gesten, Alter, Spielerzahl)
-input/       Gesten-SDK + Adapter: keyboard, touch, phone, thingy, motion-one, sim
+input/       Gesten-SDK + Adapter: keyboard, touch, phone, thingy, motion-one, sim; relay/ für Handys und Mehrspieler
 hardware/    thingy-bridge (Go), android, motion-one
-relay/       Go-Relay für Handys und Mehrspieler (Docker)
 docs/        Verträge, Anleitungen, Konzepte; docs/story/ = Making-of
 .devcontainer/ .github/ scripts/ tasks/ project t   bleiben im Root (Werkzeuge erwarten das)
 ```
@@ -74,7 +74,7 @@ Hinweis: Ein eigener Ordner `pipeline/` ist nicht sinnvoll. Devcontainer, GitHub
 | `android/` | `hardware/android/` | **Erledigt 2026-12-24**, `applicationId` bleibt (siehe unten) |
 | `devices/motion-one/` | `hardware/motion-one/` | **Erledigt 2026-12-24** |
 | `shared/` | `hardware/thingy-bridge/shared/` | **Erledigt 2026-12-24** |
-| JOURNAL, PROGRESS, RESUME, GOAL | bleiben im Root | Historische Einträge nicht umschreiben |
+| PROGRESS, RESUME, GOAL, THREADS | `docs/archiv/` | **Erledigt 2026-12-24**, abgelöst durch `docs/MISSION.md` und `TODO.md`; JOURNAL bleibt im Root |
 
 **Vorgehen:** Ein Schritt pro Commit, immer mit `git mv` (die Historie bleibt erhalten). Nach jedem Schritt laufen `./project <bereich> test` und die CI grün. Reihenfolge: `input/` → `games/` → `console/` → `hardware/thingy-bridge` und `hardware/android` → `relay/` neu → `hardware/motion-one` zuletzt.
 

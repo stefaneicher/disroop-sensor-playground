@@ -1,6 +1,6 @@
 # hardware/thingy-bridge/web – Web-Dashboard
 
-Das Live-Dashboard für http://localhost:8052 besteht aus HTML, CSS und ES-Modulen **ohne Build-Step** und ohne npm-Abhängigkeiten. `thingy.exe` bettet es per `go:embed` ein ([embed.go](embed.go)).
+Das Live-Dashboard für http://localhost:8052 besteht aus HTML, CSS und TypeScript ohne Bundler. `tsc` übersetzt `src/` nach `static/js/` (nicht im Git). `thingy.exe` bettet es per `go:embed` ein ([embed.go](embed.go)).
 
 ![Dashboard](../../../docs/img/dashboard.png)
 

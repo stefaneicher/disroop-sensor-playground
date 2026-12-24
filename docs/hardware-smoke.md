@@ -45,4 +45,4 @@ Am Ende stoppt das Skript die Bridge, auch bei Abbruch (`trap EXIT`). Zuerst kom
 - `build/nfc-backup.hex`: ursprünglicher NFC-Inhalt (nur mit `--nfc`). Zurückschreiben mit `./project bridge nfc --restore`
 
 ## Ergebnisse
-_wird nach dem ersten echten Lauf ergänzt_
+Meilenstein 10 (November 2026): Terminal, Lied und Web am echten Thingy bestanden. Neuere Läufe hier mit Datum eintragen.

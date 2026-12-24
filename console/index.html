@@ -17,7 +17,7 @@ header{display:flex;justify-content:space-between;align-items:center;gap:16px;pa
 header b{font-size:1.05rem;letter-spacing:-.01em}
 header nav{display:flex;gap:20px;font-size:.92rem;flex-wrap:wrap}
 header nav a{color:var(--mut);text-decoration:none}
-header nav a:hover{color:var(--txt)}
+header nav a:hover,header nav a[aria-current]{color:var(--txt)}
 h1{font-size:clamp(2.1rem,5.4vw,4rem);line-height:1.04;letter-spacing:-.035em;margin:20px 0 14px;max-width:15ch;font-weight:800;text-wrap:balance}
 h2{font-size:clamp(1.5rem,3vw,2.1rem);letter-spacing:-.02em;line-height:1.15;margin:0 0 10px;text-wrap:balance}
 h3{margin:0;font-size:1.12rem}
@@ -92,7 +92,7 @@ footer span{margin-right:auto}
 </style>
 </head>
 <body>
-<header class="wrap"><b>disroop Playground</b><nav><a href="#controller">Controller</a><a href="#haube">Unter der Haube</a><a href="#bau">Making-of</a><a href="https://github.com/stefaneicher/disroop-sensor-playground">Quellcode</a></nav></header>
+<header class="wrap"><b>disroop Playground</b><nav aria-label="Seiten"><a href="./" aria-current="page">Spielen</a><a href="projekt.html">Projekt</a><a href="devices/motion-one/media/presentation/">Motion One</a><a href="https://github.com/stefaneicher/disroop-sensor-playground">Quellcode</a></nav></header>
 
 <main>
 <div class="wrap">
@@ -118,7 +118,7 @@ footer span{margin-right:auto}
 <p class="lead">Jede Stufe bringt mehr Hardware ins Spiel. Die Spiele bleiben dieselben.</p>
 <ol class="leiter">
   <li><h3>Tastatur und Touch</h3><p>Seite öffnen und losspielen, ohne Installation.</p><span class="stand">Läuft</span></li>
-  <li><h3>Handy per QR-Code</h3><p>Code scannen, das Handy kippen und auf dem grossen Bildschirm mitfahren.</p><span class="stand plan">Geplant, Konzept steht</span></li>
+  <li><h3>Handy per QR-Code</h3><p>Code scannen, das Handy kippen und auf dem grossen Bildschirm mitfahren.</p><span class="stand plan">Gebaut, noch nicht online</span></li>
   <li><h3>Thingy:52</h3><p>Sensor-Würfel von Nordic Semiconductor. Er schickt seine Bewegung per Bluetooth an den PC oder an die Android-App.</p><span class="stand">Läuft</span></li>
   <li><img src="devices/motion-one/media/presentation/motion-one.webp" alt="Render des Motion-One-Gehäuses: länglicher Handgriff mit Taster" width="900" height="370" loading="lazy"><h3>Motion One</h3><p>Unser eigener Controller mit Leiterplatte, Firmware und Gehäuse.</p><span class="stand plan">Digitaler Entwurf, noch nicht gebaut</span></li>
 </ol>
@@ -141,12 +141,13 @@ footer span{margin-right:auto}
 <h2>So wurde es gebaut</h2>
 <p class="lead">KI-Agenten haben Spiele, Bridge, App und Controller-Entwurf erstellt, jeder mit einer festen Rolle. Ein Mensch gibt die Richtung vor und entscheidet.</p>
 <dl>
-  <dt>Systems</dt><dd>Anforderungen, Schnittstellen, Budgets</dd>
+  <dt>System</dt><dd>Anforderungen, Schnittstellen, Budgets</dd>
   <dt>Leiterplatte</dt><dd>Schaltplan, Layout, Stückliste</dd>
   <dt>Firmware</dt><dd>Sensorfusion, Bluetooth, Host-Tests</dd>
   <dt>Mechanik</dt><dd>Gehäuse, Kollisions- und Wandprüfung</dd>
   <dt>Doku und Medien</dt><dd>Anleitungen, Renderings, Video</dd>
 </dl>
+<p style="margin-top:24px"><a class="knopf leise" href="projekt.html">Projekt von oben nach unten</a></p>
 </div>
 <ul class="zahlen">
   <li><b>2</b>Spiele: Tennis und Ski mit Lauberhorn und Streif</li>
@@ -162,12 +163,12 @@ footer span{margin-right:auto}
 <div class="firmen" id="firmen"><div class="wrap"><div><h2>Von der Idee zum Gerät</h2><p>Der Playground zeigt, wie weit KI in der Entwicklung heute trägt: bis in Funk, Firmware und Hardware. Wenn du so etwas für dein Unternehmen suchst, sprich mit uns.</p></div><a class="knopf" href="https://disroop.ch">Zu disroop</a></div></div>
 </main>
 
-<footer class="wrap"><span>© disroop Playground</span><a href="devices/motion-one/media/presentation/">Projektstand Motion One</a><a href="devices/motion-one/media/presentation/ZWISCHENBERICHT_2026-11-08_r3.html">Archiv r3</a><a href="docs/DATEI_AUDIT.html">Dateiaudit</a></footer>
+<footer class="wrap"><span>© disroop Playground</span><a href="projekt.html">Projekt</a><a href="devices/motion-one/media/presentation/">Motion One</a><a href="docs/sensoren.html">Sensoren</a><a href="https://github.com/stefaneicher/disroop-sensor-playground/releases">Download</a></footer>
 
 <script>
 const SPIELE = [
   { id: 'ski', name: 'Ski', kurz: 'Lauberhorn und Streif', text: 'Kippen lenkt, Nase runter ist die Hocke, ein Ruck ist der Sprung.', url: 'tennis/static/ski/', demo: '?demo=1&nohint&at=2300' },
-  { id: 'tennis', name: 'Tennis', kurz: 'Flutlicht-Platz', text: 'Ausholen und durchschwingen. Der Sensor ist dein Schläger.', url: 'tennis/static/', demo: '?demo=1&nohint' },
+  { id: 'tennis', name: 'Tennis', kurz: 'Gegen die CPU', text: 'Ausholen und durchschwingen. Der Sensor ist dein Schläger.', url: 'tennis/static/', demo: '?demo=1&nohint' },
 ];
 const $ = (id) => document.getElementById(id);
 let spiel = SPIELE[0], frame = null;

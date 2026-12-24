@@ -9,7 +9,10 @@ OUT="${1:-build/site}"
 rm -rf "$OUT"
 mkdir -p "$OUT"/{tennis,devices/motion-one/media,docs,console,games}
 cp console/index.html "$OUT/"
-cp docs/DATEI_AUDIT.html "$OUT/docs/"
+node scripts/projekt-seite.mjs "$OUT/projekt.html"
+mkdir -p "$OUT/docs/img"
+cp docs/DATEI_AUDIT.html docs/sensoren.html "$OUT/docs/"
+cp docs/img/dashboard.png "$OUT/docs/img/"
 cp -r games/tennis/dist "$OUT/tennis/static"
 cp -r hardware/motion-one/media/presentation "$OUT/devices/motion-one/media/presentation"
 node scripts/kids-catalog.mjs
@@ -17,10 +20,5 @@ cp -r console/kinder "$OUT/console/kinder"
 cp -r games/kids-* "$OUT/games/"
 touch "$OUT/.nojekyll"
 
-# Jeder lokale Link der Startseite muss in der fertigen Seite existieren.
-missing=0
-while read -r ref; do
-  [[ -e "$OUT/$ref" && ( "$ref" != */ || -f "$OUT/${ref}index.html" ) ]] || { echo "Link der Startseite fehlt: $ref" >&2; missing=1; }
-done < <(grep -oE "(href|src|url)(=|: )[\"'][^\"'#\$?]+" "$OUT/index.html" | sed -E "s/^[a-z]+(=|: )[\"']//" | grep -vE '^(https?:|data:|mailto:)' | sort -u)
-[[ $missing == 0 ]] || exit 1
+node scripts/check-links.mjs "$OUT"
 echo "Seite: $OUT ($(find "$OUT" -type f | wc -l) Dateien)"

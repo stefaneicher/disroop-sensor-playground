@@ -42,3 +42,4 @@ hardware/motion-one/management/locks/
 
 # explainer video: clips, frames, models (./project video build); the final mp4 is committed
 marketing/video/build/
+.claude/worktrees/

@@ -22,7 +22,7 @@ Live-Statusmeldung. Bei Widerspruch gilt PROJECT_STATE mit seinen Belegen.
 
 ## Historischer Verlauf
 
-Stand 2026-11-08 06:45 CET. This is the authoritative task resume for Motion One. Read the repo-wide rules and resume hierarchy in [`../../../RESUME.md`](../../../RESUME.md) as well; root RESUME preserves older Thingy:52 context. Also check the repo-wide [`TODO.md`](../../../TODO.md) and [`IDEEN.md`](../../../IDEEN.md) and keep them current; run `git pull --rebase` at session start and push regularly.
+Stand 2026-11-08 06:45 CET. This is the authoritative task resume for Motion One. Read the repo-wide rules and resume hierarchy in [`../../../RESUME.md`](../../../docs/archiv/RESUME.md) as well; root RESUME preserves older Thingy:52 context. Also check the repo-wide [`TODO.md`](../../../TODO.md) and [`IDEEN.md`](../../../IDEEN.md) and keep them current; run `git pull --rebase` at session start and push regularly.
 
 ## Current state
 - §1–§7: project structure, 5 Custom-Agent profiles, 9 Skills, toolchain setup, smoke tests, V1 requirements, architecture and calculated budgets are documented.
@@ -54,7 +54,7 @@ Stand 2026-11-08 06:45 CET. This is the authoritative task resume for Motion One
 2. Review their new handoffs, verify artifacts/reports and resolve discrepancies. Commit/push the integrated design only after this verification.
 3. Assign docs-media engineer §11: use exact approved CAD/board revisions, create assembly/user docs, Blender renderings and marketing handoff.
 4. Manager creates `metrics.json` from verified handoffs, technical report/PDF, `REPRODUCE.md`, `DEMO_RUNBOOK.md`, requirements verification matrix, SHA-256 manifest, then `releases/V1_BASELINE/`.
-5. Update root `README.md` link, `JOURNAL.md`, root `PROGRESS.md`, this Resume, run relevant checks, review diff, commit/push.
+5. Update root `README.md` link, `JOURNAL.md`, `TODO.md`, this Resume, run relevant checks, review diff, commit/push.
 
 ## Regulatory thought experiment (user, 2026-11-08)
 - Assume the firmware is medical device software, IEC 62304 class C (correct standard numbers: IEC 62304, IEC 60601-1, ISO 14971; FDA not "FDI"). Reverse-engineered SRS/SAD/SDD/SOUP/risk/trace/gap docs live in [`../regulatory/README.md`](../regulatory/README.md), HTML in `../regulatory/site/`. Rebuild with `python3 hardware/motion-one/regulatory/build_site.py`; run `--check` after firmware changes. Draft only, not approved, no conformity claimed.

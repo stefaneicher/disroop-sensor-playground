@@ -21,27 +21,29 @@ footer{margin-top:42px;padding-top:18px;border-top:1px solid var(--line);color:v
 </head>
 <body><main>
 <header>
-<span class="badge">QUELLE · Repository-Abgleich vom 13. November 2026 · PARTIAL</span>
+<nav aria-label="Seiten"><a href="../../../../">Spielen</a><a href="../../../../projekt.html">Projekt</a></nav>
+<p style="margin-top:28px"><span class="badge">Stand 24. Dezember 2026 · PARTIAL</span></p>
 <h1>Motion One.<br><span>Entwurf, nicht Freigabe.</span></h1>
 <p class="lead">Ein geplanter Einhand-Motion-Controller mit Thingy-kompatiblem BLE-Profil.
-PCB und Firmware liegen auf r4. Die Mechanikquellen enthalten r5-Änderungen,
-die gespeicherten Mechanik-Prüfergebnisse aber noch nicht.</p>
+Leiterplatte und Firmware liegen auf Revision r4, das Gehäuse auf r5.
+Alles ist digital geprüft, gebaut ist noch nichts.</p>
 <div class="notice"><strong>Keine Fertigungs- oder Betriebsfreigabe.</strong> Hardwaretests sind
-NOT RUN. Es gibt keinen neuen Repository-Nachweis über Bestellung, Druck oder Flashen.
+NOT RUN. Nach letztem dokumentiertem Stand wurde nichts bestellt, gedruckt oder geflasht.
 Alte Renderings, Preise und eingebettete 3D-Modelle sind keine r5-Belege.</div>
 </header>
-<section><h2>Quellenstand ist nicht Ergebnisstand</h2>
+<section><h2>Was vorliegt und was fehlt</h2>
 <div class="tablewrap"><table>
 <thead><tr><th>Bereich</th><th>Was vorliegt</th><th>Was noch fehlt</th></tr></thead>
 <tbody>
-<tr><td>PCB · r4 / Schaltplan r4-C</td><td>Gespeicherter Netzlistenvergleich, ERC- und DRC-Belege; optionale UI-Platine separat.</td><td>DFM, Rotation und Lagerstände vor Bestellung; elektrische Prüfung am Muster.</td></tr>
-<tr><td>Firmware · r4</td><td>69 Host-Tests ohne Fehler und Pinchecks im gespeicherten Log. <small>QUELLE/BERECHNUNG: fw-pinmap-Log vom 09.11.</small></td><td>Kein neuer Build bei diesem Abgleich; SPI, BLE, Aktoren und Flashweg an echter Hardware NOT RUN.</td></tr>
-<tr><td>Mechanik · Quellen r5</td><td>Parameter und Prüfwerkzeuge weiterentwickelt; letzte gespeicherte Kollisions-/Passungsbelege weiterhin r4.</td><td>r5-Neubau, neue Ergebnis-Hashes, Wand-/Spiel-/Kollisionsprüfung und Slice NOT RUN.</td></tr>
+<tr><td>PCB · r4 / Schaltplan r4-C</td><td>Gespeicherter Netzlistenvergleich, ERC- und DRC-Belege; optionale UI-Platine separat.</td><td>Drehung der Bauteile in der Vorschau des Bestückers; elektrische Prüfung am Muster.</td></tr>
+<tr><td>Firmware · r4</td><td>69 Host-Tests ohne Fehler und Pinchecks; sie laufen bei jeder Änderung in der CI.</td><td>SPI, BLE, Aktoren und Flashweg an echter Hardware NOT RUN.</td></tr>
+<tr><td>Mechanik · r5</td><td>Neu gebaut am 24.12.: 0 Kollisionen, Wände mindestens 1,0 mm (eine Stelle am Lippenende 0,78 mm), Druckdaten ohne Warnung. <small>SIMULATION: collision_r5, wall_schnitt_r5, final_checks_r5</small></td><td>Druck, Messung der Toleranzen und Passprobe NOT RUN.</td></tr>
+<tr><td>Beschaffung</td><td>Preise und Lager geprüft am 24.12.: rund 250 USD für 5 und 360 USD für 10 Geräte. <small>ANNAHME, siehe sourcing/ANGEBOTE_V1.md</small></td><td>Verbindliches Total erst nach dem Hochladen beim Bestücker.</td></tr>
 <tr><td>Release · r4-Snapshot</td><td>V1_BASELINE mit Manifest, PDFs, Renderings und bekannten Widersprüchen.</td><td>Keine automatische Aktualisierung auf r5 und keine pauschale Hardwarefreigabe.</td></tr>
 </tbody></table></div></section>
 <section><h2>Die entscheidenden offenen Befunde</h2><div class="grid">
-<article class="card"><small>PARTIAL · GEOMETRIE</small><h3>Wand und Passungen erneut prüfen</h3><p>Die r4-Belege enthalten offene Wandstärken- und Lippenspielbefunde. Neue r5-Sollwerte ersetzen diese Prüfung nicht.</p><p class="muted">SIMULATION: final_checks_r4.json; ANNAHME: aktuelle params.py.</p></article>
-<article class="card"><small>PARTIAL · PROVENIENZ</small><h3>Metadaten und Manifest klären</h3><p>Die r4-Kollisions-Hashes passen zu den zugehörigen STL-Dateien. Der Unterschalen-Hash in explode.json ist dagegen überholt; auch das Baseline-Manifest weist Abweichungen auf. Kopiengleichheit ist keine gültige Nachweiskette.</p><p class="muted">BERECHNUNG: SHA-256-Abgleich durch scripts/audit-files.mjs.</p></article>
+<article class="card"><small>NOT RUN · DRUCK</small><h3>Toleranzen am Druck messen</h3><p>Die r5-Passungen stimmen in der Simulation. Ob Lippe, Nut und Schieber auch gedruckt passen, zeigt erst der Toleranzkörper.</p><p class="muted">SIMULATION: Lippenspiel mindestens 0,257 mm.</p></article>
+<article class="card"><small>PARTIAL · PROVENIENZ</small><h3>Manifest der V1-Baseline klären</h3><p>Das Manifest der historischen V1-Baseline passt nicht zu allen Dateien darin. Es wird nicht nachträglich angepasst, die Ursache ist offen.</p><p class="muted">BERECHNUNG: SHA-256-Abgleich durch scripts/audit-files.mjs.</p></article>
 <article class="card"><small>PARTIAL · DOKUMENTATION</small><h3>Ältere Unterlagen bleiben erkennbar</h3><p>r3-Präsentation, PCB-r3-Bilder, r4-Erweiterungsvorschlag und Fertigungsvergleich bleiben als historische Dokumente zugänglich.</p><p class="muted">Preise, Bestand und Laufzeitrechnungen sind keine aktuellen Angebote oder Messungen.</p></article>
 <article class="card"><small>NOT RUN · MUSTER</small><h3>Digital ist nicht physisch getestet</h3><p>Laden, Temperatur, Passung, Ergonomie, BLE-Latenz und Fallfestigkeit müssen am Muster nachgewiesen werden.</p><p class="muted">Keine neue Messung oder Bestellfreigabe aus diesem Statusabgleich.</p></article>
 </div></section>
@@ -60,6 +62,5 @@ Alte Renderings, Preise und eingebettete 3D-Modelle sind keine r5-Belege.</div>
 <a href="GEHAEUSE_FERTIGUNG_SLS_2026-11-08.html">SLS-Vergleich · 08.11.</a>
 </nav></section>
 <footer>Gestaltung aus der bestehenden Playground-Startseite (Grau/Lime/Teal).
-Statusquelle: management/PROJECT_STATE.md. Dieser Abgleich ändert keine CAD-, PCB- oder Firmwarequellen.
-<a href="../../../../index.html">Zur Startseite</a></footer>
+Statusquelle: management/PROJECT_STATE.md. <a href="../../../../">Zur Startseite</a></footer>
 </main></body></html>

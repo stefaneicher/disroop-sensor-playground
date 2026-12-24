@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Projekt von oben nach unten · disroop Playground</title>
+<meta name="description" content="Mission, Ziele, Anforderungen, Bausteine und Code des disroop Playground, Ebene für Ebene.">
+<style>
+:root{--bg:#111827;--deep:#0b1120;--card:#1f2937;--line:#374151;--b:#a3e635;--c:#2aa5a1;--txt:#f9fafb;--mut:#a7b0be;--warn:#fbbf24}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.55}
+a{color:var(--b)}
+:focus-visible{outline:3px solid var(--b);outline-offset:3px}
+.wrap{max-width:1120px;margin-inline:auto;padding-inline:24px}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px 16px;flex-wrap:wrap;padding-block:22px}
+header .marke{font-weight:700;color:var(--txt);text-decoration:none}
+header nav{display:flex;gap:8px 20px;font-size:.92rem;flex-wrap:wrap}
+header nav a{color:var(--mut);text-decoration:none}
+header nav a:hover,header nav a[aria-current]{color:var(--txt)}
+h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.08;letter-spacing:-.03em;margin:20px 0 14px;max-width:18ch;text-wrap:balance}
+h2{font-size:1.5rem;letter-spacing:-.02em;line-height:1.2;margin:0}
+h3{margin:0;font-size:1.05rem}
+p{margin:0}
+.lead{max-width:60ch;color:var(--mut);font-size:1.1rem}
+.ebenen{list-style:none;margin:36px 0 64px;padding:0}
+.ebene{position:relative;padding:0 0 44px 58px}
+.ebene::before{content:"";position:absolute;left:19px;top:40px;bottom:0;width:2px;background:var(--line)}
+.ebene:last-child::before{display:none}
+.ebene>.nr{position:absolute;left:0;top:-3px;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:800;background:var(--b);color:#132003}
+.ebene>p{color:var(--mut);margin-top:6px;max-width:66ch}
+.raster{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px;margin-top:18px}
+.karte{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.karte p{color:var(--mut);font-size:.95rem;margin-top:4px}
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-top:12px}
+summary{cursor:pointer;padding:14px 18px;list-style:none;display:flex;gap:12px;align-items:baseline}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";color:var(--b);font-weight:800;width:1ch;flex:none}
+details[open]>summary::before{content:"–"}
+summary b{flex:none}
+summary span{color:var(--mut)}
+.innen{padding:0 18px 18px 40px}
+.innen img{display:block;width:100%;max-width:640px;height:auto;border-radius:10px;margin:4px 0 14px}
+.innen ul{margin:8px 0 0;padding-left:18px}
+.innen li{margin:5px 0}
+.tab{overflow-x:auto;border:1px solid var(--line);border-radius:14px;margin-top:18px}
+table{width:100%;border-collapse:collapse;min-width:720px;font-size:.95rem}
+th,td{text-align:left;vertical-align:top;padding:11px 14px;border-bottom:1px solid var(--line)}
+th{background:var(--card);color:var(--mut)}
+tr:last-child td{border-bottom:0}
+td:first-child,td:nth-child(2){white-space:nowrap}
+.s-erfüllt{color:var(--b)}.s-teilweise{color:var(--warn)}.s-offen{color:#fca5a5}
+footer{border-top:1px solid var(--line);padding-block:24px 40px;color:var(--mut);font-size:.9rem}
+@media(max-width:760px){table{min-width:0}thead{display:none}tr{display:grid;grid-template-columns:auto auto 1fr;gap:2px 12px;padding:12px 14px;border-bottom:1px solid var(--line)}tr:last-child{border-bottom:0}td{padding:0;border:0}td:nth-child(2){color:var(--mut)}td:nth-child(4){grid-area:1/3;text-align:right}td:nth-child(3),td:nth-child(5){grid-column:1/-1}td:nth-child(5){color:var(--mut);font-size:.9rem;overflow-wrap:anywhere}}
+@media(max-width:560px){.ebene{padding-left:0}.ebene::before{display:none}.ebene>.nr{position:static;margin-bottom:10px}summary{flex-wrap:wrap}summary span{flex-basis:100%;padding-left:calc(1ch + 12px)}.innen{padding-left:18px}}
+</style>
+</head>
+<body>
+<header class="wrap"><a class="marke" href="./">disroop Playground</a><nav aria-label="Seiten"><a href="./">Spielen</a><a href="projekt.html" aria-current="page">Projekt</a><a href="devices/motion-one/media/presentation/">Motion One</a><a href="https://github.com/stefaneicher/disroop-sensor-playground">Quellcode</a></nav></header>
+<main class="wrap">
+<h1>Das Projekt von oben nach unten</h1>
+<p class="lead">Fünf Ebenen, vom Warum bis zum Code. Lies so weit hinunter, wie es dich interessiert.</p>
+<ol class="ebenen">
+
+<li class="ebene"><span class="nr" aria-hidden="true">1</span><h2>Mission</h2>
+<p>Zeigen, dass KI nicht nur Software baut, sondern bis in die physische Welt reicht. Spiele, Funk, App und ein eigener Controller stammen von KI-Agenten. Ein Mensch gibt die Richtung vor und entscheidet.</p></li>
+
+<li class="ebene"><span class="nr" aria-hidden="true">2</span><h2>Ziele</h2>
+<div class="raster">
+<div class="karte"><h3>Z1 Mitspielen</h3><p>Seite öffnen, sofort spielen.</p></div>
+<div class="karte"><h3>Z2 Bewegung statt Tasten</h3><p>Das Gerät in der Hand steuert das Spiel.</p></div>
+<div class="karte"><h3>Z3 Kette bis zur Hardware</h3><p>Vom Spiel bis zur Leiterplatte ist jede Stufe einsehbar.</p></div>
+<div class="karte"><h3>Z4 Nachvollziehbar gebaut</h3><p>Jeder Schritt ist automatisch geprüft und wiederholbar.</p></div>
+</div></li>
+
+<li class="ebene"><span class="nr" aria-hidden="true">3</span><h2>Anforderungen und Nachweise</h2>
+<p>«Teilweise» heisst: geprüft, aber noch nicht unter echten Bedingungen.</p>
+<div class="tab" tabindex="0" role="region" aria-label="Anforderungen"><!-- ANFORDERUNGEN --></div></li>
+
+<li class="ebene"><span class="nr" aria-hidden="true">4</span><h2>Bausteine</h2>
+<p>Aufklappen zeigt, was drin ist, was dabei herauskommt und wo es weitergeht.</p>
+
+<details open><summary><b>Spiele</b><span>Tennis und Ski</span></summary><div class="innen">
+<img src="tennis/static/vorschau/tennis.webp" alt="Tennis: Spielfigur am Netz bei Tageslicht" width="953" height="536" loading="lazy">
+<ul><li><a href="tennis/static/">Tennis spielen</a> · <a href="tennis/static/?demo=1">Demo ansehen</a> · <a href="https://github.com/stefaneicher/disroop-sensor-playground/blob/main/docs/TENNIS.md">wie es funktioniert</a></li>
+<li><a href="tennis/static/ski/">Ski fahren</a> · <a href="tennis/static/ski/?demo=1&amp;at=2300">Demo ansehen</a> · <a href="https://github.com/stefaneicher/disroop-sensor-playground/blob/main/docs/SKI.md">Strecken und Physik</a></li>
+<li><a href="https://github.com/stefaneicher/disroop-sensor-playground/tree/main/games">Code: games/</a></li></ul></div></details>
+
+<details><summary><b>Eingabe</b><span>macht aus jedem Gerät dieselbe Bewegung</span></summary><div class="innen">
+<p>Tastatur, Finger, Handy oder Sensor-Würfel: Das Spiel sieht immer dasselbe Bewegungsformat.</p>
+<ul><li><a href="https://github.com/stefaneicher/disroop-sensor-playground/blob/main/docs/KONZEPT_HANDY_CONTROLLER.md">Handy als Controller</a>: gebaut und mit simulierten Handys getestet, noch nicht im Internet erreichbar</li>
+<li><a href="https://github.com/stefaneicher/disroop-sensor-playground/tree/main/input">Code: input/</a></li></ul></div></details>
+
+<details><summary><b>Thingy:52</b><span>Sensor-Würfel, PC-Programm und App</span></summary><div class="innen">
+<img src="docs/img/dashboard.png" alt="Dashboard mit Messwerten, Lage und Diagrammen" width="1280" height="2077" loading="lazy">
+<ul><li><a href="docs/sensoren.html">Was jeder Sensor misst</a></li>
+<li><a href="https://github.com/stefaneicher/disroop-sensor-playground/blob/main/docs/THINGY.md">Dashboard, App und Einrichtung</a> · <a href="https://github.com/stefaneicher/disroop-sensor-playground/releases">Download</a></li>
+<li><a href="https://github.com/stefaneicher/disroop-sensor-playground/blob/main/docs/ARCHITECTURE.md">Architektur</a> · <a href="https://github.com/stefaneicher/disroop-sensor-playground/tree/main/hardware">Code: hardware/</a></li></ul></div></details>
+
+<details><summary><b>Motion One</b><span>eigener Controller, digitaler Entwurf</span></summary><div class="innen">
+<img src="devices/motion-one/media/presentation/motion-one.webp" alt="Render des Gehäuses" width="900" height="370" loading="lazy">
+<ul><li><a href="devices/motion-one/media/presentation/">Projektstand mit Belegen</a></li>
+<li><a href="https://github.com/stefaneicher/disroop-sensor-playground/blob/main/hardware/motion-one/management/REQUIREMENTS.md">Anforderungen</a> · <a href="https://github.com/stefaneicher/disroop-sensor-playground/blob/main/hardware/motion-one/adr/README.md">Entscheide</a></li>
+<li><a href="https://github.com/stefaneicher/disroop-sensor-playground/tree/main/hardware/motion-one">Leiterplatte, Firmware, Gehäuse</a></li></ul></div></details>
+
+<details><summary><b>Werkzeuge</b><span>Container, Tests, Auslieferung</span></summary><div class="innen">
+<ul><li><a href="https://github.com/stefaneicher/disroop-sensor-playground/actions">Aktuelle Testläufe</a></li>
+<li><a href="https://github.com/stefaneicher/disroop-sensor-playground/blob/main/docs/DEVELOPMENT.md">Bauen und testen</a> · <a href="https://github.com/stefaneicher/disroop-sensor-playground/blob/main/JOURNAL.md">Journal</a></li></ul></div></details>
+</li>
+
+<li class="ebene"><span class="nr" aria-hidden="true">5</span><h2>Code</h2>
+<p>Jeder Ordner erklärt sich in seiner README.</p>
+<div class="raster">
+<div class="karte"><h3><a href="https://github.com/stefaneicher/disroop-sensor-playground/tree/main/console">console/</a></h3><p>Webseite und Kopfzeile</p></div>
+<div class="karte"><h3><a href="https://github.com/stefaneicher/disroop-sensor-playground/tree/main/games">games/</a></h3><p>die Spiele</p></div>
+<div class="karte"><h3><a href="https://github.com/stefaneicher/disroop-sensor-playground/tree/main/input">input/</a></h3><p>Steuerung und Handy-Relay</p></div>
+<div class="karte"><h3><a href="https://github.com/stefaneicher/disroop-sensor-playground/tree/main/hardware">hardware/</a></h3><p>PC-Programm, App, Motion One</p></div>
+<div class="karte"><h3><a href="https://github.com/stefaneicher/disroop-sensor-playground/tree/main/docs">docs/</a></h3><p>Dokumentation, <a href="docs/DATEI_AUDIT.html">alle Dateien</a></p></div>
+<div class="karte"><h3><a href="https://github.com/stefaneicher/disroop-sensor-playground/tree/main/scripts">scripts/</a></h3><p>Befehle für Bau und Tests</p></div>
+</div></li>
+</ol>
+</main>
+<footer class="wrap">© disroop Playground</footer>
+</body>
+</html>
