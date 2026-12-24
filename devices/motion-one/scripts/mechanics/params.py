@@ -36,6 +36,7 @@ W = 2.0                   # A gemeinsame Wandstaerke (Innenkontur = Aussenkontur
 LIP_D0 = 2.4              # A r5: 1.8 -> 2.4 (Wand Oberschale an Nut >= 1.0 mm, User-Entscheid 2026-11-12); Lippe Aussenkante ab Aussenkontur (Unterschalen-Auflage 0.5..1.2 bleibt als Anlageflaeche)
 LIP_W = 1.2               # Q ADR-0001 Lippenbreite
 LIP_H = 2.0               # Q ADR-0001 Lippenhoehe ueber Trennebene
+LIP_ROOT_Z = -0.53        # A knapp unter der Lippenunterkante -0.5 (nicht deckungsgleich, sonst Netzfehler); Kabelschlitz und Motorkanal enden hier (vorher blieb am Lippenfuss 0.26 mm)
 GROOVE_CLR = 0.30         # A r5: 0.25 -> 0.30 (gemessenes Min war 0.191 bei Soll 0.25; Ziel gemessen >= 0.25); ADR-0001 nennt 0.2; r3 auf 0.25 erhoeht wegen SLS PA12 JLC3DP (+-0.2 mm) und FDM-Eigendruck; Toleranzkoerper MESSUNG NOT RUN
 GROOVE_TOP = 0.2          # A Luft Lippenstirn -> Nutgrund (Anlage nur auf der Trennebene)
 BAND_T = 1.2              # A Nut-Innenwand (lokale Verdickung innen, nur Fuegeband; Nennwand W bleibt 2.0)
@@ -182,5 +183,5 @@ S_STOP = 2.0              # A Bremsweg (Schale + Boden) fuer statische Ersatzlas
 F_SCREW = 150.0           # B M2, Anzugsmoment 0.06 Nm, K 0.2: F = T/(K d) = 0.06/(0.2*0.002)
 
 # --- r4 Nachtrag 2026-11-09 -----------------------------------------------------------------------
-BAT_TABS = dict(xs=(28.3, 45.7), len=5.6, over=0.4, z0=-2.4, z1=-1.0)   # A Halte-Nasen am Akkurahmen: ragen 0.4 mm ueber die Akkukante (Luft 0.1 zur Akku-Oberseite), Beutelzelle gibt nach
+BAT_TABS = dict(xs=(26.3, 45.7), len=5.6, over=0.4, z0=-2.4, z1=-1.0)   # A Halte-Nasen am Akkurahmen: ragen 0.4 mm ueber die Akkukante (Luft 0.1 zur Akku-Oberseite), Beutelzelle gibt nach; r5: vorderes Paar 28.3 -> 26.3 (Motorkanal liess 0.35-mm-Rest)
 J1_RIB = dict(x0=6.0, x1=8.0, hw=6.0)   # A Querrippe unter Board hinter J1: Steckkraft USB-C in die Unterschale (KEINE Kabelzugentlastung)

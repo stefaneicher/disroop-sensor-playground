@@ -37,8 +37,8 @@
     -30
    ],
    "tess_tol_mm": 0.02,
-   "triangles": 29770,
-   "bytes": 1405384,
+   "triangles": 29744,
+   "bytes": 1404384,
    "watertight": true,
    "bodies_watertight": null,
    "bbox_min": [
@@ -51,7 +51,7 @@
     21.74,
     2.0
    ],
-   "sha256": "d8b84506ca8519c6a93feef468f2c2e6427a4b077bd38c2d21e880340f4058d7",
+   "sha256": "f938febad2afc0dd39f7bb570641c336f65a5f4e986354006a543459841bf570",
    "nachbearbeitet": "fix_pinch.py"
   },
   "tastenkappe": {

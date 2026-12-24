@@ -69,7 +69,7 @@ Status aller Punkte: **offen**.
 ### Motion One (siehe `devices/motion-one/management/RESUME.md`)
 - [x] (Firmware) r4-Pinmap integrieren und Host-Build prüfen — gespeicherte Belege vom 2026-11-09, abgeglichen 2026-11-13; kein Hardwaretest.
 - [x] (Mechanik) r5 neu gebaut und digital geprüft — 2026-12-24, siehe `devices/motion-one/management/handoffs/mechanical-engineer/2026-12-24-r5.md`.
-- [ ] (Mechanik) Unterschale: Lippenfuss am Kabelschlitz (0.26 mm) und Motorkabel-Kanal (0.35 mm) verstärken, 5 Überhänge ohne Stütze prüfen.
+- [x] (Mechanik) Unterschale: dünne Stellen verstärkt, Slice ohne Warnung — 2026-12-24.
 - [ ] (Mechanik) Toleranzkörper drucken und messen, danach Gehäuse drucken (User).
 - [ ] (Docs/Media) Vorhandene r4-Drafts und Renderings nach integrierter Revision und Passprobe aktualisieren; nicht als r5 darstellen.
 - [x] (Sourcing) Preise, Lager und Fertigungsdaten geprüft, Uploadpakete neu — 2026-12-24.

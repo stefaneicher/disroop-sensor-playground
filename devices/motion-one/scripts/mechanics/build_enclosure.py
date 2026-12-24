@@ -593,11 +593,11 @@ def bottom_shell(shell, variant):
     cuts.append(cyl(mx, my, mt - ph_, mt + 0.5, pd_))                       # Mulde
     lw, ld = P.MOTOR_LEAD_CH                                                # Litzenkanal -y bis Akkurahmen, dann hoch zum Board
     cuts.append(box(mx - lw / 2, mx + lw / 2, -by - t - 0.2, my, mt - ld, mt + 0.5))
-    cuts.append(box(mx - lw / 2, mx + lw / 2, -by - t - 0.2, -by + 0.3, mt - ld, P.Z_S - 0.013))
+    cuts.append(box(mx - lw / 2, mx + lw / 2, -by - t - 0.2, -by + 0.3, mt - ld, P.LIP_ROOT_Z))   # r5: nur bis unter die Lippe
     for hx, hy in P.H_DOME:
         dx, dy = dev((hx, hy))
         cuts.append(cyl(dx, dy, P.Z_BB - P.H_PILOT[1], 0.3, P.H_PILOT[0]))
-    cuts.append(box(P.CABLE_NOTCH[0], P.CABLE_NOTCH[1], -by - t - 0.3, -by + 0.5, P.Z_BAT + 1.0, 0.5))   # r3 Kabelschlitz Akku -> J2
+    cuts.append(box(P.CABLE_NOTCH[0], P.CABLE_NOTCH[1], -by - t - 0.3, -by + 0.5, P.Z_BAT + 1.0, P.LIP_ROOT_Z))   # r3 Kabelschlitz Akku -> J2; r5: nur bis unter die Lippe (oben Platz zwischen Board und Lippe)
     for sy in (-ly["y"], ly["y"]):
         cuts.append(cyl(ly["x"], sy, -40, ly["z_tunnel"], ly["d"]))
     cuts.append(cq.Solid.makeCylinder(ly["d"] / 2, 2 * ly["y"] + ly["d"], V(ly["x"], -ly["y"] - ly["d"] / 2, ly["z_tunnel"]), V(0, 1, 0)))

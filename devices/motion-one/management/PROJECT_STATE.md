@@ -10,7 +10,7 @@ V1-Baseline bleiben historische Nachweise; ältere Übersichten sind keine neuer
 |---|---|---|---|
 | PCB / Schaltplan | Hauptplatine r4, Schaltplan r4-C; optionale UI-Platine separat | Integration vom 2026-11-09: Netzlistenvergleich MATCH, ERC ohne Fehler, keine offenen Verbindungen; Hauptplatine mit zwei DRC-Warnungen [QUELLE: `electronics/exports/pruefbelege_schaltplan_r4/hierarchy-integration.json`] | PARTIAL: digitale Prüfung, keine Hardware-/Fertigungsfreigabe |
 | Firmware | r4-Pinmap und UI-Erweiterung | 69 Host-Tests ohne Fehler [BERECHNUNG: Summe der acht Testprogramme in `logs/fw-pinmap/unit-tests.log`]; Pinchecks im selben Log; FLASH 161100 B / RAM 37604 B [QUELLE: `logs/fw-pinmap/app-build.log`] | PARTIAL: gespeicherter Build, keine erneute Ausführung bei diesem Abgleich; Hardware NOT RUN |
-| Mechanik | r5, Neubau 2026-12-24 | 0 Kollisionen, Oberschale ≥ 1.0 mm, Lippenspiel min 0.257 mm, alle Druckdateien dicht [SIMULATION: `mechanics/cad/collision_r5.json`, `wall_schnitt_r5.json`, `final_checks_r5.json`]; Details im [Handoff](handoffs/mechanical-engineer/2026-12-24-r5.md) | PARTIAL: Unterschale lokal 0.26/0.35 mm, 5 Überhänge ohne Stütze, Druck und Passprobe NOT RUN |
+| Mechanik | r5, Neubau 2026-12-24 | 0 Kollisionen, Wände ≥ 1.0 mm (Lippenende bei x 68.5: 0.78), Lippenspiel min 0.257 mm, alle Druckdateien dicht [SIMULATION: `mechanics/cad/collision_r5.json`, `wall_schnitt_r5.json`, `final_checks_r5.json`]; Details im [Handoff](handoffs/mechanical-engineer/2026-12-24-r5.md) | PARTIAL: Druck und Passprobe NOT RUN |
 | Anleitungen / Media | r4-Drafts, PDFs und Renderings vorhanden | `docs/assembly/`, `docs/user/`, `media/renders/`; ältere Bilder und eingebettete Modelle stellen keinen r5-Nachweis dar | PARTIAL: nicht am Muster validiert |
 | Release | `releases/V1_BASELINE/` vorhanden | Historischer r4-Snapshot mit Manifest und bekannten Widersprüchen | PARTIAL: unverändert aufbewahren; nicht durch laufende Quellen ersetzen |
 | Beschaffung | Preise, Lager und Fertigungsdaten geprüft 2026-12-24 | Alle Teile lieferbar, Schätzung rund 250 USD für 5 und 360 USD für 10 Geräte (PCBA inkl. Versand und MWST) [QUELLE/ANNAHME: `sourcing/ANGEBOTE_V1.md` Abschnitt 000] | PARTIAL: Rotation in der Bestückervorschau und verbindliches Total erst nach Upload durch den User |
@@ -62,10 +62,10 @@ als r5-Nachweis weiterverwendet werden.
 | Gate | Stand |
 |---|---|
 | r5-CAD, Baugruppen-/Druckexport, Kollisions- und PCB-Körperprüfung | PASS (SIMULATION, 2026-12-24), Hashes in `collision_r5.json` passen zu den STL |
-| Wandstärke und Lippe/Nut | PARTIAL: Oberschale und Spiel erreichen das Ziel (min 1.0 mm / 0.257 mm); Unterschale lokal 0.26 mm am Kabelschlitz und 0.35 mm am Motorkabel-Kanal [SIMULATION: `mechanics/cad/wall_schnitt_r5.json`] |
+| Wandstärke und Lippe/Nut | PASS (SIMULATION): min 1.0 mm, Spiel min 0.257 mm; Ausnahme 0.78 mm auf 0.7 mm Länge am Lippenende neben J5 [`mechanics/cad/wall_schnitt_r5.json`]. Messung am Druck NOT RUN |
 | PCB-Körper / USB-C | PARTIAL: Zählung geklärt (40/40 je STEP-Körper, das verschmolzene STL hat Berührkanten); Steckprobe mit echtem Kabel offen |
 | Schieber / Lichtleiter / Kabel | PARTIAL: r4-Simulationsbelege vorhanden; reale Hebel-/Kabelmaße, Passprobe und Zugentlastung offen |
-| Slicer / FEM | Slice r5 PARTIAL: rc 0, 4.2 h, 75 g PETG, Warnung zu 5 Überhängen der Unterschale. FEM NOT RUN, bleibt gemäss dokumentiertem Entscheid pausiert |
+| Slicer / FEM | Slice r5 PASS (SIMULATION): keine Warnung, 3.9 h, 81 g PETG. FEM NOT RUN, bleibt gemäss dokumentiertem Entscheid pausiert |
 | Hardware, Lade- und Fertigungssicherheit | NOT RUN; weder Druck noch Bestellung oder Flashen durch diese Dokumentation freigegeben |
 | Baseline-Provenienz / Anbieterpakete | PARTIAL: Anbieterpakete neu aus r4-Platinen und r5-Gehäuse erzeugt; Manifestabweichungen an geschützten Artefakten offen, historische Bytes/Manifeste nicht überschreiben |
 

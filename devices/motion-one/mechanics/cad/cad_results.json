@@ -91,17 +91,17 @@
       "print_file": "devices/motion-one/mechanics/print/schieber"
     },
     "unterschale_glatt": {
-      "volume_mm3": 28270.468074247445,
+      "volume_mm3": 28283.87499689723,
       "valid": true,
       "print_bbox": [
         170.27042235788517,
         43.78042774005317,
-        19.079723579782844
+        19.082112982662064
       ],
       "com": [
-        79.10963128695103,
-        -0.004747844519546019,
-        -7.9314019573808565
+        79.08905668519391,
+        -0.01295577920248035,
+        -7.927536413907066
       ],
       "print_flip_about_x": false,
       "print_file": "devices/motion-one/mechanics/print/unterschale_glatt"
@@ -115,7 +115,7 @@
   ],
   "end_ellipse_r_min": 4.437763776155193,
   "chosen_variant": "glatt",
-  "runtime_s": 161.62504053115845,
+  "runtime_s": 101.90983319282532,
   "f08": {
     "batch": false,
     "nproc": 1,
@@ -123,23 +123,23 @@
     "times": [
       [
         "Schale+Fuegeband",
-        1247.26,
-        6
+        918.66,
+        7
       ],
       [
         "Teile fertig",
-        1251.75,
-        6
+        921.66,
+        7
       ],
       [
         "Export STL/3MF/BREP",
-        1313.52,
-        6
+        959.7,
+        7
       ],
       [
         "Baugruppe STEP",
-        1343.87,
-        6
+        978.11,
+        7
       ]
     ]
   }

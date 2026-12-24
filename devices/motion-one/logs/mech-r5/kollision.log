@@ -1,7 +1,7 @@
 {
  "method": "SIMULATION (Netz): manifold3d Schnittvolumen auf STL assembly_stl, Bbox-Vorfilter; Abstand per Punktstichprobe 40000",
- "timestamp": "2026-12-24 10:40:46",
- "runtime_s": 2.2,
+ "timestamp": "2026-12-24 11:25:58",
+ "runtime_s": 1.4,
  "tol_mm3": 0.01,
  "watertight": {
   "oberschale": true,

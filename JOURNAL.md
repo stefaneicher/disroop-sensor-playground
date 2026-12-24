@@ -10,7 +10,7 @@
 ## 2026-12-24 – Motion One: Gehäuse r5 gebaut und geprüft
 
 - Der erste r5-Bau fiel durch: Oberschale in den Platinenhaken, Stirnwände an der Nut nur 0.2–0.6 mm, weil sie der versetzten Lippe nicht folgten. Behoben und neu gebaut.
-- Jetzt 0 Kollisionen, Oberschale ≥ 1.0 mm, Lippenspiel min 0.257 mm, Druckdateien dicht, Slice 4.2 h und 75 g PETG (alles SIMULATION). Offen: Unterschale lokal 0.26 und 0.35 mm, 5 Überhänge ohne Stütze.
+- Jetzt 0 Kollisionen, Wände ≥ 1.0 mm (eine Ausnahme 0.78 mm am Lippenende), Lippenspiel min 0.257 mm, Druckdateien dicht, Slice ohne Warnung auf einer Platte, 3.9 h und 81 g PETG (alles SIMULATION). Druck und Passprobe offen.
 - Upload-Pakete neu (Platinen r4, Gehäuse r5), Anleitungen für beide Platinen. Details: `devices/motion-one/management/handoffs/mechanical-engineer/2026-12-24-r5.md`.
 
 ## 2026-12-24 – Motion One: Preise, Lager und Fertigungsdaten vor Bestellung
