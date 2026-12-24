@@ -38,7 +38,7 @@ Status aller Punkte: **offen**.
 - [ ] (Flutlicht-Kick) Prototyp-Test Godot + Mixamo (Phase 0 im Zieldesign).
 
 ### Handy-Controller per QR-Code (User, 2026-11-08, Konzept: [`docs/KONZEPT_HANDY_CONTROLLER.md`](docs/KONZEPT_HANDY_CONTROLLER.md))
-Status aller Punkte: **offen**.
+Begonnen 2026-12-24: Umrechnung Handysensoren → `MotionFrame` in `input/phone.ts` mit Unit-Tests. Noch kein Handy angeschlossen, der Rest ist offen.
 - [ ] (Pad) Pad-Seite `/pad`: Sensor-Freigabe per Tipp (iOS), Querformat, `deviceorientation`/`devicemotion` → `MotionFrame`, Touch = Taster, Vibration als Feedback.
 - [ ] (Relay) Kleines Go-Relay im Docker-Image: Räume mit Code, wss, Pad → Bildschirm, Ablauf nach Inaktivität, Tests mit Fake-Pads.
 - [ ] (Spiele) `MotionLink` um Quelle `phone` und Relay-Modus erweitern, Header-Badge «Handy».
