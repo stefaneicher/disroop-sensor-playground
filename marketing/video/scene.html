@@ -1,8 +1,8 @@
 <!doctype html><html><head><meta charset="utf-8">
 <!-- Video scenes for marketing/video (rendered frame by frame by rec.py via window.renderAt(t, D)).
-     ?mode=explode  Motion One exploded view (STL from devices/motion-one/mechanics/assembly_stl)
+     ?mode=explode  Motion One exploded view (STL from hardware/motion-one/mechanics/assembly_stl)
      ?mode=pcb      board r3, components coloured by height
-     ?mode=bom      BOM table from devices/motion-one/sourcing/BOM_V1.md (build/bom.json, see bom.py) -->
+     ?mode=bom      BOM table from hardware/motion-one/sourcing/BOM_V1.md (build/bom.json, see bom.py) -->
 <style>
 html,body{margin:0;height:100%;background:#05090b;overflow:hidden;font-family:Inter,system-ui,sans-serif}
 canvas{display:block}
@@ -58,7 +58,7 @@ if(mode==='bom'){
   const d2=new T.DirectionalLight(0x40e0d0,1.4);d2.position.set(-300,200,-100);S.add(d2);
   // grid floor
   const g=new T.GridHelper(1200,60,0x16403c,0x0d2422);g.rotation.x=Math.PI/2;g.position.z=-90;S.add(g);
-  const L=new STLLoader(); const load=f=>new Promise(r=>L.load('/devices/motion-one/mechanics/assembly_stl/'+f,r));
+  const L=new STLLoader(); const load=f=>new Promise(r=>L.load('/hardware/motion-one/mechanics/assembly_stl/'+f,r));
   const parts=mode==='pcb'?[['pcb_r3','',0x1f9d55,0,[0,0,0]]]:[
     ['oberschale',TX.top,0xd8dee2,1,[0,0,30]],['unterschale_glatt',TX.bot,0x9fb4b8,1,[0,0,-30]],
     ['tastenkappe',TX.cap,0xf59e0b,0,[0,0,55]],['lichtleiter',TX.lg,0xe5e7eb,0,[0,0,50]],

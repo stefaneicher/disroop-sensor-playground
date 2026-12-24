@@ -1,5 +1,11 @@
 # Journal
 
+## 2026-12-24 – Ordner-Umbau, Schritt 5: `hardware/motion-one/`
+
+- `devices/motion-one/` → `hardware/motion-one/`. Skripte und lebende Dokumente umgestellt, veröffentlichte Adresse unverändert.
+- Bewusst unverändert (alte Pfade im Text): V1-Baseline, Logs, Handoffs, Prüfbelege, erzeugte Regulatory-Seiten, Firmware-Quellen und die drei Dateien mit Prüfsumme im V1-Manifest (`INTERFACES.json`, `REQUIREMENTS.md`, `TECHNISCHER_BERICHT_V1.md`).
+- `gen_mo_sch_hier.py` musste den Pfad wechseln, seine Prüfsumme in `hierarchical_SHA256SUMS.txt` gilt für den Stand davor.
+
 ## 2026-12-24 – Ordner-Umbau, Schritt 4: `games/tennis/` und Startseite
 
 - `tennis/` → `games/tennis/`, Startseite `index.html` → `console/index.html`.

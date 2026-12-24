@@ -1,7 +1,7 @@
 # Resume: hier weitermachen, falls die Session abbricht
 
 > **Statusabgleich 2026-11-13:** Für Motion One ist
-> [`management/PROJECT_STATE.md`](devices/motion-one/management/PROJECT_STATE.md)
+> [`management/PROJECT_STATE.md`](hardware/motion-one/management/PROJECT_STATE.md)
 > verbindlich. Aktueller Überblick und r3-Archiv sind getrennt; das Dateiaudit
 > liegt unter [`docs/DATEI_AUDIT.html`](docs/DATEI_AUDIT.html).
 > Ältere datierte Fortsetzungen unten sind historischer Kontext.
@@ -10,8 +10,8 @@
 > Aufgabe in einem Teilprojekt ist das `RESUME.md` im tiefsten passenden Projektordner massgeblich; lies es zusätzlich
 > zu den Root-Regeln. Bei Konflikten gilt der spezifischere Projektstand für dessen Teilprojekt.
 >
-> **Motion One Prompt 1:** Bei Arbeiten an `devices/motion-one/` zuerst
-> [`devices/motion-one/management/RESUME.md`](devices/motion-one/management/RESUME.md) lesen. Dort stehen der aktuelle Stand
+> **Motion One Prompt 1:** Bei Arbeiten an `hardware/motion-one/` zuerst
+> [`hardware/motion-one/management/RESUME.md`](hardware/motion-one/management/RESUME.md) lesen. Dort stehen der aktuelle Stand
 > der V1-Integration, die offenen Schritte und die Verifikationsgrenzen. Der folgende Resume-Text dokumentiert den
 > ursprünglichen Thingy:52-/Spielprojekt-Kontext und ist nicht der aktuelle Motion-One-Arbeitsstand.
 

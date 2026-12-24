@@ -4,7 +4,7 @@
 |---|---|
 | [../README.md](../README.md) | disroop Playground: spielen, Controller, Zusammenhang, Quickstart |
 | [THINGY.md](THINGY.md) | Thingy:52: Dashboard, Features, Android-Installation, NFC |
-| [../devices/motion-one/management/PROJECT_STATE.md](../devices/motion-one/management/PROJECT_STATE.md) | Verbindlicher Motion-One-Stand: Quellenrevisionen, Ergebnisrevisionen und offene Gates |
+| [../hardware/motion-one/management/PROJECT_STATE.md](../hardware/motion-one/management/PROJECT_STATE.md) | Verbindlicher Motion-One-Stand: Quellenrevisionen, Ergebnisrevisionen und offene Gates |
 | [DATEI_AUDIT.html](DATEI_AUDIT.html) | Suchbares Dateiinventar mit Referenzen, Duplikaten und konservativer Aufräumbewertung |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Komponenten, Datenfluss, Ports & Adapters, Android-Architektur, Entscheide |
 | [USAGE.md](USAGE.md) | alle `./project`-Befehle, `thingy.exe`-Flags, Dashboard, Lied, LED, NFC, App |

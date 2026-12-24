@@ -24,7 +24,7 @@ if [[ $step == all || $step == record ]]; then
   sleep 2
   S=http://127.0.0.1:8099
   python3 $V/rec.py home "$S/index.html" still 0
-  python3 $V/rec.py sls  "$S/devices/motion-one/media/presentation/GEHAEUSE_FERTIGUNG_SLS_2026-11-08.html" still 0
+  python3 $V/rec.py sls  "$S/hardware/motion-one/media/presentation/GEHAEUSE_FERTIGUNG_SLS_2026-11-08.html" still 0
   python3 $V/rec.py dash    "http://127.0.0.1:8053/" rt scene:s3 2
   python3 $V/rec.py explode "$S/$V/scene.html?mode=explode&lang={lang}" det scene:s6
   python3 $V/rec.py pcb     "$S/$V/scene.html?mode=pcb&lang={lang}" det 'scene:s7*0.42'

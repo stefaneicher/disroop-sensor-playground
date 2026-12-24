@@ -72,7 +72,7 @@ Hinweis: Ein eigener Ordner `pipeline/` ist nicht sinnvoll. Devcontainer, GitHub
 | `tennis/src/ski/`, `tennis/static/ski/` | `games/ski/` | **Erledigt 2026-12-24**, gemeinsamer Build über `games/tennis/` |
 | `bridge/` | `hardware/thingy-bridge/` | **Erledigt 2026-12-24**, Go-Modulpfad angepasst |
 | `android/` | `hardware/android/` | **Erledigt 2026-12-24**, `applicationId` bleibt (siehe unten) |
-| `devices/motion-one/` | `hardware/motion-one/` | Rund 94 Dateien verweisen auf den Pfad, deshalb zuletzt |
+| `devices/motion-one/` | `hardware/motion-one/` | **Erledigt 2026-12-24** |
 | `shared/` | `hardware/thingy-bridge/shared/` | **Erledigt 2026-12-24** |
 | JOURNAL, PROGRESS, RESUME, GOAL | bleiben im Root | Historische Einträge nicht umschreiben |
 

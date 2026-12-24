@@ -48,34 +48,34 @@ Status aller Punkte: **offen**.
 - [ ] (Latenz) Latenz Handy → Bildschirm messen und anzeigen, Ziel unter 50 ms.
 - [ ] (Stand) Stand-Modus: Attract-Loop mit grossem QR, Ski-Rangliste mit Spitznamen, Tennis 1:1 mit zwei Handys.
 - [ ] (Skicross) Mehrspieler-Skicross bis 20 Handys: Lobby, Simulation auf dem Bildschirm, Strecke, Rangliste, optional Turnier.
-- [ ] (Umbau) Eigene Domain für Pages, dann Repo in `disroop-playground` umbenennen (Checkliste in `docs/KONZEPT_PLAYGROUND.md`).
-- [ ] (Umbau) Ordner schrittweise umbauen (Tabelle alt → neu in `docs/KONZEPT_PLAYGROUND.md`).
+- [ ] (Umbau, zurückgestellt: vorerst reicht GitHub Pages) Eigene Domain für Pages, dann Repo in `disroop-playground` umbenennen (Checkliste in `docs/KONZEPT_PLAYGROUND.md`).
+- [x] (Umbau, 2026-12-24) Ordner schrittweise umbauen (Tabelle alt → neu in `docs/KONZEPT_PLAYGROUND.md`).
 - [x] (Präsentation) Neue README und Konsolen-Startseite nach `docs/KONZEPT_PLAYGROUND.md` — 2026-12-24. QR-Code folgt mit dem Handy-Controller.
 - [x] (Story) Animierte Übersichtszeichnung (Leiter + Architektur) für die Landingpage — 2026-12-24, vereinfacht als „Der Weg einer Bewegung“.
 - [ ] (Hosting) Relay-Hosting entscheiden (offene Frage im Konzept), Deployment in CI.
 
-### IEC-62304-Gedankenspiel „Klasse C“ (User, 2026-11-08), siehe `devices/motion-one/regulatory/`
+### IEC-62304-Gedankenspiel „Klasse C“ (User, 2026-11-08), siehe `hardware/motion-one/regulatory/`
 - [x] (Doku) SRS, SAD, SDD, SOUP, Risiko, Rückverfolgbarkeit, Lückenanalyse, Skill-Vorschläge und HTML-Seite mit Code-Links aus dem Code erstellt, 2026-11-08. Entwurf, nicht freigegeben. Am 2026-12-22 aus dem geschlossenen PR #2 zurückgeholt.
 - [ ] (Doku) OPEN-01: Zweckbestimmung bestätigen oder ersetzen (heute angenommen).
 - [ ] (Doku) OPEN-02: Normen beschaffen (kostenpflichtig) und FDA-Leitfäden von Hand laden; `fda.gov` war aus der Sitzung nicht erreichbar.
 - [ ] (Doku) Bedeutung von „SCD“ klären (gelesen als Detailentwurf).
-- [ ] (CI) `python3 devices/motion-one/regulatory/build_site.py --check` in die CI aufnehmen (prüft Code-Links und Rückverfolgbarkeit).
+- [ ] (CI) `python3 hardware/motion-one/regulatory/build_site.py --check` in die CI aufnehmen (prüft Code-Links und Rückverfolgbarkeit).
 - [ ] (Firmware) P1-Befunde aus `08_Luecken.md`: Watchdog und Fehlerzustand (GAP-05), Version und UDI (GAP-14), BLE-Sicherheit (GAP-13), ICM-Datenblattabgleich (GAP-12).
 - [ ] (CI) Firmware-Tests und -Build in die CI aufnehmen (GAP-20).
 - [ ] (Skills) Skills und Agent-Profil aus `09_Skills.md` anlegen, falls gewünscht.
-- [ ] (Prozess) `devices/motion-one/regulatory/10_Prozessanforderungen.md` mit dem User iterieren (MC/DC, GoogleTest/ZTest, Gherkin, Anforderungssprache), entschieden sind MC/DC, GoogleTest und die Compiler Clang, ARM-GCC, IAR; offen sind Versionen, IAR-Lizenz, Modulumfang (OPEN-10, 11, 13, 14, 15). Nichts umsetzen, bevor entschieden ist.
+- [ ] (Prozess) `hardware/motion-one/regulatory/10_Prozessanforderungen.md` mit dem User iterieren (MC/DC, GoogleTest/ZTest, Gherkin, Anforderungssprache), entschieden sind MC/DC, GoogleTest und die Compiler Clang, ARM-GCC, IAR; offen sind Versionen, IAR-Lizenz, Modulumfang (OPEN-10, 11, 13, 14, 15). Nichts umsetzen, bevor entschieden ist.
 - [ ] (Toolchain) Compiler-Matrix mit Warnungen als Fehler, Conan 2 und modernem CMake, siehe `IDEEN.md`.
 
-### Motion One (siehe `devices/motion-one/management/RESUME.md`)
+### Motion One (siehe `hardware/motion-one/management/RESUME.md`)
 - [x] (Firmware) r4-Pinmap integrieren und Host-Build prüfen — gespeicherte Belege vom 2026-11-09, abgeglichen 2026-11-13; kein Hardwaretest.
-- [x] (Mechanik) r5 neu gebaut und digital geprüft — 2026-12-24, siehe `devices/motion-one/management/handoffs/mechanical-engineer/2026-12-24-r5.md`.
+- [x] (Mechanik) r5 neu gebaut und digital geprüft — 2026-12-24, siehe `hardware/motion-one/management/handoffs/mechanical-engineer/2026-12-24-r5.md`.
 - [x] (Mechanik) Unterschale: dünne Stellen verstärkt, Slice ohne Warnung — 2026-12-24.
 - [ ] (Mechanik) Toleranzkörper drucken und messen, danach Gehäuse drucken (User).
 - [ ] (Docs/Media) Vorhandene r4-Drafts und Renderings nach integrierter Revision und Passprobe aktualisieren; nicht als r5 darstellen.
 - [x] (Sourcing) Preise, Lager und Fertigungsdaten geprüft, Uploadpakete neu — 2026-12-24.
 - [ ] (Sourcing) Bei JLCPCB hochladen, Drehung der Bauteile in der Vorschau prüfen, verbindliches Total ansehen (User).
 - [x] (Release) Historische V1-Baseline angelegt — 2026-11-09; keine Fertigungsfreigabe.
-- [ ] (Integration) Offene Gates aus `devices/motion-one/management/PROJECT_STATE.md` schliessen.
+- [ ] (Integration) Offene Gates aus `hardware/motion-one/management/PROJECT_STATE.md` schliessen.
 - [ ] (Dateien) Manuell ausgewiesene Aufräumkandidaten aus `docs/DATEI_AUDIT.html` auf Werkzeug-/Reproduktionsbedarf prüfen; Release-/Prüfbelege erhalten.
 
 ## Erledigt

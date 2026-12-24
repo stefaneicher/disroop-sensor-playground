@@ -11,7 +11,7 @@ mkdir -p "$OUT"/{tennis,devices/motion-one/media,docs,console,games}
 cp console/index.html "$OUT/"
 cp docs/DATEI_AUDIT.html "$OUT/docs/"
 cp -r games/tennis/dist "$OUT/tennis/static"
-cp -r devices/motion-one/media/presentation "$OUT/devices/motion-one/media/presentation"
+cp -r hardware/motion-one/media/presentation "$OUT/devices/motion-one/media/presentation"
 node scripts/kids-catalog.mjs
 cp -r console/kinder "$OUT/console/kinder"
 cp -r games/kids-* "$OUT/games/"

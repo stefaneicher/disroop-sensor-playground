@@ -10,8 +10,8 @@ const HISTORY = /(?:^|\/)(?:logs|releases|handoffs|smoke|fem|datasheets)(?:\/|$)
 const GENERATED = /(?:^|\/)(?:exports|export|pcba|print|assembly_stl|renders|cad)(?:\/|$)/;
 const TEXT = /\.(?:md|html|css|json|ya?ml|toml|xml|txt|log|rpt|py|[cm]?jsx?|tsx?|go|kt|kts|c|h|sh|ps1|dts|dtsi|conf|cmake|kicad_(?:pcb|sch|pro|mod|sym))$/;
 const ARCHIVES = new Set([
-  'devices/motion-one/media/presentation/ZWISCHENBERICHT_2026-11-08_r3.html',
-  'devices/motion-one/media/presentation/GEHAEUSE_FERTIGUNG_SLS_2026-11-08.html',
+  'hardware/motion-one/media/presentation/ZWISCHENBERICHT_2026-11-08_r3.html',
+  'hardware/motion-one/media/presentation/GEHAEUSE_FERTIGUNG_SLS_2026-11-08.html',
 ]);
 
 function git(root, ...args) {
@@ -23,7 +23,7 @@ export function sha256(bytes) {
 }
 
 export function classify(file) {
-  if (file.startsWith('devices/motion-one/releases/')) {
+  if (file.startsWith('hardware/motion-one/releases/')) {
     return { category: 'Snapshot behalten', reason: 'Release-/Manifest-Nachweiskette; Duplikatkopien sind hier beabsichtigt.' };
   }
   if (file.endsWith('.kicad_prl')) {
@@ -116,7 +116,7 @@ export function manifestEntries(text) {
 }
 
 function engineeringEvidence(root) {
-  const device = 'devices/motion-one/';
+  const device = 'hardware/motion-one/';
   const json = relative => JSON.parse(readFileSync(path.join(root, device, relative), 'utf8'));
   const compare = (file, expected) => {
     const full = path.join(root, file);

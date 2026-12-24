@@ -15,7 +15,7 @@
 | 1 | **Tastatur und Touch** | läuft |
 | 2 | **Handy per QR-Code** | geplant, siehe [Konzept](docs/KONZEPT_HANDY_CONTROLLER.md) |
 | 3 | **Thingy:52** über Bluetooth LE, mit [Bridge](docs/THINGY.md) oder [Android-App](docs/THINGY.md#android-app-installieren) | läuft |
-| 4 | **Motion One**, eigener Controller mit Leiterplatte, Firmware und Gehäuse | digitaler Entwurf, nicht gebaut, siehe [Projektstand](devices/motion-one/management/PROJECT_STATE.md) |
+| 4 | **Motion One**, eigener Controller mit Leiterplatte, Firmware und Gehäuse | digitaler Entwurf, nicht gebaut, siehe [Projektstand](hardware/motion-one/management/PROJECT_STATE.md) |
 
 ## So hängt alles zusammen
 
@@ -76,16 +76,16 @@ console/                Startseite (GitHub Pages), gemeinsame Kopfzeile der Spie
 games/tennis/           Tennis: eigenes Spiel (TypeScript + three.js, kein Bundler), von der exe unter /tennis/ ausgeliefert
 hardware/android/       Android-App (Kotlin, Compose) + reines Kotlin-Modul :protocol
 docs/                   Protokoll-Vertrag, Schema, Architektur, Anleitungen
-devices/motion-one/     Eigener Controller „Disroop Motion One“: digitaler Entwurf, nicht hardwarevalidiert
+hardware/motion-one/    Eigener Controller „Disroop Motion One“: digitaler Entwurf, nicht hardwarevalidiert
 build/                  Build-Ausgaben (nicht im Git)
 ```
 
 ## Motion One: aktueller Stand und Archiv
 
 PCB/Firmware liegen auf r4, das Gehäuse auf r5: digital geprüft, noch nicht gedruckt. Verbindlich ist der
-[Projektstand](devices/motion-one/management/PROJECT_STATE.md), visuell aufbereitet im
-[aktuellen Überblick](devices/motion-one/media/presentation/index.html).
-Die [V1-Baseline](devices/motion-one/releases/V1_BASELINE/VERIFIKATIONSMATRIX.md) und
+[Projektstand](hardware/motion-one/management/PROJECT_STATE.md), visuell aufbereitet im
+[aktuellen Überblick](hardware/motion-one/media/presentation/index.html).
+Die [V1-Baseline](hardware/motion-one/releases/V1_BASELINE/VERIFIKATIONSMATRIX.md) und
 der r3-Zwischenbericht bleiben historische Nachweise, keine aktuelle Fertigungsfreigabe.
 
 Das [Dateiaudit](docs/DATEI_AUDIT.html) bewertet Projektpfade, Referenzhinweise und
@@ -93,7 +93,7 @@ bytegleiche Duplikate. Erneut erzeugen: `node scripts/audit-files.mjs`.
 Fehlende Textreferenzen allein rechtfertigen keine Löschung.
 
 Nach Veröffentlichung auf `main` direkt als HTML:
-[Projektüberblick](https://raw.githack.com/stefaneicher/disroop-sensor-playground/main/devices/motion-one/media/presentation/index.html)
+[Projektüberblick](https://raw.githack.com/stefaneicher/disroop-sensor-playground/main/hardware/motion-one/media/presentation/index.html)
 und [Dateiaudit](https://raw.githack.com/stefaneicher/disroop-sensor-playground/main/docs/DATEI_AUDIT.html).
 
 ## Dokumentation

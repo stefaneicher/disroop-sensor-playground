@@ -12,4 +12,4 @@ Ausgenommen / Excluded:
 - Abhängigkeiten von Dritten (z. B. three.js, Go- und Gradle-Bibliotheken) stehen unter ihren eigenen Lizenzen.
 - „Nordic Thingy:52“ ist eine Marke von Nordic Semiconductor ASA.
 - „Highway to Hell“ (Tonfolge in hardware/thingy-bridge/shared/chorus.json) gehört den jeweiligen Rechteinhabern.
-- Der Master-Prompt „Vacuum“ von 203x Uplink, auf den devices/motion-one/ verweist, gehört seinem Autor.
+- Der Master-Prompt „Vacuum“ von 203x Uplink, auf den hardware/motion-one/ verweist, gehört seinem Autor.

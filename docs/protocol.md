@@ -35,7 +35,7 @@ Gefundenes Gerät: `E3:58:08:1B:53:5F`.
 | `2A19` (Service `180F`) | Akku | read/notify | u8 % (aus der Akkuspannung; Notify nur bei Änderung) |
 
 ### Motion One: Bedienplatine `EF680380` (Erweiterung, nicht Thingy)
-Nur Motion One (devices/motion-one, ADR `adr/systems/ADR-0002`). Zusatz-Characteristic im UI-Service `EF680300`, read/notify, 8 B LE.
+Nur Motion One (hardware/motion-one, ADR `adr/systems/ADR-0002`). Zusatz-Characteristic im UI-Service `EF680300`, read/notify, 8 B LE.
 Die Thingy-Characteristics bleiben unverändert; `EF680302` meldet nur den Taster der Hauptplatine. Clients ohne Kenntnis ignorieren die UUID.
 
 | Byte | Typ | Inhalt |

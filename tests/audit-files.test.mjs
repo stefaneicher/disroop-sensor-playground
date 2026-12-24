@@ -7,8 +7,8 @@ import test from 'node:test';
 import { classify, collect, duplicateGroups, manifestEntries, referenceIndex, render, sha256 } from '../scripts/audit-files.mjs';
 
 test('release copies stay protected while local KiCad state is only a candidate', () => {
-  assert.equal(classify('devices/motion-one/releases/V1_BASELINE/a.kicad_prl').category, 'Snapshot behalten');
-  assert.equal(classify('devices/motion-one/electronics/smoke/a.kicad_prl').category, 'Aufräumkandidat');
+  assert.equal(classify('hardware/motion-one/releases/V1_BASELINE/a.kicad_prl').category, 'Snapshot behalten');
+  assert.equal(classify('hardware/motion-one/electronics/smoke/a.kicad_prl').category, 'Aufräumkandidat');
   assert.equal(classify('games/tennis/src/core/game.ts').category, 'Behalten / Nutzung prüfen');
 });
 
