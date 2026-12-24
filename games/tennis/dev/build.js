@@ -27,7 +27,7 @@ for (const f of ['build/three.module.js', 'build/three.core.js', 'LICENSE']) {
 // three/addons (examples/jsm) actually used by src/, plus their relative imports (walked recursively).
 const ADDONS = [
   'postprocessing/EffectComposer.js', 'postprocessing/RenderPass.js', 'postprocessing/UnrealBloomPass.js',
-  'postprocessing/OutputPass.js', 'postprocessing/ShaderPass.js', 'postprocessing/SMAAPass.js', 'postprocessing/GTAOPass.js',
+  'postprocessing/OutputPass.js', 'postprocessing/ShaderPass.js', 'postprocessing/SMAAPass.js',
   'objects/Sky.js', 'utils/BufferGeometryUtils.js',
 ];
 const jsm = join(three, 'examples', 'jsm');

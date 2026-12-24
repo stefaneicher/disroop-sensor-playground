@@ -9,11 +9,11 @@
     "test": "node --test ../../input/test/*.test.ts ../ski/test/*.test.ts test/*.test.ts"
   },
   "dependencies": {
-    "three": "0.187.0"
+    "three": "0.188.0"
   },
   "devDependencies": {
     "@types/node": "26.6.6",
-    "@types/three": "0.187.0",
+    "@types/three": "0.188.0",
     "typescript": "7.1.2"
   }
 }
