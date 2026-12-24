@@ -23,7 +23,7 @@ jobs:
       matrix:
         area: [bridge, web, tennis, android]
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       # Same image as local ./project and VS Code: .devcontainer/Dockerfile
       - uses: docker/setup-buildx-action@v3
@@ -60,7 +60,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: actions/download-artifact@v5
         with:
           path: dist
