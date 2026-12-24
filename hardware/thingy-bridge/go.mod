@@ -3,7 +3,7 @@ module github.com/stefaneicher/disroop-sensor-playground/hardware/thingy-bridge
 go 1.27.3
 
 require (
-	github.com/coder/websocket v1.8.15
+	github.com/coder/websocket v1.8.17
 	golang.org/x/sys v0.49.0
 	tinygo.org/x/bluetooth v0.17.0
 )
