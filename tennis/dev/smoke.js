@@ -50,7 +50,7 @@ async function main() {
       if (e.type === 'error') errors.push(`console.error: ${e.args.map((a) => a.value ?? a.description).join(' ')}`);
     });
     await page.send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 720, deviceScaleFactor: 1, mobile: false });
-    const url = `${base}?demo=1&nohint&cam=${cam}`;
+    const url = `${base}?demo=1&nohint&preserve&cam=${cam}`;
     await page.send('Page.navigate', { url });
     const evalJs = async (expression) => {
       const { result, exceptionDetails } = await page.send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true });
