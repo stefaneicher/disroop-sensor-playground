@@ -15,6 +15,7 @@ Der Thingy wird wie ein Lenker flach in der Hand gehalten, Ladebuchse zu dir.
 | Hocke | Nase nach unten kippen (ab 6°, voll bei 28°) oder Knopf halten | ↓ / S | Mitte halten |
 | Sprung | Ruck > 2,1 g oder Knopf kurz | Leertaste | Mitte kurz tippen |
 | Kamera | – | C (Verfolger / Cockpit / TV) | im Menü |
+| Vollbild | – | F oder Knopf in der Kopfzeile, Esc beendet | geht beim Start von selbst an (iPhone: nicht möglich) |
 | Ton aus | – | M | – |
 
 Knopf lang drücken kalibriert die Neutrallage. Unten links steht die Bildrate und die Render-Auflösung in Prozent.

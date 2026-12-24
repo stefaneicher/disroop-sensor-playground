@@ -50,7 +50,8 @@ Nützliche URL-Parameter: `?demo=1` (Autopilot spielt), `?cam=first|tv`, `?diff=
 | C | Kamera: 3rd-Person → 1st-Person → TV |
 | K | kalibrieren |
 | M | Ton aus/an |
-| Esc | Menü |
+| F | Vollbild ein und aus (auf dem Handy schaltet `Start` von selbst um) |
+| Esc | im Vollbild: Vollbild beenden, sonst Menü |
 
 Zählweise wie im Tennis: 15/30/40, Einstand, Vorteil, Spiel; ein Satz bis 6 (zwei Spiele Vorsprung, Tiebreak bei 6:6).
 Schwierigkeit `leicht`/`mittel`/`schwer` ändert Laufgeschwindigkeit, Reaktion, Reichweite und Fehlerquote der CPU.

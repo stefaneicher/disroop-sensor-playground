@@ -17,7 +17,7 @@ const swap = (from, to) => {
   html = html.replace(from, () => to);
 };
 swap('<script type="module" src="js/app.js">', '<script type="module" src="site-demo.js"></script>\n  <script type="module" src="js/app.js">');
-swap('<a href="/" class="on" aria-current="page">', '<a href="../">Start</a><a href="./" class="on" aria-current="page">');
+swap('<a href="/" class="on" aria-current="page">', '<a href="../" target="_top">Start</a><a href="./" class="on" aria-current="page">');
 for (const icon of ['📈 ', '🎾 ', '⛷ ']) swap(icon, ''); // sonst ist die Leiste auf dem Handy zu breit
 swap('href="/tennis/"', 'href="../tennis/static/"');
 swap('href="/ski/"', 'href="../tennis/static/ski/"');

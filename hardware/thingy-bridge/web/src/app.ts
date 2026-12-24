@@ -12,6 +12,7 @@ import { CompassInstrument } from './compass-view.ts';
 import { bindInfo } from './info-view.ts';
 import { bindDom, renderConnection, renderSnapshot, renderLog } from './view.ts';
 import { altitudeM, calibrateKnown, calibrateZero, parseCalibration, MovingAverage, STANDARD, type Calibration } from './altitude.ts';
+import { bindFullscreen } from './fullscreen.ts';
 import { DASH, fmtSigned, isNum } from './format.ts';
 import type { Snapshot } from './telemetry.ts';
 
@@ -39,6 +40,7 @@ const levelChart = new TimeChart(chartRoot('chart-level'), group, {
 });
 bindChartToolbar(chartRoot('charts'), group);
 bindInfo(document);
+bindFullscreen(chartRoot('full-toggle') as HTMLButtonElement);
 const compass = new CompassInstrument(chartRoot('compass'));
 
 let state = initialState();

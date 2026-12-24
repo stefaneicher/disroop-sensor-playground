@@ -24,10 +24,16 @@
 #thingy-header.hosted .link{display:none}
 #thingy-header .tomenu{display:none;min-height:0;height:36px;padding:0 12px;font-size:.85rem;white-space:nowrap}
 #thingy-header.playing .tomenu{display:block}
+#thingy-header .full{flex:none;width:36px;height:36px;min-height:0;min-width:0;padding:0;color:#f9fafb}
+#thingy-header .full[hidden]{display:none}
+#thingy-header .full::before{content:"";display:block;width:16px;height:16px;margin:auto;--c:currentColor;background:linear-gradient(var(--c) 0 0) 0 0/6px 2px,linear-gradient(var(--c) 0 0) 0 0/2px 6px,linear-gradient(var(--c) 0 0) 100% 0/6px 2px,linear-gradient(var(--c) 0 0) 100% 0/2px 6px,linear-gradient(var(--c) 0 0) 0 100%/6px 2px,linear-gradient(var(--c) 0 0) 0 100%/2px 6px,linear-gradient(var(--c) 0 0) 100% 100%/6px 2px,linear-gradient(var(--c) 0 0) 100% 100%/2px 6px;background-repeat:no-repeat}
+#thingy-header .full.on{color:#a3e635}
 body.has-thingy-header #stage{top:var(--hdr-h)}
 @media (max-width:1100px){#thingy-header .name,#thingy-header .badge.cam,#thingy-header .tomenu span{display:none}}
 /* schmales Fenster: während des Spiels zählt der Spielstand, die Navigation steht im Menü */
 @media (max-width:1000px){#thingy-header.playing nav{display:none}}
+/* auf dem Handy ist kein Platz dafür, dort schaltet Start selbst um */
+@media (max-width:760px),(orientation:landscape) and (max-height:520px){#thingy-header .full{display:none}}
 /* Handy: im Menü die Navigation, während des Spiels an derselben Stelle der Spielstand */
 @media (max-width:760px),(orientation:landscape) and (max-height:520px){
 #thingy-header{grid-template-columns:auto minmax(0,1fr) auto;gap:8px;padding:0 10px}

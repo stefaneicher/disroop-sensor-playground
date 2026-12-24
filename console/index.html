@@ -36,6 +36,7 @@ section{padding-top:72px}
 .knopf:hover{background:#bef264}
 .knopf.leise{background:transparent;color:var(--txt);box-shadow:inset 0 0 0 1px #5b6a7f}
 .knopf.leise:hover{background:#ffffff12}
+.schirm:fullscreen{border:0;border-radius:0;aspect-ratio:auto}
 .pult{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:18px 6px 4px}
 .pult .led{width:10px;height:10px;border-radius:50%;background:#4b5563;margin-right:2px}
 .laeuft .led{background:var(--b);box-shadow:0 0 12px var(--b)}
@@ -113,6 +114,7 @@ footer span{margin-right:auto}
     <i class="led" aria-hidden="true"></i>
     <div class="slots" role="group" aria-label="Auswahl" id="slots"></div>
     <button class="knopf leise" id="demo" type="button">Demo ansehen</button>
+    <button class="knopf leise" id="voll" type="button" hidden>Vollbild</button>
     <output id="status">Bereit</output>
   </div>
 </div>
@@ -197,13 +199,21 @@ for (const s of SPIELE) {
   b.onclick = () => waehle(s);
   $('slots').append(b);
 }
-$('demo').onclick = () => {
-  if (frame) return stopp();
+function starte(url, titel, status) {
+  stopp();
   frame = document.createElement('iframe');
-  frame.src = spiel.url + spiel.demo; frame.title = `Demo: ${spiel.name}`;
+  frame.allow = 'fullscreen; autoplay; gamepad'; frame.src = url; frame.title = titel;
+  frame.onload = () => frame?.focus();
   $('schirm').append(frame); $('an').style.display = 'none';
   $('konsole').classList.add('laeuft');
-  $('demo').textContent = 'Demo beenden'; $('status').textContent = spiel.laeuft ?? `${spiel.name} spielt von selbst`;
+  $('demo').textContent = 'Beenden'; $('status').textContent = status;
+}
+$('demo').onclick = () => (frame ? stopp() : starte(spiel.url + spiel.demo, `Demo: ${spiel.name}`, spiel.laeuft ?? `${spiel.name} spielt von selbst`));
+// Vollbild: ein laufendes Bild wird gross, sonst startet das gewählte Spiel. iPhones können kein Vollbild, dort fehlt der Knopf.
+$('voll').hidden = !document.fullscreenEnabled;
+$('voll').onclick = () => {
+  if (!frame) starte(spiel.url, spiel.name, spiel.laeuft ?? `${spiel.name} läuft`);
+  $('schirm').requestFullscreen({ navigationUI: 'hide' }).then(() => frame?.focus()).catch(() => { $('status').textContent = 'Vollbild ist hier nicht möglich'; });
 };
 waehle(SPIELE[0]);
 document.querySelectorAll('.sprache button').forEach((b) => b.onclick = () => {

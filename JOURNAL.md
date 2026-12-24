@@ -1,5 +1,11 @@
 # Journal
 
+## 2026-12-25 – Vollbild
+
+- Startseite: «Vollbild» öffnet das gewählte Spiel bildschirmfüllend. In Tennis, Ski und Dashboard gibt es einen Knopf in der Kopfzeile und die Taste F.
+- Auf dem Handy schaltet «Start» selbst ins Vollbild. iPhones erlauben das im Browser nicht.
+- `phone-check.js` prüft jetzt auch die Kopfzeile im Menü.
+
 ## 2026-12-25 – Lauberhorn mit echtem Gelände, Sensoren und Motion One auf der Webseite, v0.4.0
 
 - Ski: Das Lauberhorn folgt der echten Rennlinie. Höhen, Wald, 822 Gebäude, Wengernalpbahn und drei Sessellifte kommen aus offenen Daten von swisstopo und OpenStreetMap (`games/ski/dev/terrain.mjs`). Eiger, Mönch und Jungfrau stehen in ihrer echten Richtung.

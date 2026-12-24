@@ -12,15 +12,15 @@
   const links = android ? [['tennis', '/index.html', '🎾 Tennis'], ['ski', '/ski/index.html', '⛷ Ski']]
     : hosted ? [['start', `${root}../../`, '🏠 Start'], ['tennis', root || './', '🎾 Tennis'], ['ski', ski ? './' : 'ski/', '⛷ Ski']]
       : [['sensors', '/', '📈 Sensoren'], ['tennis', '/tennis/', '🎾 Tennis'], ['ski', '/ski/', '⛷ Ski']];
-  const nav = links.map(([id, href, label]) => `<a href="${href}"${id === page ? ' class="on" aria-current="page"' : ''}>${label}</a>`).join('');
+  const nav = links.map(([id, href, label]) => `<a href="${href}"${id === 'start' ? ' target="_top"' : ''}${id === page ? ' class="on" aria-current="page"' : ''}>${label}</a>`).join('');
   const bar = document.createElement('header');
   bar.id = 'thingy-header';
   bar.classList.toggle('hosted', hosted);
-  bar.innerHTML = `<div class="left"><a class="brand" href="${android ? '#' : links[0][1]}"><img class="logo" src="${root}disroop.png" alt="Disroop"><span class="name">Playground</span></a>`
+  bar.innerHTML = `<div class="left"><a class="brand" href="${android ? '#' : links[0][1]}"${hosted ? ' target="_top"' : ''}><img class="logo" src="${root}disroop.png" alt="Disroop"><span class="name">Playground</span></a>`
     + `<nav aria-label="Bereiche">${nav}</nav></div>`
     + '<div class="mid"></div>'
     + '<div class="st"><span class="pill link" title="Sensor: keine Daten"><i class="dot"></i></span><span class="pill bat" title="Akku">🔋 –</span>'
-    + '<button type="button" class="tomenu">☰ <span>Menü</span></button></div>';
+    + '<button type="button" class="full" hidden></button><button type="button" class="tomenu">☰ <span>Menü</span></button></div>';
   const q = (c) => bar.querySelector('.' + c);
   const mount = () => {
     document.body.classList.add('has-thingy-header');
@@ -41,7 +41,36 @@
       for (const type of ['keydown', 'keyup']) window.dispatchEvent(new KeyboardEvent(type, { key: 'Escape' }));
     };
   };
-  if (document.body) mount(); else addEventListener('DOMContentLoaded', mount);
+  // Vollbild: Knopf und Taste F, auf Touchgeräten automatisch beim Start. Läuft das Spiel in der Konsole
+  // der Startseite, ist deren Dokument im Vollbild, nicht dieses. Die App ist immer bildschirmfüllend, iPhones können es nicht.
+  const canFull = !android && document.fullscreenEnabled;
+  let outer = null;
+  try { if (window.parent !== window) outer = window.parent.document; } catch { /* fremde Seite */ }
+  const fullDoc = () => [outer, document].find((d) => d?.fullscreenElement);
+  const enterFull = () => document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
+  const toggleFull = () => { const d = fullDoc(); if (d) d.exitFullscreen().catch(() => {}); else enterFull(); };
+  const mountFull = () => {
+    const b = q('full');
+    b.hidden = !canFull;
+    if (!canFull) return;
+    const sync = () => {
+      const on = !!fullDoc();
+      b.classList.toggle('on', on);
+      b.title = on ? 'Vollbild beenden (F)' : 'Vollbild (F)';
+      b.setAttribute('aria-label', on ? 'Vollbild beenden' : 'Vollbild');
+    };
+    b.onclick = () => { b.blur(); toggleFull(); };
+    document.addEventListener('fullscreenchange', sync);
+    addEventListener('resize', sync);
+    addEventListener('keydown', (e) => {
+      if (e.key.toLowerCase() !== 'f' || e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('input,textarea,select')) return;
+      toggleFull();
+    });
+    if (matchMedia('(pointer: coarse)').matches) document.getElementById('m-start')?.addEventListener('click', () => { if (!fullDoc()) enterFull(); });
+    sync();
+  };
+  const mountAll = () => { mount(); mountFull(); };
+  if (document.body) mountAll(); else addEventListener('DOMContentLoaded', mountAll);
 
   const setBattery = (pct) => {
     if (pct === undefined || pct === null) return;

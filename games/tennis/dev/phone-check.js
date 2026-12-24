@@ -37,8 +37,8 @@ const PAGES = [
 ];
 // Läuft in der Seite: sichtbare Kästen der obersten Ebene paarweise vergleichen.
 const CHECK = `(() => {
-  const vis = (e) => { const c = getComputedStyle(e), r = e.getBoundingClientRect(); return c.display !== 'none' && c.visibility !== 'hidden' && +c.opacity > .05 && r.width > 1 && r.height > 1 && (e.textContent.trim() || e.querySelector('img,canvas')); };
-  const sel = ['#thingy-header .brand', '#thingy-header nav', '#thingy-header .st .pill', '#thingy-header .tomenu', '#thingy-header .score', '#thingy-header .badge', '.swing', '.hint', '.msg', '.infobox', '.keys', '#fps'];
+  const vis = (e) => { const c = getComputedStyle(e), r = e.getBoundingClientRect(); return c.display !== 'none' && c.visibility !== 'hidden' && +c.opacity > .05 && r.width > 1 && r.height > 1 && (e.textContent.trim() || e.matches('button') || e.querySelector('img,canvas')); };
+  const sel = ['#thingy-header .brand', '#thingy-header nav', '#thingy-header .st .pill', '#thingy-header .tomenu', '#thingy-header .full', '#thingy-header .score', '#thingy-header .badge', '.swing', '.hint', '.msg', '.infobox', '.keys', '#fps'];
   // Spielanzeigen gibt es nur in Tennis und Ski; Seiten zum Scrollen dürfen bloss seitlich nicht herausragen
   const box = !document.querySelector('#thingy-header') ? [] : sel.flatMap((s) => [...document.querySelectorAll(s)].filter(vis).map((e) => ({ s, r: e.getBoundingClientRect() })));
   const bad = [];
@@ -67,6 +67,14 @@ try {
       if (first) {
         await page.send('Page.navigate', { url: base + url });
         for (let i = 0; i < 200 && !(await evalJs(`document.readyState === 'complete' && !!(${ready || 'true'})`).catch(() => false)); i++) await sleep(200);
+        // Menü vor dem Start: nur die Kopfzeile, die Spielanzeigen liegen dort unter dem Menü
+        if (ready) for (const [s, w, h] of [...SIZES.slice(1), SIZES[0]]) {
+          await page.send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: true });
+          await sleep(300);
+          const menu = (await evalJs(CHECK)).bad.filter((b) => b.includes('#thingy-header') && !/ × [.#](?!thingy)/.test(b));
+          if (menu.length) console.log(`FAIL ${name} Menü ${s}: ${menu.join('; ')}`);
+          failed += menu.length;
+        }
         if (ready) await evalJs(`document.querySelector('#m-start').click(); document.querySelector('.swing').classList.remove('empty'); document.querySelector('#h-info-box')?.style.setProperty('opacity', '1', 'important')`);
         await sleep(3000);
         first = false;
