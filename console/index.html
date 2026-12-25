@@ -96,7 +96,7 @@ section .nr{display:block;color:var(--b);font-weight:750;font-size:.95rem;margin
 footer{padding-top:26px;padding-bottom:40px;color:var(--mut);font-size:.9rem;display:flex;gap:10px 24px;flex-wrap:wrap}
 footer span{margin-right:auto}
 @media(max-width:860px){.leiter{grid-template-columns:1fr 1fr}.mo,.zwei{grid-template-columns:1fr}.teil{grid-template-columns:1fr}}
-@media(max-width:560px){section{padding-top:56px}.leiter{grid-template-columns:1fr}.konsole{padding:10px;border-radius:18px}.schirm{aspect-ratio:4/3}.schirm .an{padding:50px 14px 14px;flex-direction:column;align-items:flex-start}.pult .led{display:none}.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%}.spielwahl{padding:10px}.spielwahl small{display:block;line-height:1.3}.pult output{margin-left:0;width:100%}header{flex-wrap:wrap;gap:10px}header nav{gap:16px;font-size:.88rem}.mo{padding:20px}}
+@media(max-width:560px){section{padding-top:56px}.leiter{grid-template-columns:1fr}.konsole{padding:10px;border-radius:18px}.schirm{aspect-ratio:4/3}.schirm .an{padding:50px 14px 14px;flex-direction:column;align-items:flex-start}.pult .led{display:none}.slots{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;width:100%}.spielwahl{padding:10px}.spielwahl small{display:block;line-height:1.3}.pult output{margin-left:0;width:100%}header{flex-wrap:wrap;gap:10px}header nav{gap:16px;font-size:.88rem}.mo{padding:20px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.weg li+li::after{animation:none;opacity:1;transform:translateX(16px)}.spielwahl{transition:none}}
 </style>
 </head>
@@ -164,7 +164,7 @@ footer span{margin-right:auto}
 <span class="nr">Bausteine</span>
 <h2>Woraus der Playground besteht</h2>
 <div class="teile">
-  <div class="teil"><h3>Spiele</h3><p>Tennis im Stadion, dazu Lauberhorn und Streif auf echtem Gelände. Wie es funktioniert: <a href="https://github.com/stefaneicher/disroop-sensor-playground/blob/main/docs/TENNIS.md">Tennis</a>, <a href="https://github.com/stefaneicher/disroop-sensor-playground/blob/main/docs/SKI.md">Ski</a>.</p><a class="gh" href="https://github.com/stefaneicher/disroop-sensor-playground/tree/main/games"><svg aria-hidden="true"><use href="#gh"/></svg>games</a></div>
+  <div class="teil"><h3>Spiele</h3><p>Tennis im Stadion, Lauberhorn und Streif auf echtem Gelände, dazu Skicross für bis zu 20 Handys. Wie es funktioniert: <a href="https://github.com/stefaneicher/disroop-sensor-playground/blob/main/docs/TENNIS.md">Tennis</a>, <a href="https://github.com/stefaneicher/disroop-sensor-playground/blob/main/docs/SKI.md">Ski</a>.</p><a class="gh" href="https://github.com/stefaneicher/disroop-sensor-playground/tree/main/games"><svg aria-hidden="true"><use href="#gh"/></svg>games</a></div>
   <div class="teil"><h3>Steuerung</h3><p>Macht aus Handy, Würfel, Finger und Tastatur dieselbe Bewegung. <a href="https://github.com/stefaneicher/disroop-sensor-playground/blob/main/docs/KONZEPT_HANDY_CONTROLLER.md">Handy als Controller</a></p><a class="gh" href="https://github.com/stefaneicher/disroop-sensor-playground/tree/main/input"><svg aria-hidden="true"><use href="#gh"/></svg>input</a></div>
   <div class="teil"><h3>Thingy:52</h3><p>PC-Programm und Android-App. <a href="sensoren/">Sensoren ausprobieren</a>, <a href="docs/sensoren.html">was jeder Sensor misst</a>, <a href="https://github.com/stefaneicher/disroop-sensor-playground/releases">Download</a></p><a class="gh" href="https://github.com/stefaneicher/disroop-sensor-playground/tree/main/hardware"><svg aria-hidden="true"><use href="#gh"/></svg>hardware</a></div>
   <div class="teil"><h3>Motion One</h3><p>Schaltung, Leiterplatte, Firmware und Gehäuse des eigenen Controllers. <a href="devices/motion-one/media/presentation/">Ansehen</a></p><a class="gh" href="https://github.com/stefaneicher/disroop-sensor-playground/tree/main/hardware/motion-one"><svg aria-hidden="true"><use href="#gh"/></svg>motion-one</a></div>
@@ -197,6 +197,7 @@ footer span{margin-right:auto}
 <script>
 const SPIELE = [
   { id: 'ski', name: 'Ski', kurz: 'Lauberhorn und Streif', text: 'Kippen lenkt, Nase runter ist die Hocke, ein Ruck ist der Sprung.', url: 'tennis/static/ski/', demo: '?demo=1&nohint&at=1400' },
+  { id: 'skicross', name: 'Skicross', kurz: 'Bis 20 Handys', text: 'Alle scannen den Code und fahren zusammen auf einem Bildschirm. Allein geht es mit der Tastatur.', url: 'tennis/static/skicross/', demo: '?demo=1' },
   { id: 'tennis', name: 'Tennis', kurz: 'Gegen die CPU', text: 'Ausholen und durchschwingen. Der Sensor ist dein Schläger.', url: 'tennis/static/', demo: '?demo=1&nohint' },
   { id: 'sensoren', name: 'Sensoren', kurz: 'Dashboard zum Thingy:52', text: 'Temperatur, Luft, Lage und Bewegung auf einen Blick. Hier mit simulierten Werten.', url: 'sensoren/', demo: '', knopf: 'Öffnen', laeuft: 'Sensoren mit simulierten Werten' },
 ];

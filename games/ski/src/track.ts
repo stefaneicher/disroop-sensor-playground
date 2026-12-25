@@ -21,6 +21,8 @@ export interface Jump {
   drop: number;
   /** ... over this many metres of piste. */
   gap: number;
+  /** Height of the built-up take-off in metres (default 0.3, a rounded edge). */
+  kick?: number;
 }
 
 export interface Section {
@@ -33,6 +35,8 @@ export interface Section {
   /** Piste width in metres. */
   width: number;
   jump?: Jump;
+  /** Waves across the run, evenly spread over the section. */
+  rollers?: { count: number; height: number };
   props?: Prop[];
   /** Tree density 0..1 along the piste (0 = alpine, no trees). */
   trees?: number;
@@ -45,7 +49,9 @@ export interface Section {
 }
 
 export interface CourseDef {
-  id: 'lauberhorn' | 'streif';
+  id: 'lauberhorn' | 'streif' | 'skicross';
+  /** Real ground of another course this one runs on. */
+  ground?: 'lauberhorn' | 'streif';
   title: string;
   place: string;
   /** Official numbers (shown in the menu). */
@@ -206,13 +212,19 @@ export class Track {
     const secs = this.def.sections;
     const offset = new Float64Array(sm.length);
     secs.forEach((sc, k) => {
+      if (sc.rollers) {
+        for (let i = 0; i < sm.length; i++) {
+          const u = (sm[i]!.s - this.starts[k]!) / sc.length;
+          if (u > 0 && u < 1) offset[i] = offset[i]! + sc.rollers.height * Math.sin(Math.PI * u * sc.rollers.count) ** 2;
+        }
+      }
       const j = sc.jump;
       if (!j) return;
       const s0 = this.starts[k]! + j.at * sc.length;
       for (let i = 0; i < sm.length; i++) {
         const s = sm[i]!.s;
         // a rounded edge as in the race videos, no ramp of snow
-        const kicker = 0.3 * smoothstep((s - (s0 - 16)) / 16) * (1 - smoothstep((s - s0) / 6));
+        const kicker = (j.kick ?? 0.3) * smoothstep((s - (s0 - 16)) / 16) * (1 - smoothstep((s - s0) / 6));
         // on the real line the hill itself falls away: the dug-out landing runs back into the ground
         const back = this.def.line ? 1 - smoothstep((s - s0 - j.gap) / 70) : 1;
         offset[i] = (offset[i] ?? 0) + kicker - j.drop * smoothstep((s - s0) / j.gap) * back;
@@ -258,6 +270,7 @@ export class Track {
   /** Control gates: every ~70 m, red (Streif: alternating red/blue), shifted towards the inside of the next bend. */
   gates(): { s: number; offset: number; width: number; colour: 'red' | 'blue' }[] {
     const out: { s: number; offset: number; width: number; colour: 'red' | 'blue' }[] = [];
+    if (this.def.id === 'skicross') return out; // nets and banked turns show the way
     let i = 0;
     for (let s = 90; s < this.finish - 40; s += 64 + (i % 3) * 8, i++) {
       const p = this.sampleAt(s);

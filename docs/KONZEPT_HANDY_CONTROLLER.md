@@ -63,6 +63,8 @@ Warum das wichtig ist:
 
 ## Skicross mit vielen Spielern (Idee User, 2026-11-08)
 
+**Umgesetzt am 2026-12-25** in [`games/skicross/`](../games/skicross/README.md), ohne die Variante Turnier.
+
 Bei 20 Leuten im Raum fahren alle gleichzeitig in einem Skicross-Rennen auf dem grossen Bildschirm.
 
 - **Eine Simulation, auf dem Bildschirm:** Der Bildschirm rechnet die Physik für alle Fahrer und ist damit die einzige Wahrheit. Die Handys sind reine Eingabegeräte. Es gibt nichts zu synchronisieren und keinen Netcode, weil alle auf denselben Bildschirm schauen.

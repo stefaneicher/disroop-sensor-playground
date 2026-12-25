@@ -33,6 +33,7 @@ const PAGES = [
   ['sensoren', 'sensoren/', ''],
   ['tennis', 'tennis/static/', 'window.tennis'],
   ['ski', 'tennis/static/ski/?at=1500', 'window.ski'],
+  ['skicross', 'tennis/static/skicross/', 'window.skicross'],
 ];
 // Läuft in der Seite: sichtbare Kästen der obersten Ebene paarweise vergleichen.
 const CHECK = `(() => {

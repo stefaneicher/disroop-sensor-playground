@@ -97,6 +97,52 @@ async function tennis() {
   check(await game.until(`window.tennis.input().steer > 0.9`), 'kippen läuft', `Start bei x = ${x}`);
 }
 
+/** Skicross: one phone page and 19 bare connections, all steering at 30 Hz. */
+async function skicross() {
+  const game = await open(`${base}skicross/index.html?nohint&q=0.5`, 640, 360, false);
+  check(await game.until(`!!window.skicross && window.skicross.room().code.length === 4`, 60000), 'Skicross öffnet einen Raum');
+  const code = await game.js(`window.skicross.room().code`);
+  const pad = await open(`${base}pad/#${code}-skicross`, 740, 360, true);
+  await pad.until(`document.getElementById('code').value === '${code}' && !document.getElementById('nick').hidden`);
+  await pad.js(SENSORS);
+  await pad.js(`document.getElementById('name').value = 'Zoë <b>'; document.getElementById('start').click()`);
+  check(await game.until(`window.skicross.players().some((p) => p.name === 'Zoë <b>')`), 'Handy ist mit Spitzname dabei');
+  check(await game.js(`document.querySelector('#l-list b').textContent === 'Zoë <b>'`), 'Name erscheint als Text');
+  const bare = Array.from({ length: 19 }, (_, i) => {
+    const ws = new WebSocket(`ws://localhost:${PORT}/api/pad?code=${code}`);
+    ws.heard = [];
+    ws.onmessage = (e) => ws.heard.push(JSON.parse(e.data));
+    ws.onopen = () => { ws.send(JSON.stringify({ type: 'hello', name: `Gast ${i + 1}` })); };
+    ws.beat = setInterval(() => { if (ws.readyState === 1) ws.send(JSON.stringify({ s: Math.round(Math.sin(Date.now() / 700 + i) * 40) / 100, k: 0.5 })); }, 33);
+    return ws;
+  });
+  check(await game.until(`window.skicross.players().length === 20`), '20 Handys im Warteraum');
+  const full = new WebSocket(`ws://localhost:${PORT}/api/pad?code=${code}`);
+  check(await new Promise((r) => { full.onclose = (e) => r(e.code === 4403); setTimeout(() => r(false), 4000); }), 'das 21. Handy erfährt, dass der Raum voll ist');
+  await game.shot('skicross-warteraum');
+  await pad.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 370, y: 150 }] });
+  await pad.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  check(await game.until(`window.skicross.players().find((p) => p.name === 'Zoë <b>').ready`), 'Tippen meldet bereit');
+  for (const ws of bare) ws.send('{"type":"tap"}');
+  await game.until(`window.skicross.players().every((p) => p.ready) || window.skicross.game().mode !== 'lobby'`);
+  await game.js(`window.skicross.skip(8)`); // software graphics: the clock of the game crawls
+  check(await game.js(`window.skicross.game().mode === 'race'`), 'alle bereit: das Rennen startet von selbst');
+  await pad.js(`window.hold.roll = 40`);
+  check(await game.until(`window.skicross.game().riders.find((r) => r.name === 'Zoë <b>').steer > 0.9`), 'kippen lenkt den eigenen Fahrer');
+  check(await game.until(`window.skicross.game().riders.filter((r) => !r.bot).length === 20`), 'alle 20 werden von Handys gelenkt');
+  await game.shot('skicross-rennen');
+  bare[0].close(); // battery empty in the middle of the race
+  check(await game.until(`window.skicross.game().riders.filter((r) => r.bot).length === 1`), 'verlorenes Handy: der Computer fährt weiter');
+  await pad.js(`window.hold.roll = 0`);
+  check(await game.js(`(() => { for (let i = 0; i < 120 && window.skicross.game().mode === 'race'; i++) window.skicross.skip(1); return window.skicross.game().mode === 'result'; })()`), 'Rennen kommt zu einem Ende');
+  await game.shot('skicross-ergebnis');
+  check(await pad.until(`/\\d+\\. Platz/.test(document.getElementById('big').textContent)`), 'das Handy zeigt den Platz', await pad.js(`document.getElementById('big').textContent`));
+  await sleep(200);
+  check(bare[1].heard.some((m) => m.type === 'you' && /Platz/.test(m.big)), 'jedes Handy bekommt seinen Platz');
+  for (const ws of bare) { clearInterval(ws.beat); ws.close(); }
+  await game.send('Page.navigate', { url: 'about:blank' });
+}
+
 try {
   for (let i = 0; i < 50 && !(await fetch(`http://localhost:${PORT}/health`).then((r) => r.ok, () => false)); i++) await sleep(100);
   const ski = await open(`${base}ski/index.html?nohint&q=0.5`, 640, 360, false);
@@ -165,6 +211,7 @@ try {
   check(await ski.until(`window.ski.input().source !== 'phone' && document.getElementById('badge').textContent === 'TASTATUR'`), 'Handy weg: zurück zur Tastatur');
   await ski.send('Page.navigate', { url: 'about:blank' });
   await tennis();
+  await skicross();
   if (errors.length) check(false, 'keine JS-Fehler', [...new Set(errors)].join(' | '));
 } finally {
   await browser.close();

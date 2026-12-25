@@ -1,11 +1,16 @@
 /** Pad page: the phone as controller. Reads the motion sensors (or touch) and sends MotionFrames to the relay. */
+import { MotionController } from './controller.ts';
+import { MAX_NAME } from './crowd.ts';
 import type { MotionFrame } from './motion.ts';
 import { phoneFrame, touchFrame, type PhoneReading } from './phone.ts';
+import { pitchDeg } from './quat.ts';
 import { loadRelay, type PadGame, type RelayConfig } from './room.ts';
+import { TiltSteer, tuckFromPitch } from './steer.ts';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string): T => document.getElementById(id) as T;
 const HOLD_MS = 220; // shorter = tap (start, jump), longer = tuck
 const FRAME_MS = 15; // at most ~60 frames a second
+const PARTY_MS = 32; // ~30 a second: up to 20 phones share the screen's connection
 
 /** What the player does with the phone in each game. */
 const GAMES: Record<PadGame, { hold: string; big: string; small: string; tilt: string; noSensor: string; lock: 'landscape' | 'portrait' }> = {
@@ -16,6 +21,10 @@ const GAMES: Record<PadGame, { hold: string; big: string; small: string; tilt: s
   tennis: {
     hold: 'Halte das Handy hochkant wie einen Schlägergriff, die Oberkante zeigt zum Bildschirm. Halte es gut fest.', big: 'Schwingen = Schlag', small: 'Tippen = Start und Ball hochwerfen',
     tilt: 'Kippen = laufen', noSensor: 'Ohne Bewegungssensor: Mitte tippen schlägt, links und rechts drücken läuft.', lock: 'portrait',
+  },
+  skicross: {
+    hold: 'Halte das Handy quer, wie einen Lenker.', big: 'Bereit? Tippen!', small: 'Im Rennen: halten = Hocke, tippen = Sprung',
+    tilt: 'Kippen = lenken · nach vorne neigen = Hocke', noSensor: 'Ohne Bewegungssensor: links und rechts drücken zum Lenken.', lock: 'landscape',
   },
 };
 let game: PadGame = 'ski';
@@ -33,7 +42,14 @@ let latest: MotionFrame | null = null;
 let sentAt = 0;
 let finger: { id: number; at: number; x: number } | null = null;
 let steer = 0;
+/** Party games: this phone's number and secret in the room, and its own neutral position. */
+let place = { room: '', id: 0, key: '' };
+const ctrl = new MotionController();
+const tilt = new TiltSteer();
+let tiltAt = 0;
+const party = (): boolean => game === 'skicross';
 
+const nick = (): string => $<HTMLInputElement>('name').value.trim();
 const code = (): string => $<HTMLInputElement>('code').value.trim().toUpperCase();
 const holding = (): boolean => finger !== null && performance.now() - finger.at > HOLD_MS;
 
@@ -50,6 +66,7 @@ function setGame(name: string | undefined): void {
   $('small').textContent = g.small;
   $('tilt').textContent = g.tilt;
   document.body.dataset.game = game;
+  $('nick').hidden = !party();
 }
 
 /** Only works in full screen; iPhones never do it. */
@@ -68,10 +85,30 @@ const round = (f: MotionFrame): MotionFrame => JSON.parse(JSON.stringify(f, (_k,
 function push(f: MotionFrame): void {
   latest = round(f);
   const now = performance.now();
+  if (party()) return pushSteer(latest, now);
   // a slow network must not queue old movements
   if (!playing || now - sentAt < FRAME_MS || !ws || ws.bufferedAmount > 1000) return;
   sentAt = now;
   send(latest);
+}
+
+/** Party games: the phone itself turns the movement into steering, that keeps the messages small. */
+function pushSteer(f: MotionFrame, now: number): void {
+  ctrl.feed(f);
+  const s = tilt.update(ctrl.roll(), Math.min(0.1, (now - tiltAt) / 1000));
+  tiltAt = now;
+  if (!playing || now - sentAt < PARTY_MS || !ws || ws.bufferedAmount > 300) return;
+  sentAt = now;
+  const k = f.button ? 1 : ctrl.calibration.done ? tuckFromPitch(pitchDeg(ctrl.calibration.relative(f.q))) : 0;
+  send({ s: Math.round(s * 100) / 100, k: Math.round(k * 100) / 100 });
+}
+
+function storage(): Storage | null {
+  try {
+    return window.sessionStorage;
+  } catch {
+    return null;
+  }
 }
 
 // ---- sensors ----------------------------------------------------------------------
@@ -130,10 +167,11 @@ setInterval(() => {
 
 function connect(): void {
   if (!config) return;
-  const mine = new WebSocket(`${config.url}/api/pad?code=${encodeURIComponent(code())}${take ? '&take=1' : ''}`);
+  const mineAgain = party() && place.id && place.room === code() ? `&id=${place.id}&pad=${place.key}` : '';
+  const mine = new WebSocket(`${config.url}/api/pad?code=${encodeURIComponent(code())}${take ? '&take=1' : ''}${mineAgain}`);
   ws = mine;
   mine.onmessage = (e) => {
-    let m: { type?: string; on?: boolean; n?: number; ms?: number; game?: string };
+    let m: { type?: string; on?: boolean; n?: number; ms?: number; game?: string; id?: number; key?: string; text?: string; big?: string; colour?: string };
     try {
       m = JSON.parse(String(e.data)) as typeof m;
     } catch {
@@ -146,8 +184,18 @@ function connect(): void {
       setGame(m.game);
       void lock();
       screenAngle = angleNow();
+    } else if (m.type === 'you') {
+      // the big screen tells this phone its colour, place and what to do
+      if (m.big) $('big').textContent = m.big;
+      if (m.text !== undefined) $('small').textContent = m.text;
+      if (m.colour && /^#[0-9a-f]{6}$/i.test(m.colour)) field.style.borderColor = $('state').style.color = m.colour;
     } else if (m.type === 'screen') {
       screenOn = m.on === true;
+      if (m.id && m.key) {
+        place = { room: code(), id: m.id, key: m.key };
+        storage()?.setItem('place', JSON.stringify(place));
+        send({ type: 'hello', name: nick() });
+      }
       retry = 500;
       take = true; // from now on a reconnect of this phone may replace its own old connection
       say(screenOn ? 'Verbunden' : 'Der Bildschirm ist weg, warte …', !screenOn);
@@ -163,6 +211,7 @@ function connect(): void {
     ws = null;
     screenOn = false;
     if (e.code === 4404) return stop('Diesen Raum gibt es nicht (mehr). Bitte den Code am Bildschirm neu scannen.');
+    if (e.code === 4403) return stop('Der Raum ist voll. Schau zu und versuch es nach dem Rennen wieder.');
     if (e.code === 4409) {
       $('start').textContent = 'Trotzdem übernehmen';
       take = true;
@@ -194,7 +243,10 @@ function calibrate(): void {
   const wait = performance.now();
   const go = (): void => {
     if (latest !== f || performance.now() - wait > 300) {
-      send({ type: 'calibrate', frame: latest });
+      if (party()) {
+        ctrl.feed(latest!);
+        ctrl.calibrate();
+      } else send({ type: 'calibrate', frame: latest });
       navigator.vibrate?.(30);
       say('Neutral gestellt');
     } else setTimeout(go, 10);
@@ -206,6 +258,11 @@ async function start(): Promise<void> {
   if (code().length !== 4) {
     $('why').textContent = 'Bitte den Code vom Bildschirm eingeben (4 Zeichen).';
     return;
+  }
+  if (party()) {
+    try {
+      localStorage.setItem('nick', nick());
+    } catch { /* private mode */ }
   }
   $('why').textContent = '';
   $('start').textContent = 'Los geht’s';
@@ -260,6 +317,11 @@ function readHash(): void {
   $<HTMLInputElement>('code').value = location.hash.slice(1, 5).toUpperCase();
   setGame(location.hash.slice(6));
 }
+try {
+  place = { ...place, ...(JSON.parse(storage()?.getItem('place') ?? '{}') as object) };
+  $<HTMLInputElement>('name').value = localStorage.getItem('nick') ?? '';
+} catch { /* private mode */ }
+$<HTMLInputElement>('name').maxLength = MAX_NAME;
 readHash();
 window.addEventListener('hashchange', readHash);
 

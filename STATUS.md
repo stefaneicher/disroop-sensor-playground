@@ -7,7 +7,7 @@ Stand: **2026-12-25**, Version [v0.5.0](https://github.com/stefaneicher/disroop-
 | Thema | Stand | Nächster Schritt | Wer |
 |---|---|---|---|
 | **Handy als Controller** | Relay läuft in Zürich, QR-Code im Ski und im Tennis, mit simuliertem Handy getestet | Mit echtem iPhone und Android spielen | Stefan |
-| **Skicross** | Relay für viele Handys ist gebaut | Relay neu ausrollen, Spiel bauen | beide |
+| **Skicross** | Spiel fertig, mit 20 simulierten Handys getestet, mit der Tastatur spielbar | Relay neu ausrollen, dann mit echten Handys | Stefan |
 | **Motion One** | Leiterplatte r4, Firmware und Gehäuse r5 sind digital geprüft, gebaut ist nichts | Toleranzkörper drucken und messen | Stefan |
 
 ## Backlog
@@ -17,10 +17,10 @@ Von oben nach unten in empfohlener Reihenfolge.
 | Nr. | Aufgabe | Bereich | Wer |
 |---|---|---|---|
 | 1 | Mit echtem iPhone und Android testen, Verzögerung beim Spielen prüfen (Ziel unter 50 ms) | Handy | Stefan |
-| 2 | **Skicross** mit bis zu 20 Handys | Spiele | Claude |
+| 2 | Relay neu ausrollen, damit Skicross Räume mit vielen Handys bekommt | Handy | Stefan |
 | 3 | Tennis und Ski mit dem echten Thingy spielen, Schwellen anpassen, Ausrichtung im Dashboard prüfen | Thingy | beide |
 | 4 | Android-App v0.5.0 auf einem echten Handy prüfen, vor allem den Wechsel zwischen den Ansichten | Android | Stefan |
-| 5 | **Stand-Modus** für Messe und Vortrag: grosser QR-Code, Rangliste, Tennis 1:1 mit zwei Handys | Spiele | Claude |
+| 5 | **Stand-Modus** für Ski und Tennis: Rangliste, Tennis 1:1 mit zwei Handys (Skicross läuft schon ohne Bedienung) | Spiele | Claude |
 | 6 | **Flutlicht-Kick** als realistisches Fussballspiel | Spiele | Claude |
 | 7 | Motion One: Gehäuse drucken, danach bei JLCPCB hochladen und das verbindliche Total ansehen | Motion One | Stefan |
 | 8 | Sensoransicht der App auf HTML umstellen, gleiche Kopfzeile überall | Android | Claude |
@@ -31,6 +31,7 @@ Von oben nach unten in empfohlener Reihenfolge.
 - **Webseite:** eine Seite von oben nach unten (Spiele, Mission, Steuerung, Bausteine), Motion One mit 3D-Modell und Schaltplan, Vollbild
 - **Handy als Controller:** QR-Code scannen und spielen, Relay bei Google Cloud in Zürich
 - **Ski:** Lauberhorn und Streif mit echtem Gelände, Fahrer mit richtiger Hocke
+- **Skicross:** bis zu 20 Handys auf einem Bildschirm, Warteraum, Rennen und Rangliste laufen von selbst
 - **Tennis:** neue Figur, Schläger trifft den Ball, Spiel bei Tageslicht, Testmodus zeigt die Bewegung live
 - **Thingy:52:** Windows-Programm mit Dashboard, Android-App, Simulator
 - **Motion One, digital:** Schaltplan auf einer Seite, Leiterplatte, Firmware mit Tests, Gehäuse, Preise geprüft

@@ -26,7 +26,8 @@ export interface SkiAssets {
   terrain: Record<'lauberhorn' | 'streif', Terrain>;
 }
 
-const file = (name: string): string => new URL(`assets/${name}`, document.baseURI).href;
+// the skicross page uses the same photos and terrain
+const file = (name: string): string => new URL(`${/\/skicross\//.test(location.pathname) ? '../ski/' : ''}assets/${name}`, document.baseURI).href;
 const url = (name: string): string => file(`${name}.webp`);
 
 async function pixels(src: string): Promise<Uint8ClampedArray> {

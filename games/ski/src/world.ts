@@ -6,7 +6,7 @@ import type { SkiAssets } from './assets.ts';
 import { rockMaterial, snowMaterial, treeCard, treeMaterials } from './materials.ts';
 import { buildScenery, CLEAR_AIR, followCamera, SKY_HORIZON, type Scenery } from './scenery.ts';
 import { edgeHeight, forest, houses, landscape, railway, RIBBON, shaded, shoulder, type Terrain } from './terrain.ts';
-import type { Prop, Track } from './track.ts';
+import type { CourseDef, Prop, Track } from './track.ts';
 
 export const FOG = SKY_HORIZON;
 const NET_MARGIN = 1.5;
@@ -126,6 +126,9 @@ interface TrainGroup {
   line?: THREE.Vector3[];
 }
 
+/** Whose hill the course runs on. */
+export const groundOf = (def: CourseDef): 'lauberhorn' | 'streif' => def.ground ?? (def.id === 'streif' ? 'streif' : 'lauberhorn');
+
 export class World {
   readonly scene = new THREE.Scene();
   readonly sun = new THREE.DirectionalLight(0xffeccf, 3.3);
@@ -151,7 +154,7 @@ export class World {
   constructor(track: Track, assets: SkiAssets, env: THREE.Texture) {
     this.track = track;
     this.assets = assets;
-    this.real = track.def.line ? assets.terrain[track.def.id] : null;
+    this.real = track.def.line ? assets.terrain[groundOf(track.def)] : null;
     this.fogEnd = this.real ? FOG_END_REAL : FOG_END;
     const sc = this.scene;
     const air = this.real ? CLEAR_AIR : FOG;
@@ -518,7 +521,7 @@ export class World {
   private buildBands(): void {
     const tr = this.track;
     const [c, g] = canvas(1024, 64);
-    const words = tr.def.id === 'lauberhorn' ? ['LAUBERHORN', 'WENGEN', 'disroop', 'WENGEN'] : ['HAHNENKAMM', 'KITZBÜHEL', 'disroop', 'STREIF'];
+    const words = tr.def.id === 'skicross' ? ['SKICROSS', 'WENGEN', 'disroop', 'WENGEN'] : tr.def.id === 'lauberhorn' ? ['LAUBERHORN', 'WENGEN', 'disroop', 'WENGEN'] : ['HAHNENKAMM', 'KITZBÜHEL', 'disroop', 'STREIF'];
     words.forEach((w, i) => {
       g.fillStyle = ['#c8102e', '#f4f6f8', '#111827', '#facc15'][i]!;
       g.fillRect(i * 256, 0, 256, 64);
@@ -791,7 +794,7 @@ export class World {
     this.poseCrowd(crowd, 0, ball.center);
     // flags and an advertising board along the net
     const flagPole = new THREE.CylinderGeometry(0.04, 0.04, 5, 5).translate(0, 2.5, 0);
-    const swiss = this.track.def.id === 'lauberhorn';
+    const swiss = groundOf(this.track.def) === 'lauberhorn';
     const flagTex = swiss ? textCanvas('✚', 96, 64, '#d52b1e', '#fff', 52) : austria();
     for (let i = 0; i < 4; i++) {
       const s = s0 - span / 2 + (i + 0.5) * (span / 4);

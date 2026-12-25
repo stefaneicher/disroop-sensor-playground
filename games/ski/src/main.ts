@@ -4,9 +4,9 @@ import { skyLight } from '../../tennis/src/gfx/sky.ts';
 import { MotionController } from '../../../input/controller.ts';
 import type { MotionFrame } from '../../../input/motion.ts';
 import { pitchDeg } from '../../../input/quat.ts';
+import { TiltSteer, tuckFromPitch } from '../../../input/steer.ts';
 import { TOUCH } from '../../../input/touch.ts';
 import { showFps } from '../../tennis/src/fps.ts';
-import { radialTexture } from '../../tennis/src/gfx/textures.ts';
 import { MotionLink } from '../../../input/link.ts';
 import { phoneMenu } from '../../../input/phoneui.ts';
 import { COURSES } from './courses.ts';
@@ -14,6 +14,7 @@ import { autopilot, newSkier, startSkier, stepSkier, type SkiInput, type SkierSt
 import { AlarmGate, checkSkiLimits, SKI_PITCH_DOWN_LIMIT_DEG, SKI_PITCH_UP_LIMIT_DEG, SKI_ROLL_LIMIT_DEG, type SkiLimitState } from './limits.ts';
 import { SkierModel } from './skier.ts';
 import { SkiTracks } from './tracks.ts';
+import { Spray } from './spray.ts';
 import { SkiSfx } from './sfx.ts';
 import { Track, type CourseDef } from './track.ts';
 import { loadAssets } from './assets.ts';
@@ -122,30 +123,10 @@ let record = 0;
 const alarmGate = new AlarmGate();
 let limitState: SkiLimitState | null = null;
 
-const spray = buildSpray();
+const spray = new Spray();
 world.scene.add(spray.points);
 const skiTracks = new SkiTracks();
 world.scene.add(skiTracks.mesh);
-
-function buildSpray(): { points: THREE.Points; pos: Float32Array; vel: Float32Array; life: Float32Array; age: Float32Array; head: number } {
-  const n = 1600;
-  const pos = new Float32Array(n * 3).fill(-9999);
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  const age = new Float32Array(n);
-  g.setAttribute('age', new THREE.BufferAttribute(age, 1));
-  const m = new THREE.PointsMaterial({ map: radialTexture([[0, 0.8], [0.35, 0.4], [1, 0]]), color: 0xf4f8ff, size: 1, transparent: true, opacity: 0.3, depthWrite: false });
-  // powder: a fine jet at the edge that spreads into a thin cloud
-  m.onBeforeCompile = (s) => {
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float age;\nvarying float vAge;')
-      .replace('gl_PointSize = size;', 'vAge = age; gl_PointSize = size * (0.1 + 0.95 * age);');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vAge;')
-      .replace('#include <map_particle_fragment>', '#include <map_particle_fragment>\ndiffuseColor.a *= (1.0 - vAge) * (1.6 - 1.1 * vAge);');
-  };
-  const points = new THREE.Points(g, m);
-  points.frustumCulled = false;
-  return { points, pos, vel: new Float32Array(n * 3), life: new Float32Array(n), age, head: 0 };
-}
 
 // ---- course handling -------------------------------------------------------------
 
@@ -257,17 +238,7 @@ function calibrate(leave = false): void {
   say('Kalibriert');
 }
 
-let rollSmooth = 0;
-/**
- * Roll in degrees to steering -1..1: low-pass (~70 ms) against sensor noise, soft dead zone of 3° and an expo curve,
- * so small tilts give fine corrections and full lock needs about 32°.
- */
-function tiltSteer(rollDeg: number, dt: number): number {
-  rollSmooth += (rollDeg - rollSmooth) * (1 - Math.exp(-dt / 0.07));
-  const a = Math.max(0, Math.abs(rollSmooth) - 3) / 29;
-  const x = Math.min(1, a);
-  return Math.sign(rollSmooth) * (0.45 * x + 0.55 * x * x);
-}
+const tiltSteer = new TiltSteer();
 
 function readInput(dt: number): SkiInput {
   const left = keys.has('ArrowLeft') || keys.has('a');
@@ -278,10 +249,10 @@ function readInput(dt: number): SkiInput {
   let tuck = keys.has('ArrowDown') || keys.has('s') ? 1 : 0;
   if (live() && ctrl.latest) {
     // raw roll, not ctrl.steer(): that one drops to 0 while the tennis swing detector fires (every bump or jump)
-    const tilt = tiltSteer(ctrl.roll(), dt);
+    const tilt = tiltSteer.update(ctrl.roll(), dt);
     if (Math.abs(tilt) > Math.abs(steer)) steer = tilt;
     const rel = ctrl.calibration.relative(ctrl.latest.q);
-    tuck = Math.max(tuck, Math.max(0, Math.min(1, (-pitchDeg(rel) - 6) / 22)));
+    tuck = Math.max(tuck, tuckFromPitch(pitchDeg(rel)));
     if (ctrl.latest.button) tuck = 1;
     limitState = checkSkiLimits(rel);
     if (alarmGate.fire(limitState.level, performance.now())) sfx.alarm();
@@ -604,41 +575,10 @@ function placeSkier(): void {
 }
 
 function emitSpray(dt: number): void {
-  const s = spray;
-  const carve = Math.abs(sk.lean) * Math.min(1, sk.v / 25) + Math.abs(sk.psi);
-  const rate = sk.air ? 0 : Math.min(1100, carve * sk.v * 26 + sk.v * 7);
-  const n = Math.floor(rate * dt + Math.random());
-  const pos = skierPos();
-  const h = track.sampleAt(sk.s).heading + sk.psi;
-  const side = -Math.sign(sk.lean || 1);
-  for (let i = 0; i < n; i++) {
-    const k = s.head;
-    s.head = (s.head + 1) % s.life.length;
-    const foot = (i % 2 ? 1 : -1) * 0.18 + side * 0.08;
-    const back = 0.5 + Math.random() * (0.6 + sk.v * dt); // spread over the way of this frame, not in clumps
-    s.pos[k * 3] = pos.x + Math.cos(h) * foot - Math.sin(h) * back;
-    s.pos[k * 3 + 1] = pos.y + 0.04 + track.sampleAt(sk.s).grad * back;
-    s.pos[k * 3 + 2] = pos.z + Math.sin(h) * foot + Math.cos(h) * back;
-    const out = (0.4 + Math.random() * (0.8 + carve * 6)) * side;
-    s.vel[k * 3] = Math.cos(h) * out + Math.sin(h) * sk.v * 0.3 + (Math.random() - 0.5);
-    s.vel[k * 3 + 1] = 0.4 + Math.random() * (1.1 + carve * 3);
-    s.vel[k * 3 + 2] = Math.sin(h) * out - Math.cos(h) * sk.v * 0.3 + (Math.random() - 0.5);
-    s.life[k] = 0.7 + Math.random() * 0.5;
-  }
-  for (let k = 0; k < s.life.length; k++) {
-    if (s.life[k]! <= 0) {
-      s.pos[k * 3 + 1] = -9999;
-      continue;
-    }
-    s.life[k] = s.life[k]! - dt;
-    s.age[k] = Math.max(0, Math.min(1, 1 - s.life[k]! / 1.2));
-    s.vel[k * 3 + 1] = s.vel[k * 3 + 1]! - 6 * dt;
-    s.pos[k * 3] = s.pos[k * 3]! + s.vel[k * 3]! * dt;
-    s.pos[k * 3 + 1] = s.pos[k * 3 + 1]! + s.vel[k * 3 + 1]! * dt;
-    s.pos[k * 3 + 2] = s.pos[k * 3 + 2]! + s.vel[k * 3 + 2]! * dt;
-  }
-  (s.points.geometry.getAttribute('position') as THREE.BufferAttribute).needsUpdate = true;
-  (s.points.geometry.getAttribute('age') as THREE.BufferAttribute).needsUpdate = true;
+  const p = skierPos();
+  const at = track.sampleAt(sk.s);
+  spray.emit({ x: p.x, y: p.y, z: p.z, heading: at.heading + sk.psi, grad: at.grad, v: sk.v, lean: sk.lean, psi: sk.psi, air: sk.air }, dt);
+  spray.update(dt);
 }
 
 const camFrom = new THREE.Vector3();

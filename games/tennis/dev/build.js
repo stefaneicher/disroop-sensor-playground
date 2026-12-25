@@ -15,7 +15,7 @@ if (tsc.status !== 0) process.exit(tsc.status ?? 1);
 
 const repo = join(root, '..', '..');
 cpSync(join(root, 'static'), dist, { recursive: true });
-cpSync(join(repo, 'games', 'ski', 'static'), join(dist, 'ski'), { recursive: true });
+for (const game of ['ski', 'skicross']) cpSync(join(repo, 'games', game, 'static'), join(dist, game), { recursive: true });
 for (const f of ['header.js', 'header.css']) cpSync(join(repo, 'console', f), join(dist, f));
 cpSync(join(repo, 'input', 'pad'), join(dist, 'pad'), { recursive: true });
 cpSync(join(repo, 'input', 'pad', 'relay.json'), join(dist, 'relay.json'));

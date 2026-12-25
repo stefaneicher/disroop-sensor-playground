@@ -1,5 +1,12 @@
 # Journal
 
+## 2026-12-25 – Skicross mit bis zu 20 Handys
+
+- Neues Spiel `games/skicross`: Warteraum mit QR-Code und Spitznamen, gemeinsames Rennen, Rangliste des Tages. Es läuft ohne Bedienung weiter, damit ist es zugleich der erste Teil des Stand-Modus.
+- Die Strecke ist erfunden, liegt aber auf dem echten Gelände am Lauberhorn (1070 m, Siegerzeit rund 50 s).
+- Test mit 20 simulierten Handys über das Relay, inklusive vollem Raum und Verbindungsabbruch. Auf der Webseite geht es mit vielen Handys erst, wenn das neue Relay ausgerollt ist.
+- Fahrer lassen sich einfärben und mit weniger Zeichenaufrufen darstellen (`SkierModel.compact`).
+
 ## 2026-12-25 – Webseite auf einer Seite, Motion One mit echtem Schaltplan
 
 - Startseite und Projektseite sind eine Seite: spielen, Mission, Steuern, Funktionsweise, Bausteine, Motion One, Entstehung. `projekt.html` leitet alte Links um, die Tabelle der Anforderungen steht nur noch in `docs/MISSION.md`.

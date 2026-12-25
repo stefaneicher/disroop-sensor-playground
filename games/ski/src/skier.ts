@@ -8,7 +8,7 @@ import * as THREE from 'three';
 import { Bent, joint, Skin, type Ring } from '../../tennis/src/gfx/skin.ts';
 import { canvas, tex } from '../../tennis/src/gfx/textures.ts';
 
-const m = (hex: number, rough = 0.6, extra: THREE.MeshStandardMaterialParameters = {}): THREE.MeshStandardMaterial =>
+const m = (hex: THREE.ColorRepresentation, rough = 0.6, extra: THREE.MeshStandardMaterialParameters = {}): THREE.MeshStandardMaterial =>
   new THREE.MeshStandardMaterial({ color: hex, roughness: rough, ...extra });
 
 const v3 = (x = 0, y = 0, z = 0): THREE.Vector3 => new THREE.Vector3(x, y, z);
@@ -25,9 +25,9 @@ const FOREARM = 0.26;
 // ---- printed race suit ---------------------------------------------------------------------------------------
 
 /** Limbs: u = around (0.25 front, 0.75 back), v = along. Red with a dark outer panel and white piping. */
-function limbTexture(): THREE.CanvasTexture {
+function limbTexture(suit: string): THREE.CanvasTexture {
   const [c, g] = canvas(128, 256);
-  g.fillStyle = '#c4161c';
+  g.fillStyle = suit;
   g.fillRect(0, 0, 128, 256);
   g.fillStyle = '#141a2a';
   g.beginPath();
@@ -54,9 +54,9 @@ function limbTexture(): THREE.CanvasTexture {
 }
 
 /** Torso: bottom of the canvas = pelvis, top = neck; race bib with the number on chest and back. */
-function torsoTexture(n: number): THREE.CanvasTexture {
+function torsoTexture(n: number, suit: string): THREE.CanvasTexture {
   const [c, g] = canvas(512, 512);
-  g.fillStyle = '#c4161c';
+  g.fillStyle = suit;
   g.fillRect(0, 0, 512, 512);
   g.fillStyle = '#141a2a';
   for (const x of [0, 256, 512]) g.fillRect(x - 26, 0, 52, 400); // flanks
@@ -150,9 +150,10 @@ export class SkierModel {
   private readonly spine = new THREE.CatmullRomCurve3([v3(), v3(), v3(), v3(), v3()]);
   private readonly head = new THREE.Group();
 
-  constructor(bib = 7) {
-    const suit = m(0xffffff, 0.42, { map: limbTexture() });
-    const top = m(0xffffff, 0.5, { map: torsoTexture(bib) });
+  /** `colour` of the suit, `helmet`: colours, so many racers can be told apart. */
+  constructor(bib = 7, colour = '#c4161c', helmet: string = '#f0b90b') {
+    const suit = m(0xffffff, 0.42, { map: limbTexture(colour) });
+    const top = m(0xffffff, 0.5, { map: torsoTexture(bib, colour) });
     const dark = m(0x111827, 0.5);
     const shellM = m(0xe9edf2, 0.28);
     const accent = m(0xc4161c, 0.35);
@@ -166,7 +167,7 @@ export class SkierModel {
       const ski = new THREE.Group();
       const base = new THREE.Mesh(skiGeo, m(0x0f172a, 0.35));
       base.position.y = 0.012;
-      const deck = new THREE.Mesh(skiGeo, m(0xf0b90b, 0.3));
+      const deck = new THREE.Mesh(skiGeo, m(helmet, 0.3));
       deck.position.y = 0.018;
       deck.scale.set(0.9, 1, 1);
       const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.004, 1.3), accent);
@@ -213,7 +214,7 @@ export class SkierModel {
     this.torso = new Skin(TORSO, 22, top);
 
     // ---- head: helmet over the ears, goggles with strap, chin
-    const helmetM = m(0xf0b90b, 0.2);
+    const helmetM = m(helmet, 0.2);
     const shell = new THREE.Mesh(new THREE.SphereGeometry(0.128, 28, 20, 0, Math.PI * 2, 0, Math.PI * 0.66), helmetM);
     shell.scale.set(0.93, 1, 1.13);
     shell.position.z = 0.02;
@@ -237,6 +238,41 @@ export class SkierModel {
     this.head.add(shell, ears, ridge, face, lens, strap);
     this.root.add(this.torso.mesh, this.head);
     this.pose(0, 0, false, 0);
+  }
+
+  /**
+   * Fewer draw calls for a field of racers: the parts of each stiff piece (ski, boot, helmet ...) become one mesh with
+   * the colours in the corners. One look for all materials, not noticeable from the height of a race camera.
+   */
+  compact(): this {
+    const shared = m(0xffffff, 0.38, { vertexColors: true, side: THREE.DoubleSide });
+    const groups: THREE.Object3D[] = [];
+    this.root.traverse((o) => { if (o !== this.root && !(o as THREE.Mesh).isMesh) groups.push(o); });
+    for (const g of groups) {
+      const meshes = g.children.filter((c): c is THREE.Mesh => (c as THREE.Mesh).isMesh);
+      if (!meshes.length) continue;
+      const pos: number[] = [];
+      const nor: number[] = [];
+      const col: number[] = [];
+      for (const o of meshes) {
+        o.updateMatrix();
+        const part = (o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone()).applyMatrix4(o.matrix);
+        const c = (o.material as THREE.MeshStandardMaterial).color;
+        pos.push(...part.getAttribute('position').array);
+        nor.push(...part.getAttribute('normal').array);
+        for (let i = 0; i < part.getAttribute('position').count; i++) col.push(c.r, c.g, c.b);
+        part.dispose();
+        g.remove(o);
+      }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      geo.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+      geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+      const one = new THREE.Mesh(geo, shared);
+      one.castShadow = true;
+      g.add(one);
+    }
+    return this;
   }
 
   /** Applies the pose. tuck 0..1, lean -1..1 (right positive), air flight. */

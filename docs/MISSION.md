@@ -22,7 +22,7 @@ Stand: **erfüllt** = läuft automatisch geprüft, **teilweise** = geprüft, abe
 | Nr. | Ziel | Anforderung | Stand | Nachweis |
 |---|---|---|---|---|
 | P-01 | Z1 | Tennis und Ski laufen im Browser ohne Installation, auch auf dem Handy | erfüllt | Browser-Test und Handy-Prüfung in jedem CI-Lauf |
-| P-02 | Z1 | Ski zeichnet höchstens 900 000 Dreiecke pro Bild | erfüllt | Ski-Test in der CI, Ziel 0,62 Mio. |
+| P-02 | Z1 | Die Abfahrten in Ski zeichnen höchstens 900 000 Dreiecke pro Bild | erfüllt | Ski-Test in der CI, Ziel 0,62 Mio.; Skicross mit 20 Fahrern liegt darüber (bis 1,24 Mio.) |
 | P-03 | Z2 | Spiele kennen nur ein Bewegungsformat, egal woher es kommt | erfüllt | Tests in `input/test` |
 | P-04 | Z2 | Der Thingy:52 liefert mindestens 50 Bewegungen pro Sekunde | erfüllt | Bridge-Test mit Simulator, am echten Gerät 100 pro Sekunde gemessen (November 2026) |
 | P-05 | Z2 | Das Handy wird per QR-Code zum Controller | teilweise | Relay online (Zürich), Test mit simuliertem Handy; echtes Handy offen |
@@ -39,7 +39,7 @@ Motion One hat eigene, detaillierte Anforderungen: [REQUIREMENTS.md](../hardware
 | Baustein | Aufgabe | Ordner | Vertiefung |
 |---|---|---|---|
 | Konsole | Startseite, Kopfzeile der Spiele | [`console/`](../console/README.md) | [Konzept](KONZEPT_PLAYGROUND.md) |
-| Spiele | Tennis, Ski, Familienspiele | [`games/`](../games/README.md) | [Tennis](TENNIS.md), [Ski](SKI.md) |
+| Spiele | Tennis, Ski, Skicross, Familienspiele | [`games/`](../games/README.md) | [Tennis](TENNIS.md), [Ski](SKI.md) |
 | Eingabe | macht aus jedem Gerät dieselbe Bewegung | [`input/`](../input/README.md) | [Handy-Controller](KONZEPT_HANDY_CONTROLLER.md) |
 | Geräte | Thingy-Bridge, Android-App, Motion One | [`hardware/`](../hardware/README.md) | [Architektur](ARCHITECTURE.md), [Projektstand Motion One](../hardware/motion-one/management/PROJECT_STATE.md) |
 | Werkzeuge | Container, Befehle, Pipelines | [`scripts/`](../scripts/README.md) | [Entwicklung](DEVELOPMENT.md) |
