@@ -1,5 +1,9 @@
 # Journal
 
+## 2026-12-25 – Motion-One-Werkzeuge auf Ubuntu 26.04 (Renovate #35)
+
+- Altes und neues Image nebeneinander verglichen: Platinendaten gleich, Gehäuseprüfung, FEM und Slicing ohne Unterschied, der zählt. Details in `hardware/motion-one/management/TOOLCHAIN.md`.
+
 ## 2026-12-25 – Lauberhorn nach der Kamerafahrt, neuer Tennisschläger, v0.5.0
 
 - Ski: Unebenheiten am Lauberhorn weg. Das Kernen-S hatte −17 bis +52 % Gefälle, weil das Höhenmodell dort einen Graben zeigt, jetzt 15 bis 18 %. Neu mit Querneigung und runden Absprungkanten (auch an der Streif). Ein Test verbietet Gegensteigung und kurze Buckel.
