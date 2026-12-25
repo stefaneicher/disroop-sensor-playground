@@ -3,8 +3,9 @@
 **Aktueller Einstieg:** [Projektüberblick](index.html), abgeglichen am 2026-12-24. 3D-Modell und Kurven
 (`modell.bin`, `modell.json`, `simulation.json`) erzeugt `node hardware/motion-one/scripts/presentation.mjs` aus den
 STL- und ngspice-Dateien; `platine-*.webp` sind Renderings aus der KiCad-Datei (`kicad-cli pcb render`).
+`schaltplan.webp` ist die Seite aus `electronics/exports/SCHALTPLAN_r4_EINE_SEITE.pdf` (`pdftoppm -r 150`), `scripts/site.sh` legt das PDF daneben.
 Verbindlicher Status: [PROJECT_STATE.md](../../management/PROJECT_STATE.md).
-Die folgenden datierten Seiten bleiben als historische Dokumente erreichbar.
+Die folgenden datierten Seiten bleiben als historische Dokumente im Repo, die Übersichtsseite verlinkt sie nicht mehr.
 
 | Datei | Inhalt | Stand |
 |---|---|---|

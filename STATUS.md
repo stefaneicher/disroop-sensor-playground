@@ -6,7 +6,8 @@ Stand: **2026-12-25**, Version [v0.5.0](https://github.com/stefaneicher/disroop-
 
 | Thema | Stand | Nächster Schritt | Wer |
 |---|---|---|---|
-| **Handy als Controller** | Handy-Seite, Relay und QR-Code im Ski-Menü sind gebaut und mit simuliertem Handy getestet | Google-Cloud-Projekt mit aktiver Abrechnung wählen (Limit erreicht), Relay starten | Stefan, dann Claude |
+| **Handy als Controller** | Relay läuft in Zürich, QR-Code im Ski und im Tennis, mit simuliertem Handy getestet | Mit echtem iPhone und Android spielen | Stefan |
+| **Skicross** | Relay für viele Handys ist gebaut | Relay neu ausrollen, Spiel bauen | beide |
 | **Motion One** | Leiterplatte r4, Firmware und Gehäuse r5 sind digital geprüft, gebaut ist nichts | Toleranzkörper drucken und messen | Stefan |
 
 ## Backlog
@@ -15,24 +16,24 @@ Von oben nach unten in empfohlener Reihenfolge.
 
 | Nr. | Aufgabe | Bereich | Wer |
 |---|---|---|---|
-| 1 | Relay-Adresse eintragen, mit echtem iPhone und Android testen, Verzögerung messen (Ziel unter 50 ms) | Handy | beide |
-| 2 | QR-Code auch ins Tennis-Menü, prüfen, ob das Handy für den Schwung reicht | Tennis | Claude |
+| 1 | Mit echtem iPhone und Android testen, Verzögerung beim Spielen prüfen (Ziel unter 50 ms) | Handy | Stefan |
+| 2 | **Skicross** mit bis zu 20 Handys | Spiele | Claude |
 | 3 | Tennis und Ski mit dem echten Thingy spielen, Schwellen anpassen, Ausrichtung im Dashboard prüfen | Thingy | beide |
 | 4 | Android-App v0.5.0 auf einem echten Handy prüfen, vor allem den Wechsel zwischen den Ansichten | Android | Stefan |
-| 5 | Tennis auf dem Handy: Menü im Querformat, Kalibriermodus und Bewegungsgrenzen wie beim Ski | Tennis | Claude |
-| 6 | Streif mit echtem Gelände wie das Lauberhorn | Ski | Claude |
-| 7 | Motion One: Firmware-Build in die automatischen Tests | Motion One | Claude |
-| 8 | Motion One: Gehäuse drucken, danach bei JLCPCB hochladen und das verbindliche Total ansehen | Motion One | Stefan |
-| 9 | Sensoransicht der App auf HTML umstellen, gleiche Kopfzeile überall | Android | Claude |
-| 10 | Motion One: Lücken aus dem Medizin-Gedankenspiel (Watchdog, Funk-Sicherheit, Version) | Motion One | beide |
+| 5 | **Stand-Modus** für Messe und Vortrag: grosser QR-Code, Rangliste, Tennis 1:1 mit zwei Handys | Spiele | Claude |
+| 6 | **Flutlicht-Kick** als realistisches Fussballspiel | Spiele | Claude |
+| 7 | Motion One: Gehäuse drucken, danach bei JLCPCB hochladen und das verbindliche Total ansehen | Motion One | Stefan |
+| 8 | Sensoransicht der App auf HTML umstellen, gleiche Kopfzeile überall | Android | Claude |
+| 9 | Motion One: Lücken aus dem Medizin-Gedankenspiel (Watchdog, Funk-Sicherheit, Version) | Motion One | beide |
 
 ## Umgesetzt
 
-- **Webseite:** Startseite mit Tennis, Ski und Sensoren, Projektseite, Motion One als 3D-Modell, Vollbild
-- **Ski:** Lauberhorn mit echtem Gelände und Umgebung nach einer Kamerafahrt, Streif (Gelände frei gestaltet), Fahrer mit richtiger Hocke
-- **Tennis:** neue Figur, Schläger trifft den Ball, Spiel bei Tageslicht
+- **Webseite:** eine Seite von oben nach unten (Spiele, Mission, Steuerung, Bausteine), Motion One mit 3D-Modell und Schaltplan, Vollbild
+- **Handy als Controller:** QR-Code scannen und spielen, Relay bei Google Cloud in Zürich
+- **Ski:** Lauberhorn und Streif mit echtem Gelände, Fahrer mit richtiger Hocke
+- **Tennis:** neue Figur, Schläger trifft den Ball, Spiel bei Tageslicht, Testmodus zeigt die Bewegung live
 - **Thingy:52:** Windows-Programm mit Dashboard, Android-App, Simulator
-- **Motion One, digital:** Schaltplan, Leiterplatte, Firmware mit Tests, Gehäuse, Preise geprüft
+- **Motion One, digital:** Schaltplan auf einer Seite, Leiterplatte, Firmware mit Tests, Gehäuse, Preise geprüft
 - **Kinder-Spielplatz:** 21 Familienspiele mit Zeitkonto, nur lokal
 - **Qualität:** Tests für alle Bereiche laufen bei jedem Push, Veröffentlichung von exe und App automatisch
 
@@ -40,9 +41,6 @@ Von oben nach unten in empfohlener Reihenfolge.
 
 Noch nicht entschieden.
 
-- **Skicross** mit bis zu 20 Handys
-- **Stand-Modus** für Messe und Vortrag: grosser QR-Code, Rangliste, Tennis 1:1 mit zwei Handys
-- **Flutlicht-Kick** als realistisches Fussballspiel mit Godot
 - **Kinder-Spielplatz** in der App und auf der Webseite
 - **Firmware wie in der Medizintechnik:** mehrere Compiler, keine Warnungen, Conan und CMake
 - **Eigene Domain** und neuer Name für das Repo (zurückgestellt, GitHub Pages reicht)

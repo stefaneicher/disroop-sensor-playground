@@ -44,16 +44,14 @@ button{font:inherit;cursor:pointer}
 .weg h3{margin-top:4px}.weg p{color:var(--mut);margin-top:4px;font-size:.97rem}
 .weg .offen b{color:var(--warn)}
 /* schematic */
-.schema{overflow-x:auto;margin-top:20px;background:var(--deep);border-radius:18px;padding:14px}
-.schema svg{display:block;min-width:820px;width:100%;height:auto}
-.schema .b rect{fill:var(--card);stroke:var(--line);stroke-width:1.5}
-.schema .b text{fill:var(--txt);font-size:15px;font-weight:650}.schema .b .k{fill:var(--mut);font-size:12.5px;font-weight:400}
-.schema .p{stroke:var(--warn);stroke-width:2.5;fill:none}.schema .d{stroke:var(--teal);stroke-width:2.5;fill:none}
-.schema .l{fill:var(--mut);font-size:12.5px}
-.leg{display:flex;gap:20px;flex-wrap:wrap;color:var(--mut);font-size:.92rem;margin-top:10px}.leg i{display:inline-block;width:22px;height:3px;vertical-align:middle;margin-right:7px}
+.plan{display:block;overflow-x:auto;margin-top:20px;border-radius:18px;background:#fff}
+.plan img{display:block;width:100%;min-width:900px;height:auto}
+.leg{color:var(--mut);font-size:.92rem;margin-top:10px}
+.gh{display:inline-flex;align-items:center}.gh svg{width:18px;height:18px}
 /* board */
 .platine{position:relative;margin-top:18px;overflow-x:auto;background:var(--deep);border-radius:18px;padding:18px}
 .platine>div{position:relative;min-width:720px}
+.seite{margin-top:26px}
 .platine img{display:block;width:100%;height:auto}
 .punkt{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:2px solid #fff;background:#111827e6;color:#fff;font-weight:800;font-size:.85rem;padding:0;display:grid;place-items:center}
 .punkt:hover,.punkt[aria-pressed=true]{background:var(--lime);color:#132003;border-color:#132003}
@@ -77,7 +75,8 @@ footer{border-top:1px solid var(--line);padding-block:24px 40px;color:var(--mut)
 </style>
 </head>
 <body>
-<header class="wrap"><a class="marke" href="../../../../">disroop Playground</a><nav aria-label="Seiten"><a href="../../../../">Spielen</a><a href="../../../../projekt.html">Projekt</a><a href="./" aria-current="page">Motion One</a><a href="https://github.com/stefaneicher/disroop-sensor-playground/tree/main/hardware/motion-one">Quellcode</a></nav></header>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="gh" viewBox="0 0 16 16"><path fill="currentColor" d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></symbol></svg>
+<header class="wrap"><a class="marke" href="../../../../">disroop Playground</a><nav aria-label="Seiten"><a href="../../../../">Startseite</a><a href="./" aria-current="page">Motion One</a><a class="gh" href="https://github.com/stefaneicher/disroop-sensor-playground/tree/main/hardware/motion-one" aria-label="Quellcode auf GitHub"><svg aria-hidden="true"><use href="#gh"/></svg></a></nav></header>
 <main>
 
 <div class="wrap">
@@ -87,7 +86,7 @@ footer{border-top:1px solid var(--line);padding-block:24px 40px;color:var(--mut)
 <div class="pult"><label>Zu <input type="range" id="auf" min="0" max="100" value="0" aria-label="Auseinanderziehen"> Offen</label>
 <div class="schalter"><button type="button" id="durch" aria-pressed="false">Gehäuse durchsichtig</button><button type="button" id="dreh" aria-pressed="true">Dreht sich</button></div></div>
 <div class="teile" id="teile"></div>
-<p class="teiltext" id="teiltext" aria-live="polite">Ziehen dreht das Modell. Wähle ein Teil, um es hervorzuheben.</p>
+<p class="teiltext" id="teiltext" aria-live="polite">Ziehen dreht das Modell, Mausrad oder zwei Finger zoomen. Wähle ein Teil, um es hervorzuheben.</p>
 </div>
 
 <section class="wrap">
@@ -104,35 +103,20 @@ footer{border-top:1px solid var(--line);padding-block:24px 40px;color:var(--mut)
 </section>
 
 <section class="wrap">
-<h2>So ist die Schaltung aufgebaut</h2>
-<p class="lead">Strom kommt vom Akku oder vom USB-Kabel, Bewegung geht per Bluetooth hinaus.</p>
-<div class="schema" tabindex="0" role="region" aria-label="Blockschaltbild"><svg viewBox="0 0 1000 400" role="img" aria-label="USB-C speist den Lader und die Umschaltung. Akku mit Schutzschaltung. Der Spannungsregler versorgt Funkmodul und Bewegungssensor mit 3,3 Volt. Der Sensor liefert Daten per SPI an das Funkmodul, das LED, Summer und Motor steuert und per Bluetooth sendet.">
-<path class="p" d="M170 65H230M360 65H420M295 100V165M170 200H230M360 200C392 200 390 65 420 65M550 65H610M740 65C770 65 772 120 772 160"/>
-<path class="p" d="M675 100V140H465V235"/>
-<path class="d" d="M550 265H610V205H690M854 160V100M854 250V300M170 340H650V235H690"/>
-<g class="b">
-<g><rect x="30" y="30" width="140" height="70" rx="12"/><text x="46" y="60">USB-C</text><text class="k" x="46" y="82">laden und aufspielen</text></g>
-<g><rect x="230" y="30" width="130" height="70" rx="12"/><text x="246" y="60">Lader</text><text class="k" x="246" y="82">TP4056</text></g>
-<g><rect x="30" y="165" width="140" height="70" rx="12"/><text x="46" y="195">Akku</text><text class="k" x="46" y="217">LiPo, 500 mAh</text></g>
-<g><rect x="230" y="165" width="130" height="70" rx="12"/><text x="246" y="195">Akkuschutz</text><text class="k" x="246" y="217">DW01A, FS8205A</text></g>
-<g><rect x="420" y="30" width="130" height="70" rx="12"/><text x="436" y="60">Umschaltung</text><text class="k" x="436" y="82">USB oder Akku</text></g>
-<g><rect x="610" y="30" width="130" height="70" rx="12"/><text x="626" y="60">Regler</text><text class="k" x="626" y="82">XC6206, 3,3 V</text></g>
-<g><rect x="380" y="235" width="170" height="80" rx="12"/><text x="396" y="268">Bewegungssensor</text><text class="k" x="396" y="291">ICM-45686, 6 Achsen</text></g>
-<g><rect x="690" y="160" width="180" height="90" rx="12" style="stroke:var(--lime)"/><text x="708" y="196">Funkmodul</text><text class="k" x="708" y="219">E73 mit nRF52840</text></g>
-<g><rect x="790" y="30" width="180" height="70" rx="12"/><text x="806" y="60">Bluetooth LE</text><text class="k" x="806" y="82">Sprache des Thingy:52</text></g>
-<g><rect x="740" y="300" width="230" height="65" rx="12"/><text x="756" y="328">LED, Summer, Motor</text><text class="k" x="756" y="350">Rückmeldung an den Spieler</text></g>
-<g><rect x="30" y="295" width="140" height="70" rx="12"/><text x="46" y="325">Taste</text><text class="k" x="46" y="347">unter dem Daumen</text></g>
-</g>
-<text class="l" x="560" y="257">SPI</text></svg></div>
-<p class="leg"><span><i style="background:var(--warn)"></i>Strom</span><span><i style="background:var(--teal)"></i>Daten und Signale</span><a href="https://github.com/stefaneicher/disroop-sensor-playground/blob/main/hardware/motion-one/electronics/exports/SCHALTPLAN_r4_EINE_SEITE.pdf">Vollständiger Schaltplan (PDF)</a></p>
+<h2>Der Schaltplan</h2>
+<p class="lead">Die ganze Hauptplatine auf einer Seite, aus KiCad. Zum Vergrössern antippen.</p>
+<a class="plan" href="schaltplan.pdf"><img src="schaltplan.webp" alt="Schaltplan der Hauptplatine r4 in neun Blöcken: USB-C, Laden, Akkuschutz, Umschaltung, Prozessor mit Funk, Akkumessung, Bewegungssensor, Motor und Summer, LED und Erweiterungsstecker" width="3508" height="2481" loading="lazy"></a>
+<p class="leg"><a href="schaltplan.pdf">Schaltplan als PDF öffnen</a></p>
 </section>
 
 <section class="wrap">
 <h2>Die Leiterplatte</h2>
-<p class="lead">70 × 25 mm. Tippe auf eine Nummer.</p>
-<div class="schalter" style="margin-top:14px"><button type="button" data-seite="oben" aria-pressed="true">Vorderseite</button><button type="button" data-seite="unten" aria-pressed="false">Rückseite</button></div>
-<div class="platine" tabindex="0" role="region" aria-label="Leiterplatte"><div id="platine"><img src="platine-oben.webp" alt="Vorderseite der Leiterplatte, gerendert aus den KiCad-Daten" width="1600" height="590"></div></div>
+<p class="lead">70 × 25 mm, vier Lagen, 60 Bauteile.</p>
+<h3 class="seite">Vorderseite</h3>
+<div class="platine" tabindex="0" role="region" aria-label="Vorderseite der Leiterplatte"><div id="platine"><img src="platine-oben.webp" alt="Vorderseite der Leiterplatte, gerendert aus den KiCad-Daten" width="1600" height="590"></div></div>
 <p class="bauteil" id="bauteil" aria-live="polite"></p>
+<h3 class="seite">Rückseite</h3>
+<div class="platine" tabindex="0" role="region" aria-label="Rückseite der Leiterplatte"><div><img src="platine-unten.webp" alt="Rückseite der Leiterplatte, gerendert aus den KiCad-Daten" width="1600" height="590" loading="lazy"></div></div>
 <p class="leg">Gerendert aus den KiCad-Daten, Stand r4. Teile ohne 3D-Modell erscheinen als Lötflächen.</p>
 </section>
 
@@ -161,11 +145,6 @@ footer{border-top:1px solid var(--line);padding-block:24px 40px;color:var(--mut)
 <li><a href="https://github.com/stefaneicher/disroop-sensor-playground/blob/main/hardware/motion-one/mechanics/cad/collision_r5.json">Kollisionsprüfung</a></li>
 <li><a href="https://github.com/stefaneicher/disroop-sensor-playground/blob/main/hardware/motion-one/releases/V1_BASELINE/BEKANNTE_WIDERSPRUECHE.md">Bekannte Widersprüche der V1-Baseline</a></li>
 <li><a href="../../../../docs/DATEI_AUDIT.html">Alle Projektdateien</a></li></ul></details>
-<details><summary>Frühere Stände</summary><ul class="links">
-<li><a href="ZWISCHENBERICHT_2026-11-08_r3.html">Zwischenbericht r3 vom 8. November</a></li>
-<li><a href="pcb_r3/">Leiterplatte r3</a></li>
-<li><a href="erweiterung_r4/">Vorschlag zur Erweiterung r4</a></li>
-<li><a href="GEHAEUSE_FERTIGUNG_SLS_2026-11-08.html">Vergleich der Gehäusefertigung</a></li></ul></details>
 </div>
 </section>
 </main>
@@ -199,15 +178,6 @@ const punkte = ORTE.map(([x, y, name, text], i) => {
   return b;
 });
 punkte[0].click();
-document.querySelectorAll('[data-seite]').forEach((b) => b.onclick = () => {
-  const oben = b.dataset.seite === 'oben';
-  document.querySelectorAll('[data-seite]').forEach((x) => x.setAttribute('aria-pressed', x === b));
-  const img = $('platine').querySelector('img');
-  img.src = `platine-${b.dataset.seite}.webp`; img.alt = `${oben ? 'Vorderseite' : 'Rückseite'} der Leiterplatte, gerendert aus den KiCad-Daten`;
-  punkte.forEach((p) => p.hidden = !oben); punkte.forEach((p) => p.style.display = oben ? '' : 'none');
-  $('bauteil').style.visibility = oben ? '' : 'hidden';
-});
-
 // ---- Simulationen: ein Diagramm je Grösse, gemeinsamer Zeitzeiger ----
 const zahl = (v, n = 2) => v.toFixed(n).replace('.', ',');
 holen('simulation.json').then((r) => r.json()).then((faelle) => {
@@ -309,7 +279,7 @@ async function modell() {
       m.material.transparent = !!blass; m.material.opacity = blass ? (wahl ? 0.16 : 0.22) : 1; m.material.depthWrite = !blass; m.material.needsUpdate = true;
       k.setAttribute('aria-pressed', wahl === t);
     }
-    $('teiltext').textContent = wahl ? wahl.text : 'Ziehen dreht das Modell. Wähle ein Teil, um es hervorzuheben.';
+    $('teiltext').textContent = wahl ? wahl.text : 'Ziehen dreht das Modell, Mausrad oder zwei Finger zoomen. Wähle ein Teil, um es hervorzuheben.';
   }
   let gier = -0.55, nick = 0.42;
   const c = renderer.domElement;
@@ -318,6 +288,15 @@ async function modell() {
   const drehen = (an) => { selbst = an; $('dreh').setAttribute('aria-pressed', an); };
   drehen(selbst);
   let greif = null;
+  // Mausrad und zwei Finger zoomen, ein Finger nach oben oder unten scrollt weiter die Seite
+  let zoom = 1, spanne = 0;
+  const zoomen = (f) => { zoom = Math.max(0.7, Math.min(4, zoom * f)); };
+  const abstand = (t) => Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY);
+  c.addEventListener('wheel', (e) => { e.preventDefault(); const px = e.deltaY * (e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1); zoomen(Math.exp(-Math.max(-200, Math.min(200, px)) * (e.ctrlKey ? 0.01 : 0.0015))); }, { passive: false });
+  c.addEventListener('touchstart', (e) => { if (e.touches.length === 2) { e.preventDefault(); greif = null; spanne = abstand(e.touches); } }, { passive: false });
+  c.addEventListener('touchmove', (e) => { if (e.touches.length !== 2) return; e.preventDefault(); greif = null; const n = abstand(e.touches); if (spanne) zoomen(n / spanne); spanne = n; }, { passive: false });
+  c.addEventListener('touchend', () => { spanne = 0; });
+  c.ondblclick = () => { zoom = 1; };
   c.onpointerdown = (e) => { greif = [e.clientX, e.clientY]; c.setPointerCapture(e.pointerId); drehen(false); };
   c.onpointermove = (e) => { if (!greif) return; gier += (e.clientX - greif[0]) * 0.008; nick = Math.max(-1.3, Math.min(1.4, nick + (e.clientY - greif[1]) * 0.006)); greif = [e.clientX, e.clientY]; };
   c.onpointerup = c.onpointercancel = () => { greif = null; };
@@ -337,7 +316,7 @@ async function modell() {
     dreh.rotation.set(nick, gier, 0, 'XYZ');
     // immer ganz im Bild: Abstand aus Breite und Öffnung
     const weit = Math.max(205 / kamera.aspect, 95 + auf * 0.75);
-    kamera.position.set(0, auf * 0.1, weit / 2 / Math.tan((kamera.fov * Math.PI) / 360) + 45); kamera.lookAt(0, auf * 0.1, 0);
+    kamera.position.set(0, auf * 0.1, weit / 2 / Math.tan((kamera.fov * Math.PI) / 360) / zoom + 45); kamera.lookAt(0, auf * 0.1, 0);
     renderer.render(szene, kamera);
   }
   requestAnimationFrame(bild);

@@ -8,8 +8,7 @@ OUT="${1:-build/site}"
 [[ -f games/tennis/dist/index.html ]] || { echo "Spiele-Build fehlt: ./project tennis build" >&2; exit 1; }
 rm -rf "$OUT"
 mkdir -p "$OUT"/{tennis,devices/motion-one/media,docs,console,games}
-cp console/index.html "$OUT/"
-node scripts/projekt-seite.mjs "$OUT/projekt.html"
+cp console/index.html console/projekt.html "$OUT/"
 mkdir -p "$OUT/docs/img"
 cp docs/DATEI_AUDIT.html docs/sensoren.html "$OUT/docs/"
 cp docs/img/dashboard.png "$OUT/docs/img/"
@@ -20,6 +19,7 @@ if [[ ! -f hardware/thingy-bridge/web/static/js/app.js || ! -d hardware/thingy-b
 fi
 node scripts/sensoren-seite.mjs "$OUT/sensoren"
 cp -r hardware/motion-one/media/presentation "$OUT/devices/motion-one/media/presentation"
+cp hardware/motion-one/electronics/exports/SCHALTPLAN_r4_EINE_SEITE.pdf "$OUT/devices/motion-one/media/presentation/schaltplan.pdf"
 node scripts/kids-catalog.mjs
 cp -r console/kinder "$OUT/console/kinder"
 cp -r games/kids-* "$OUT/games/"

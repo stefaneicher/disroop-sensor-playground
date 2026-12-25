@@ -18,7 +18,7 @@ Konkrete, offene Aufgaben für das ganze Repo. Ideen ohne Entscheid stehen in [`
 - [x] (Release, 2026-12-25) Version v0.4.0 mit exe und apk.
 - [x] (Release, 2026-12-25) Version v0.5.0 mit exe und apk.
 - [x] (Ski, 2026-12-25) Lauberhorn mit echtem Gelände, Pistenbreiten und Bergen in der richtigen Richtung.
-- [ ] (Ski) Streif ebenso aus offenen Geodaten bauen (Tirol, Generator `games/ski/dev/terrain.mjs`).
+- [x] (Ski, 2026-12-25) Streif ebenso aus offenen Geodaten (Land Tirol, Generator `games/ski/dev/terrain-streif.mjs`).
 
 ### Android-App: WebViews, Spiele, Verbindung (User, 2026-11-08)
 Status aller Punkte: **offen**.
@@ -26,9 +26,9 @@ Status aller Punkte: **offen**.
 - [ ] (Android/UI, teilweise 2026-11-08: header.js/css in Tennis+Ski eingebunden, Sensorseite noch Compose, ungetestet) Einen konstanten Header über alle Ansichten, am besten der Header der Sensordatenansicht, auch bei Tennis und Ski.
 - [x] (Ski, 2026-11-08, Layout per Screenshot 844x390 geprüft, nicht auf echtem Handy) Auf dem Handy im Querformat verbessern: Anzeigen sind zu gross, man sieht nicht gut, wo der Skifahrer ist.
 - [x] (Tennis, 2026-12-24: neue Figur, Schläger trifft den Ball, Tageslicht; auf echtem Handy noch nicht getestet) Grafik deutlich verbessern, vor allem den Spieler mit dem Arm. Auch das Spielen auf dem Handy ist schwierig. — Teilweise 2026-11-08: Touch-Bedienung (Aussenfünftel = laufen, Mitte = Schlag), grössere Touch-Ziele. Grafik/Arm NICHT verbessert; nicht im Browser getestet.
-- [~] (Ski erledigt 2026-11-08, per Screenshot; Tennis offen) (Tennis/Ski) Menü-Screens im Querformat auf dem Handy sind schlecht bedienbar, Auswahl verbessern.
-- [~] (Ski erledigt 2026-11-08, ohne Gerät nicht live geprüft; Tennis offen) (Tennis/Ski) Kalibriermodus und Testmodus: zeigt live, wie die Bewegung des Geräts auf den Spieler wirkt.
-- [~] (Ski erledigt 2026-11-08, Alarm/Ton nur per Unit-Test, nicht mit echtem Gerät; Tennis offen) (Tennis/Ski) Bewegungsgrenzen: Dreht man das Gerät in einer Weise, die der Spieler (Mensch) nicht machen kann, gibt es Alarm oder Ton. So lernt man den möglichen Bewegungsradius.
+- [x] (Ski 2026-11-08, Tennis 2026-12-25, per Screenshot) (Tennis/Ski) Menü-Screens im Querformat auf dem Handy sind schlecht bedienbar, Auswahl verbessern.
+- [x] (Ski 2026-11-08, Tennis 2026-12-25, ohne echtes Gerät geprüft) (Tennis/Ski) Kalibriermodus und Testmodus: zeigt live, wie die Bewegung des Geräts auf den Spieler wirkt.
+- [x] (Ski 2026-11-08, Tennis 2026-12-25, ohne echtes Gerät geprüft) (Tennis/Ski) Bewegungsgrenzen: Dreht man das Gerät in einer Weise, die der Spieler (Mensch) nicht machen kann, gibt es Alarm oder Ton. So lernt man den möglichen Bewegungsradius.
 - [ ] (Verbindung, teilweise 2026-11-08: ConnectionHub, alle Ansichten migriert, ungebaut/ungetestet) Klären, ob die Verbindung bei jedem Wechsel zwischen Ansichten abbrechen und neu aufgebaut werden muss (heute trennt `TennisActivity.onStop`). Alternative: eine dauerhafte Verbindung (z. B. Service oder gemeinsamer Halter), die alle Ansichten nutzen.
 
 
@@ -42,14 +42,14 @@ Status aller Punkte: **offen**.
 - [ ] (Flutlicht-Kick) Prototyp-Test Godot + Mixamo (Phase 0 im Zieldesign).
 
 ### Handy-Controller per QR-Code (User, 2026-11-08, Konzept: [`docs/KONZEPT_HANDY_CONTROLLER.md`](docs/KONZEPT_HANDY_CONTROLLER.md))
-Stand 2026-12-24: Ski läuft lokal mit simulierten Handys (`./project relay test`). Noch kein echtes Handy getestet, Relay noch nicht gehostet, darum auf GitHub Pages noch unsichtbar.
+Stand 2026-12-25: Ski und Tennis laufen mit simulierten Handys (`./project relay test`), das Relay läuft bei Google Cloud Run. Noch kein echtes Handy getestet.
 - [x] (Pad, 2026-12-24, nur simuliert getestet) Pad-Seite `/pad`: Sensor-Freigabe per Tipp (iOS), Querformat, `deviceorientation`/`devicemotion` → `MotionFrame`, Touch = Taster, Vibration als Feedback.
 - [x] (Relay, 2026-12-24, `input/relay/`) Kleines Go-Relay im Docker-Image: Räume mit Code, wss, Pad → Bildschirm, Ablauf nach Inaktivität, Tests mit Fake-Pads.
 - [x] (Spiele, 2026-12-24) `MotionLink` um Quelle `phone` und Relay-Modus erweitern, Header-Badge «Handy».
 - [x] (Ski, 2026-12-24) QR-Code und Raum-Code im Menü.
-- [ ] (Tennis) QR-Code und Raum-Code im Menü.
+- [x] (Tennis, 2026-12-25) QR-Code und Raum-Code im Menü, Handy hochkant als Schläger, nur simuliert getestet.
 - [ ] (Ski) Achsen-Mapping und Kalibrierprofil fürs Handy, live mit iPhone und Android testen.
-- [ ] (Tennis) Prüfen, ob 60 Hz vom Handy für den Schwung reichen.
+- [x] (Tennis, 2026-12-25) 60 Hz reichen: Tempo auf 6 %, Treffpunkt auf 12 ms genau (Test in `input/test/controller.test.ts`). Mit echtem Handy noch zu bestätigen.
 - [ ] (Latenz) Latenz Handy → Bildschirm über das echte Netz messen, Ziel unter 50 ms. Anzeige im Ski-Menü ist da, lokal unter 1 ms.
 - [ ] (Stand) Stand-Modus: Attract-Loop mit grossem QR, Ski-Rangliste mit Spitznamen, Tennis 1:1 mit zwei Handys.
 - [ ] (Skicross) Mehrspieler-Skicross bis 20 Handys: Lobby, Simulation auf dem Bildschirm, Strecke, Rangliste, optional Turnier.
@@ -58,7 +58,7 @@ Stand 2026-12-24: Ski läuft lokal mit simulierten Handys (`./project relay test
 - [x] (Umbau, 2026-12-24) Ordner schrittweise umbauen (Tabelle alt → neu in `docs/KONZEPT_PLAYGROUND.md`).
 - [x] (Präsentation) Neue README und Konsolen-Startseite nach `docs/KONZEPT_PLAYGROUND.md` — 2026-12-24. QR-Code folgt mit dem Handy-Controller.
 - [x] (Story) Animierte Übersichtszeichnung (Leiter + Architektur) für die Landingpage — 2026-12-24, vereinfacht als „Der Weg einer Bewegung“.
-- [ ] (Hosting) Entschieden (User, 2026-12-24): Google Cloud Run, Zürich. Skript `scripts/relay-deploy.sh` steht, Projekt angelegt (2026-12-25), aktive Abrechnung und erster Lauf offen, danach Adresse in `input/pad/relay.json`.
+- [x] (Hosting, 2026-12-25) Entschieden (User, 2026-12-24): Google Cloud Run, Zürich. Läuft, Adresse in `input/pad/relay.json`. Nach Änderungen am Relay in der Cloud Shell neu starten (`input/relay/README.md`).
 
 ### IEC-62304-Gedankenspiel „Klasse C“ (User, 2026-11-08), siehe `hardware/motion-one/regulatory/`
 - [x] (Doku) SRS, SAD, SDD, SOUP, Risiko, Rückverfolgbarkeit, Lückenanalyse, Skill-Vorschläge und HTML-Seite mit Code-Links aus dem Code erstellt, 2026-11-08. Entwurf, nicht freigegeben. Am 2026-12-22 aus dem geschlossenen PR #2 zurückgeholt.

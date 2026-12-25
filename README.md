@@ -7,7 +7,7 @@
 | Du willst … | Hier entlang |
 |---|---|
 | spielen | [Playground öffnen](https://stefaneicher.github.io/disroop-sensor-playground/) |
-| verstehen, worum es geht | [Projekt von oben nach unten](https://stefaneicher.github.io/disroop-sensor-playground/projekt.html) |
+| verstehen, worum es geht | [Startseite, von oben nach unten](https://stefaneicher.github.io/disroop-sensor-playground/#mission) |
 | Mission, Anforderungen, Nachweise nachlesen | [docs/MISSION.md](docs/MISSION.md) |
 | sehen, was fertig ist und was kommt | [Projektstatus](STATUS.md) |
 | mitbauen | [Quickstart](#quickstart), dann [Entwicklung](docs/DEVELOPMENT.md) |
@@ -21,7 +21,7 @@
 | Stufe | Controller | Stand |
 |---|---|---|
 | 1 | **Tastatur und Touch** | läuft |
-| 2 | **Handy per QR-Code** | gebaut und simuliert getestet, noch nicht online, siehe [Relay](input/relay/README.md) |
+| 2 | **Handy per QR-Code** | online, simuliert getestet, mit echtem Handy noch nicht, siehe [Relay](input/relay/README.md) |
 | 3 | **Thingy:52** über Bluetooth LE, mit [Bridge](docs/THINGY.md) oder [Android-App](docs/THINGY.md#android-app-installieren) | läuft |
 | 4 | **Motion One**, eigener Controller mit Leiterplatte, Firmware und Gehäuse | digitaler Entwurf, nicht gebaut, siehe [Projektstand](hardware/motion-one/management/PROJECT_STATE.md) |
 
@@ -34,7 +34,7 @@ flowchart LR
   E -- WebSocket, 100 Hz --> B[Spiele im Browser<br/>TypeScript, three.js]
   A -- WebView --> B
   K[Tastatur, Touch] --> B
-  H[Handy per QR-Code] -. noch nicht online .-> R[Relay<br/>Go]
+  H[Handy per QR-Code] --> R[Relay<br/>Go, Zürich]
   R -.-> B
   M[Motion One] -. Entwurf .-> E
 ```

@@ -1,5 +1,18 @@
 # Journal
 
+## 2026-12-25 – Webseite auf einer Seite, Motion One mit echtem Schaltplan
+
+- Startseite und Projektseite sind eine Seite: spielen, Mission, Steuern, Funktionsweise, Bausteine, Motion One, Entstehung. `projekt.html` leitet alte Links um, die Tabelle der Anforderungen steht nur noch in `docs/MISSION.md`.
+- Motion One: der echte Schaltplan aus KiCad statt eines gezeichneten Blockbilds, Vorder- und Rückseite der Platine untereinander, frühere Stände nicht mehr verlinkt. Im 3D-Modell zoomen Mausrad und zwei Finger.
+
+## 2026-12-25 – Relay online, Handy im Tennis, echte Streif
+
+- Relay läuft bei Google Cloud Run in Zürich. Mit einem simulierten Handy am selben PC gemessen: 16 ms im Mittel über das Relay (20 Messungen, Maximum 29 ms).
+- Das Relay kann jetzt Räume mit bis zu 24 Handys, als Grundlage für Skicross. Diese Version ist noch nicht ausgerollt.
+- Tennis: QR-Code im Menü, das Handy ist hochkant der Schläger. Testmodus zeigt Spieler, Schlag und Tempo live, Menü und Kalibrierung passen auf kleine Handys. 60 Werte pro Sekunde reichen für den Schwung (Test).
+- Ski: Streif mit echtem Gelände (Land Tirol, OpenStreetMap), Kitzbühel im Tal, Wilder Kaiser im Norden. Der Autopilot fährt sie in 110,2 s ohne Sturz, der Rekord ist 111,6 s.
+- Behoben: Das Budget-Skript hätte bei einer noch nicht bereiten Budget-API ein zweites Budget anlegen können. Der Firmware-Job in der CI scheiterte an einem fehlenden Ausführungsrecht.
+
 ## 2026-12-25 – Motion-One-Werkzeuge auf Ubuntu 26.04 (Renovate #35)
 
 - Altes und neues Image nebeneinander verglichen: Platinendaten gleich, Gehäuseprüfung, FEM und Slicing ohne Unterschied, der zählt. Details in `hardware/motion-one/management/TOOLCHAIN.md`.
