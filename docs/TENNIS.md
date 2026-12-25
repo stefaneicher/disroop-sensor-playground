@@ -60,6 +60,7 @@ Schwierigkeit `leicht`/`mittel`/`schwer` ändert Laufgeschwindigkeit, Reaktion, 
 
 - Das Spiel sagt den Treffpunkt voraus. Die Figur läuft so hin, dass der Ball seitlich vor dem Körper liegt, und holt früh aus.
 - Der Schläger wird aus dem Ball berechnet (`gfx/stroke.ts`): Im Kontakt liegt die Mitte der Saiten auf dem Ball, der Ball fliegt genau dort los. Vorhand, beidhändige Rückhand, Slice und Aufschlag haben eigene Wege. Bei tiefen Bällen geht die Figur in die Knie.
+- Der Schläger hat echte Masse (Länge ca. 70 cm, Kopf 26 × 34 cm, 16 × 19 Saiten), die Finger umschliessen den Griff (`gfx/racket.ts`, `gfx/hand.ts`).
 - Tippen oder Leertaste startet den Schwung sofort, der Kontakt folgt nach 0,12 s. Optimal ist der Tipp also kurz bevor der Ball da ist. Auch ohne Ball schwingt der Schläger.
 - Mit dem Thingy führt deine Bewegung den Arm, nur im Kontakt zieht das Spiel den Schläger auf den Ball.
 

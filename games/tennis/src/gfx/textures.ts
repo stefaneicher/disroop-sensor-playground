@@ -218,36 +218,37 @@ export function netTexture(): THREE.CanvasTexture {
   return tex(c, true, true);
 }
 
-/** Racket strings: 16 mains × 19 crosses on a transparent ellipse, with a stencilled logo. */
+/** Racket strings: 16 mains × 19 crosses, closer together in the middle, on a transparent ellipse with a stencilled logo. */
 export function stringsTexture(): THREE.CanvasTexture {
-  const [c, g] = canvas(256, 320);
-  g.save();
+  const W = 512;
+  const H = 672;
+  const [c, g] = canvas(W, H);
   g.beginPath();
-  g.ellipse(128, 160, 126, 158, 0, 0, Math.PI * 2);
+  g.ellipse(W / 2, H / 2, W / 2 - 4, H / 2 - 4, 0, 0, Math.PI * 2);
   g.clip();
-  g.strokeStyle = 'rgba(240,240,232,0.95)';
-  g.lineWidth = 2.4;
-  for (let i = 1; i <= 16; i++) {
-    const x = (i / 17) * 256;
-    g.beginPath();
-    g.moveTo(x, 0);
-    g.lineTo(x, 320);
-    g.stroke();
-  }
-  for (let i = 1; i <= 19; i++) {
-    const y = (i / 20) * 320;
-    g.beginPath();
-    g.moveTo(0, y);
-    g.lineTo(256, y);
-    g.stroke();
-  }
+  const line = (x0: number, y0: number, x1: number, y1: number) => {
+    for (const [w, colour] of [[4.6, 'rgba(150,158,150,0.95)'], [2.4, 'rgba(250,250,242,1)']] as const) { // round string: bright middle
+      g.strokeStyle = colour;
+      g.lineWidth = w;
+      g.beginPath();
+      g.moveTo(x0, y0);
+      g.lineTo(x1, y1);
+      g.stroke();
+    }
+  };
+  const spread = (i: number, n: number) => {
+    const u = (2 * i) / (n + 1) - 1;
+    return 0.5 + 0.5 * (0.8 * u + 0.2 * u ** 3);
+  };
+  for (let i = 1; i <= 19; i++) line(0, spread(i, 19) * H, W, spread(i, 19) * H);
+  for (let i = 1; i <= 16; i++) line(spread(i, 16) * W, 0, spread(i, 16) * W, H);
+  // stencil ink sits on the strings only
   g.globalCompositeOperation = 'source-atop';
-  g.fillStyle = 'rgba(163,230,53,0.95)';
-  g.font = 'bold 150px system-ui, sans-serif';
+  g.fillStyle = 'rgba(60,120,20,0.9)';
+  g.font = '800 250px system-ui, sans-serif';
   g.textAlign = 'center';
   g.textBaseline = 'middle';
-  g.fillText('D', 128, 165);
-  g.restore();
+  g.fillText('d', W / 2, H / 2 - 10);
   return tex(c);
 }
 

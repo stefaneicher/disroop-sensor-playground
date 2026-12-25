@@ -1,5 +1,5 @@
 /** Lauberhorn (Wengen) and Hahnenkamm/Streif (Kitzbühel): section tables from the published course descriptions (see docs/SKI.md). */
-import { LAUBERHORN_LINE } from './lauberhorn-line.ts';
+import { LAUBERHORN_BANK, LAUBERHORN_LINE } from './lauberhorn-line.ts';
 import type { CourseDef } from './track.ts';
 
 export const LAUBERHORN: CourseDef = {
@@ -10,8 +10,9 @@ export const LAUBERHORN: CourseDef = {
   drop: 1028,
   runout: 100,
   line: LAUBERHORN_LINE,
+  bank: LAUBERHORN_BANK,
   goldTime: 142.6,
-  drag: 1.28,
+  drag: 1.4,
   skyline: 'bernese',
   sections: [
     {
@@ -21,7 +22,7 @@ export const LAUBERHORN: CourseDef = {
     },
     { name: 'Obere Kurve', length: 230, slope: 26, turn: 0, width: 26, nets: 'high', info: 'Langgezogene Rechtskurve zwischen Felsen und Fangnetzen.', props: [{ kind: 'cliff', at: 0.55, side: 1 }] },
     {
-      name: 'Russisprung', length: 160, slope: 30, turn: 0, width: 36, jump: { at: 0.31, drop: 3, gap: 14 },
+      name: 'Russisprung', length: 160, slope: 30, turn: 0, width: 36, jump: { at: 0.31, drop: 3.2, gap: 26 },
       info: 'Gebaut 1988 von Bernhard Russi: 40 bis 50 m Weite. Rechts liegt der Speichersee.',
       props: [{ kind: 'stand', at: 0.7, side: -1, size: 60 }],
     },
@@ -30,30 +31,30 @@ export const LAUBERHORN: CourseDef = {
     { name: 'Panoramakurve', length: 70, slope: 20, turn: 0, width: 34, info: 'Rechtskurve auf 2000 m, über dir Eiger, Mönch und Jungfrau.', props: [{ kind: 'stand', at: 0.5, side: -1, size: 50 }] },
     { name: 'Enge S-Kurve', length: 30, slope: 20, turn: 0, width: 16, nets: 'high', info: 'Enge Passage vor dem Hundschopf.' },
     {
-      name: 'Hundschopf', length: 35, slope: 60, turn: 0, width: 9, nets: 'high', jump: { at: 0.33, drop: 5, gap: 16 },
+      name: 'Hundschopf', length: 35, slope: 60, turn: 0, width: 9, nets: 'high', jump: { at: 0.33, drop: 5, gap: 24 },
       info: 'Auf 1975 m, 41° steil: links der Fels, rechts das Netz, in Wirklichkeit nur 5 m dazwischen.',
       props: [{ kind: 'cliff', at: 0.36, side: -1, size: 1.4 }, { kind: 'cliff', at: 1, side: -1 }],
     },
     { name: 'Hundschopf Landung', length: 70, slope: 45, turn: 0, width: 26, nets: 'high', info: 'Kurze Sturzzone, dann sofort nach rechts.' },
-    { name: 'Minsch-Kante', length: 80, slope: 35, turn: 0, width: 22, nets: 'high', jump: { at: 0.6, drop: 2.5, gap: 9 }, info: 'Benannt nach dem Sturz von Josef Minsch 1965. Unten fährt die Wengernalpbahn.' },
+    { name: 'Minsch-Kante', length: 80, slope: 35, turn: 0, width: 22, nets: 'high', jump: { at: 0.6, drop: 2.8, gap: 20 }, info: 'Benannt nach dem Sturz von Josef Minsch 1965. Unten fährt die Wengernalpbahn.' },
     { name: 'Canadian Corner', length: 130, slope: 28, turn: 0, width: 26, nets: 'high', info: 'Drehende Rechtskurve gegenüber dem Girmschbiel, wo Tausende zuschauen.', props: [{ kind: 'stand', at: 0.35, side: -1, size: 170 }] },
-    { name: 'Alpweg', length: 160, slope: 22, turn: 0, width: 7, nets: 'high', info: 'In Wirklichkeit nur 3 m schmal, mit über 100 km/h.' },
-    { name: 'Kernen-S rechts', length: 55, slope: 25, turn: 0, width: 14, nets: 'high', info: 'Rechts-Links-Kombination über die kleine Brücke (früher Brüggli-S).' },
+    { name: 'Alpweg', length: 160, slope: 22, turn: 0, width: 7, nets: 'high', cut: 1, info: 'In Wirklichkeit nur 3 m schmal, mit über 100 km/h.' },
+    { name: 'Kernen-S rechts', length: 55, slope: 25, turn: 0, width: 14, nets: 'high', cut: 1, info: 'Rechts-Links-Kombination über die kleine Brücke (früher Brüggli-S).' },
     { name: 'Kernen-S links', length: 75, slope: 20, turn: 0, width: 16, nets: 'high', info: 'Die Ausfahrt treibt hangaufwärts. Wer hier Tempo verliert, verliert das Rennen.' },
-    { name: 'Steilhang', length: 105, slope: 36, turn: 0, width: 20, nets: 'high', jump: { at: 0.5, drop: 2, gap: 8 }, info: 'Kurzer Steilhang mit Sprung vor der Wasserstation.' },
+    { name: 'Steilhang', length: 105, slope: 36, turn: 0, width: 20, nets: 'high', info: 'Kurzer Steilhang vor der Wasserstation.' },
     { name: 'Wasserstation (Tunnel)', length: 50, slope: 5, turn: 0, width: 9, nets: 'high', props: [{ kind: 'tunnel', at: 0.4, side: 0 }], info: 'Unter der Wengernalpbahn hindurch, 9 m breit, mit Polsterung.' },
     { name: 'Langentrejen 1', length: 355, slope: 20, turn: 0, width: 40, info: 'Das längste Gleitstück, rechts der Bawald.', props: [{ kind: 'stand', at: 0.6, side: -1, size: 60 }] },
     { name: 'Langentrejen 2', length: 350, slope: 22, turn: 0, width: 36 },
     { name: 'Hanneggschuss', length: 280, slope: 42, turn: 0, width: 34, nets: 'high', info: 'Steilhang am Waldrand, über 140 km/h. Rekord: 161,9 km/h.' },
     { name: 'Seilersboden', length: 200, slope: 10, turn: 0, width: 40, info: 'Beruhigungsstück über die Alp.' },
-    { name: 'Silberhornsprung', length: 130, slope: 25, turn: 0, width: 34, nets: 'high', jump: { at: 0.45, drop: 3.5, gap: 12 }, info: 'Im Fernsehbild steht dahinter das Silberhorn.', props: [{ kind: 'stand', at: 0.55, side: -1, size: 60 }] },
+    { name: 'Silberhornsprung', length: 130, slope: 25, turn: 0, width: 34, nets: 'high', jump: { at: 0.45, drop: 3.4, gap: 24 }, info: 'Im Fernsehbild steht dahinter das Silberhorn.', props: [{ kind: 'stand', at: 0.55, side: -1, size: 60 }] },
     { name: 'Wegscheide', length: 110, slope: 28, turn: 0, width: 26, nets: 'high', info: 'Unruhige Kurven im Wald.' },
     { name: 'Österreicherloch', length: 55, slope: 15, turn: 0, width: 18, nets: 'high', info: 'Die Buckel von früher sind abgetragen.' },
     { name: 'Ziel-S', length: 95, slope: 22, turn: 0, width: 24, nets: 'high', info: 'Scharfe Linkskurve mit Welle, oft vereist.', props: [{ kind: 'stand', at: 0.6, side: 1, size: 70 }] },
     { name: 'Ziel-S 2', length: 70, slope: 22, turn: 0, width: 26, nets: 'high' },
     { name: 'Zielschuss', length: 100, slope: 42, turn: 0, width: 40, info: 'Der zweitsteilste Hang der Strecke.', props: [{ kind: 'stand', at: 0.6, side: 1, size: 120 }] },
     {
-      name: 'Zielsprung', length: 60, slope: 28, turn: 0, width: 46, jump: { at: 0.3, drop: 2, gap: 12 },
+      name: 'Zielsprung', length: 60, slope: 28, turn: 0, width: 46, jump: { at: 0.3, drop: 2.2, gap: 22 },
       info: 'Zielstadion in Innerwengen auf 1287 m.',
       props: [{ kind: 'stand', at: 0.5, side: 1, size: 110 }, { kind: 'stand', at: 0.5, side: -1, size: 110 }, { kind: 'finish', at: 1.0, side: 0 }],
     },

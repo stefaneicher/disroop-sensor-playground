@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { COURSES } from '../src/courses.ts';
+import { COURSES, LAUBERHORN } from '../src/courses.ts';
 import { LAUBERHORN_BASE } from '../src/lauberhorn-line.ts';
 import { Track } from '../src/track.ts';
 import { autopilot, startSkier, stepSkier, type World } from '../src/physics.ts';
@@ -51,4 +51,15 @@ test('lauberhorn: key sections lie at their real altitude on the surveyed line',
   }
   const zu = t.samples.filter((p) => Math.abs(p.curv) > 1 / 30);
   assert.equal(zu.length, 0, 'no bend tighter than 30 m');
+});
+
+test('lauberhorn: the piste is groomed – never uphill, only long rolls away from the jumps', () => {
+  const track = new Track(LAUBERHORN);
+  const jumps = LAUBERHORN.sections.flatMap((s, k) => (s.jump ? [track.starts[k]! + s.jump.at * s.length] : []));
+  for (let s = 20; s < track.finish; s += 4) {
+    const bend = Math.abs(track.sampleAt(s + 6).grad - track.sampleAt(s - 6).grad) / 12;
+    assert.ok(track.sampleAt(s).grad > 0, `uphill at ${s} m`);
+    if (jumps.every((j) => s < j - 30 || s > j + 110)) assert.ok(bend < 0.012, `bump at ${s} m: ${bend.toFixed(4)} per m`);
+    assert.ok(Math.abs(track.sampleAt(s).bank) < 0.18);
+  }
 });

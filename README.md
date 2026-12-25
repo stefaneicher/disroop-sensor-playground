@@ -2,7 +2,7 @@
 
 **Die Spielkonsole, die KI gebaut hat.** Tennis und Ski laufen im Browser. Gesteuert wird mit Tastatur, Touch oder dem Sensor-Würfel Thingy:52, bald auch mit dem Handy, später mit dem eigenen Controller Motion One. Spiele, Bridge, App und der Entwurf des Controllers stammen von KI-Agenten, ein Mensch gibt die Richtung vor.
 
-<img src="docs/img/ski-lauberhorn.png" width="49%" alt="Ski: Lauberhorn mit echtem Gelände, unten Wengen und das Lauterbrunnental"> <img src="docs/img/tennis.png" width="49%" alt="Tennis bei Tageslicht in 3rd-Person-Ansicht">
+<img src="docs/img/ski-lauberhorn.png" width="49%" alt="Ski: Lauberhorn mit echtem Gelände an der Minsch-Kante, rechts die Zuschauer am Girmschbiel"> <img src="docs/img/tennis.png" width="49%" alt="Tennis bei Tageslicht in 3rd-Person-Ansicht">
 
 | Du willst … | Hier entlang |
 |---|---|

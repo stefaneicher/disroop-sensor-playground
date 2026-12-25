@@ -13,15 +13,16 @@ const NOISE = /* glsl */ `
  * Snow surface. Geometry attribute `piste` = (signed distance from the centre line, half piste width, rock share), uv in
  * units of 9 m. On the run: hard, scraped, with icy patches and the blue dye lines; beside it: wind-blown powder.
  */
-export function snowMaterial(a: SkiAssets): THREE.MeshStandardMaterial {
+export function snowMaterial(a: SkiAssets, edges: number[] = []): THREE.MeshStandardMaterial {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, normalMap: a.snowN, roughness: 0.82, metalness: 0, envMapIntensity: 0.9 });
   m.onBeforeCompile = (s) => {
     s.uniforms.rockMap = { value: a.rock };
+    s.uniforms.edges = { value: Array.from({ length: 8 }, (_, i) => edges[i] ?? -999) };
     s.vertexShader = s.vertexShader
       .replace('#include <common>', '#include <common>\nattribute vec3 piste;\nvarying vec3 vPiste;\nvarying vec2 vSn;\nvarying vec3 vW;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvPiste = piste; vSn = uv * 9.0; vW = (modelMatrix * vec4(position, 1.0)).xyz;');
     s.fragmentShader = s.fragmentShader
-      .replace('#include <common>', `#include <common>\nvarying vec3 vPiste;\nvarying vec2 vSn;\nvarying vec3 vW;\nuniform sampler2D rockMap;\n${NOISE}`)
+      .replace('#include <common>', `#include <common>\nvarying vec3 vPiste;\nvarying vec2 vSn;\nvarying vec3 vW;\nuniform sampler2D rockMap;\nuniform float edges[8];\n${NOISE}`)
       .replace('#include <map_fragment>', /* glsl */ `
         float ad = abs(vPiste.x);
         float onRun = 1.0 - smoothstep(vPiste.y - 0.8, vPiste.y + 0.9, ad);
@@ -31,8 +32,11 @@ export function snowMaterial(a: SkiAssets): THREE.MeshStandardMaterial {
         diffuseColor.rgb *= mix(0.80 + 0.06 * broad, 0.68 + 0.18 * scrape, onRun);
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.70, 0.80, 0.90), ice * 0.55);
         // blue dye along both edges, sprayed by hand: uneven
-        float dye = 1.0 - smoothstep(0.07, 0.20, abs(ad - (vPiste.y - 1.4) + (sn(vec2(vSn.y * 0.35, 3.0)) - 0.5) * 0.25));
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.05, 0.17, 0.62), dye * step(0.1, vPiste.y) * (0.45 + 0.4 * sn(vSn * vec2(7.0, 2.5))));
+        float off_ = abs(ad - (vPiste.y - 1.4) + (sn(vec2(vSn.y * 0.35, 3.0)) - 0.5) * 0.3);
+        float dye = 1.0 - smoothstep(0.16, 0.34, off_);
+        for (int i = 0; i < 8; i++) dye = max(dye, (1.0 - smoothstep(0.14, 0.32, abs(vSn.y - edges[i] + (sn(vec2(vSn.x * 0.4, 9.0)) - 0.5) * 0.5))) * step(ad, vPiste.y - 1.4));
+        float mist = (1.0 - smoothstep(0.2, 1.3, off_)) * 0.22; // spray drifting off the line
+        diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.03, 0.36, 0.86), max(mist, dye * (0.62 + 0.36 * sn(vSn * vec2(7.0, 2.5)))) * step(0.1, vPiste.y));
         float bare = smoothstep(0.25, 0.6, vPiste.z + (texture2D(rockMap, vW.xz / 7.0).g - 0.22) * 1.6) * step(0.02, vPiste.z);
         diffuseColor.rgb = mix(diffuseColor.rgb, texture2D(rockMap, vec2(vW.x + vW.z, vW.y * 1.4) / 6.0).rgb * 0.85, bare);`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(mix(roughness, 0.42, ice), 0.95, bare);')
@@ -88,9 +92,15 @@ function faceCamera(s: { vertexShader: string }): void {
 }
 
 /** Snowy firs rendered from a scanned tree, three in one texture. Light is part of the picture, tinted per instance. */
-export function treeMaterials(a: SkiAssets): { material: THREE.Material; depth: THREE.Material } {
+export function treeMaterials(a: SkiAssets, bare = 0): { material: THREE.Material; depth: THREE.Material } {
   const material = new THREE.MeshBasicMaterial({ map: a.trees, alphaTest: 0.3, side: THREE.DoubleSide });
-  material.onBeforeCompile = faceCamera;
+  material.onBeforeCompile = (s) => {
+    faceCamera(s);
+    // `bare`: share of the snow that sun and wind have taken off the branches
+    s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', `#include <map_fragment>
+      float white = smoothstep(0.10, 0.55, min(diffuseColor.r, diffuseColor.b));
+      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.055, 0.085, 0.045) + diffuseColor.rgb * vec3(0.16, 0.20, 0.13), ${bare.toFixed(2)} * (1.0 - 0.45 * white));`);
+  };
   const depth = new THREE.MeshDepthMaterial({ map: a.trees, alphaTest: 0.4, side: THREE.DoubleSide });
   depth.onBeforeCompile = faceCamera;
   return { material, depth };

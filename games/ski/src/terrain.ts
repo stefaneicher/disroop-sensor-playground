@@ -21,10 +21,16 @@ const smooth = (a: number, b: number, v: number): number => {
   return t * t * (3 - 2 * t);
 };
 
+/** Snow in the shade of a hill gets only the blue light of the sky. */
+export function shaded(c: THREE.Color, lit: number): THREE.Color {
+  return c.setRGB(c.r * (0.44 + 0.56 * lit), c.g * (0.55 + 0.45 * lit), c.b * (0.76 + 0.24 * lit));
+}
+
 export class Terrain {
   readonly landmarks: Landmarks;
   private readonly h: Float32Array;
   private readonly forest: Uint8Array;
+  private lit: Float32Array | null = null;
 
   /** `px`: RGBA of terrain-<course>.png (height in quarter metres above 600 m in red/green, forest in blue). */
   constructor(px: Uint8ClampedArray, base: number, landmarks: Landmarks) {
@@ -57,6 +63,41 @@ export class Terrain {
     return i < 0 || j < 0 || i >= SIZE || j >= SIZE ? 0 : this.forest[j * SIZE + i]! / 255;
   }
 
+  /** Sunlight on the ground (0 shade, 1 sun): every cell looks towards the sun across the height model. Call once. */
+  lightFrom(sun: THREE.Vector3): void {
+    const flat = Math.hypot(sun.x, sun.z);
+    const dx = sun.x / flat;
+    const dz = sun.z / flat;
+    const rise = sun.y / flat;
+    const lit = new Float32Array(SIZE * SIZE);
+    for (let j = 0; j < SIZE; j++) {
+      for (let i = 0; i < SIZE; i++) {
+        const h0 = this.h[j * SIZE + i]!;
+        let l = 1;
+        for (let k = 1.5; k < 190 && l > 0; k *= 1.12) {
+          const u = Math.round(i + dx * k);
+          const v = Math.round(j + dz * k);
+          if (u < 0 || v < 0 || u >= SIZE || v >= SIZE) break;
+          const over = this.h[v * SIZE + u]! + this.forest[v * SIZE + u]! * 0.05 - h0 - rise * k * CELL; // trees are about 13 m high
+          l = Math.min(l, 1 - over / (2 + k * 0.25));
+        }
+        lit[j * SIZE + i] = Math.max(0, l);
+      }
+    }
+    this.lit = lit;
+  }
+
+  sunlit(x: number, z: number): number {
+    if (!this.lit) return 1;
+    const u = Math.min(SIZE - 1.001, Math.max(0, (x + HALF) / CELL - 0.5));
+    const v = Math.min(SIZE - 1.001, Math.max(0, (z + HALF) / CELL - 0.5));
+    const k = Math.floor(v) * SIZE + Math.floor(u);
+    const a = u % 1;
+    const b = v % 1;
+    const s = this.lit;
+    return (s[k]! * (1 - a) + s[k + 1]! * a) * (1 - b) + (s[k + SIZE]! * (1 - a) + s[k + SIZE + 1]! * a) * b;
+  }
+
   /** Share of bare rock: snow slides off everything steeper than about 42°. */
   rock(x: number, z: number): number {
     const gx = (this.height(x + 6, z) - this.height(x - 6, z)) / 12;
@@ -84,6 +125,13 @@ export function nearest(track: Track, x: number, z: number): { out: number; s: n
   return { out: Math.sqrt(best) - p.width / 2, s: p.s, beyond };
 }
 
+/** Height of the piste edge on the side of (x, z). */
+export function edgeHeight(track: Track, s: number, x: number, z: number): number {
+  const p = track.sampleAt(s);
+  const right = (x - p.x) * Math.cos(p.heading) + (z - p.z) * Math.sin(p.heading);
+  return p.y + p.bank * Math.max(-p.width / 2, Math.min(p.width / 2, right));
+}
+
 /** Height beside the piste: a cut or fill slope from the levelled run to the real ground. */
 export function shoulder(piste: number, ground: number, out: number): number {
   const reach = Math.min(24, 5 + Math.abs(ground - piste) * 1.3);
@@ -94,6 +142,7 @@ export function shoulder(piste: number, ground: number, out: number): number {
 export function landscape(t: Terrain, track: Track, material: THREE.Material): THREE.Mesh[] {
   const out: THREE.Mesh[] = [];
   const TILE = 32 * CELL;
+  const tint = new THREE.Color();
   for (let tj = 0; tj < 16; tj++) {
     for (let ti = 0; ti < 16; ti++) {
       const x0 = ti * TILE - HALF;
@@ -116,7 +165,7 @@ export function landscape(t: Terrain, track: Track, material: THREE.Material): T
           if (far < 330) {
             const c = nearest(track, x, z);
             if (c.out < 70) {
-              const p = track.sampleAt(c.s).y;
+              const p = edgeHeight(track, c.s, x, z);
               const under = c.out < 12 ? Math.min(p, shoulder(p, y, c.out)) : shoulder(p, y, c.out);
               y += (under - 2.6 - y) * (1 - smooth(RIBBON - 14, RIBBON + 4, c.out)) * (1 - smooth(0, 9, c.beyond));
             }
@@ -127,7 +176,7 @@ export function landscape(t: Terrain, track: Track, material: THREE.Material): T
           pos.set([x, y - (skirt ? 14 : 0), z], k * 3);
           nor.set([-gx / l, 1 / l, -gz / l], k * 3);
           const shade = 0.93 - 0.5 * t.wood(x, z); // ground under trees lies in the shade
-          col.set([shade, shade * 1.005, shade * 1.02], k * 3);
+          shaded(tint.setRGB(shade, shade * 1.005, shade * 1.02), t.sunlit(x, z)).toArray(col, k * 3);
           uv.set([x / 9, z / 9], k * 2);
           piste.set([999, 0, t.rock(x, z)], k * 3);
         }

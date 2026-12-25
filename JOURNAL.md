@@ -1,5 +1,12 @@
 # Journal
 
+## 2026-12-25 – Lauberhorn nach der Kamerafahrt, neuer Tennisschläger
+
+- Ski: Unebenheiten am Lauberhorn weg. Das Kernen-S hatte −17 bis +52 % Gefälle, weil das Höhenmodell dort einen Graben zeigt, jetzt 15 bis 18 %. Neu mit Querneigung und runden Absprungkanten (auch an der Streif). Ein Test verbietet Gegensteigung und kurze Buckel.
+- Ski: Umgebung nach der Helmkamera-Fahrt von 2024: Sonne und Schatten vom Januarmittag, klarer Himmel, Berge im blauen Schatten, dichte rote Netze mit Banden, breite blaue Linien, Schneewand am Alpweg, Zuschauer am Girmschbiel, Tribüne im Ziel. Bandentexte sind eigene.
+- Der Autopilot fährt das Lauberhorn in 134,1 s und die Streif in 114,1 s, beide ohne Sturz und mit allen Toren.
+- Tennis: Die Holme des Schlägers liefen durch die Bespannung bis zur Spitze (Vorzeichenfehler). Schläger neu in echten Massen, Hände mit Fingern, der Ball liegt in der Handfläche.
+
 ## 2026-12-25 – Vollbild
 
 - Startseite: «Vollbild» öffnet das gewählte Spiel bildschirmfüllend. In Tennis, Ski und Dashboard gibt es einen Knopf in der Kopfzeile und die Taste F.

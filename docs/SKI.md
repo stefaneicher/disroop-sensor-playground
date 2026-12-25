@@ -32,6 +32,8 @@ Knopf lang drücken kalibriert die Neutrallage. Unten links steht die Bildrate u
 
 **Lauberhorn: echtes Gelände.** Linie, Höhen, Wald, 822 Gebäude, die Wengernalpbahn und drei Sessellifte stammen aus offenen Geodaten (swisstopo, OpenStreetMap). Die Linie weicht höchstens 16 m von der Karte ab, weil enge Ecken zu fahrbaren Bögen geglättet sind. Die Schlüsselstellen liegen auf ihrer veröffentlichten Höhe, ein Test prüft das auf 14 m genau. Eiger, Mönch und Jungfrau stehen in ihrer echten Himmelsrichtung.
 
+**Piste wie im Rennen:** Das Höhenmodell zeigt auch Gräben und Wege, die im Rennen mit Schnee oder Brücken überbaut sind. Der Generator gleicht sie aus: lange Wellen, nirgends bergauf, dazu die Querneigung des Hangs. Ein Test prüft das. Vorbild für Netze, blaue Linien, Banden, Schneewand am Alpweg, Zuschauer am Girmschbiel und Licht war die [Helmkamera-Fahrt von 2024 (ORF)](https://www.youtube.com/watch?v=5TXK2zOgx5k). Die Sonne steht wie an einem Januarmittag.
+
 Pistenbreiten sind mit Luftbild und Karte geschätzt, veröffentlicht sind nur drei: Hundschopf 5 m (im Spiel 9 m), Alpweg 3 m (im Spiel 7 m), Wasserstation 9 m.
 
 **Streif:** Die Positionen der Schlüsselstellen sind aus Pistenplänen geschätzt, das Gelände ist frei gestaltet.

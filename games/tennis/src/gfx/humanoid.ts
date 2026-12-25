@@ -5,6 +5,7 @@
  * The figure stands at the origin and faces -Z.
  */
 import * as THREE from 'three';
+import { gripHand, openHand } from './hand.ts';
 import { makeRacket } from './racket.ts';
 import { Bent, joint as elbowOf, Skin, type Ring } from './skin.ts';
 import { FOLLOW, FOREARM, HEAD, strokeGrip, UPPER_ARM, type Grip, type StrokeKind } from './stroke.ts';
@@ -303,8 +304,7 @@ export class Humanoid {
       const el = joint(L ? 'elbowL' : 'elbowR', sh, 0, -0.28);
       const wr = joint(L ? 'wristL' : 'wristR', el, 0, -0.26);
       add(wr, capsule(0.04, 0.02), accent, 0, 0.035); // wristband
-      const hand = add(wr, new THREE.SphereGeometry(0.045, 14, 10), skin, 0, -0.05);
-      hand.scale.set(0.75, 1.15, 0.6);
+      add(wr, !L && withRacket ? gripHand() : openHand(L ? -1 : 1), skin);
       if (!L) this.hand = wr;
 
       const hip = joint(L ? 'hipL' : 'hipR', this.hips, s * 0.09, -0.06);
@@ -454,7 +454,7 @@ export class Humanoid {
       }
     }
     this.grip = g;
-    if (this.holding) this.reach('L', this.root.worldToLocal(this.holding.clone()).add(new THREE.Vector3(0, 0.03, 0.05)), new THREE.Vector3(-0.4, -1, 0.3));
+    if (this.holding) this.reach('L', this.root.worldToLocal(this.holding.clone()).add(new THREE.Vector3(0, -0.045, 0.07)), new THREE.Vector3(-0.4, -1, 0.3));
   }
 
   /** Turns shoulder and elbow so that the wrist is at `to` (figure frame), elbow pointing towards `pole`. */

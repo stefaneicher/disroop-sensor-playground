@@ -585,7 +585,7 @@ let frameDt = 1 / 60;
 
 function skierPos(): THREE.Vector3 {
   const p = track.point(sk.s, sk.d);
-  return tmp.set(p.x, sk.y, p.z);
+  return tmp.set(p.x, sk.y + track.sampleAt(sk.s).bank * sk.d, p.z);
 }
 
 function placeSkier(): void {
@@ -598,6 +598,7 @@ function placeSkier(): void {
   pitchSmooth += (slope - pitchSmooth) * (1 - Math.exp(-frameDt * 16));
   model.root.rotation.y = -h;
   model.root.rotation.x = pitchSmooth;
+  model.root.rotation.z = Math.atan(p.bank);
   model.pose(Math.max(tuckSmooth, mode === 'menu' || mode === 'demo' ? lastInput.tuck : 0), sk.lean, sk.air, simTime);
 }
 
@@ -654,7 +655,8 @@ function updateCamera(dt: number): void {
     if (camFrom.distanceTo(pos) < 5) camPos.add(pos).sub(camFrom); // rides along: no lag that grows with the speed
     const dist = 5.2 + 1.8 * speedK;
     const target = pos.clone().addScaledVector(fwd, -dist);
-    const ground = track.sampleAt(Math.max(0, sk.s - dist)).y;
+    const behind = track.sampleAt(Math.max(0, sk.s - dist));
+    const ground = behind.y + behind.bank * sk.d;
     target.y = Math.max(pos.y + 2.5 - 0.4 * tuckSmooth, ground + 2.2);
     camPos.lerp(target, Math.min(1, dt * 7));
     camLook.copy(pos).addScaledVector(fwd, 10);

@@ -10,6 +10,8 @@ import { LAUBERHORN_BASE } from './lauberhorn-line.ts';
 import type { Track } from './track.ts';
 
 export const SKY_HORIZON = 0xc3d3e4; // = scene fog colour, so terrain fades into the haze of the photo sky
+/** The clear, dry air of a race day over Wengen: far hills turn blue instead of white. */
+export const CLEAR_AIR = 0x9fbde2;
 const DOME_R = 6500;
 const R0 = 1000; // inner and outer radius of the mountain ring in scene metres
 const R1 = 5600;
@@ -39,7 +41,7 @@ function courseAzimuth(track: Track): number {
 
 export function buildScenery(track: Track, sunWorld: THREE.Vector3, assets: SkiAssets): Scenery {
   const sunDir = sunWorld.clone().normalize();
-  const s: Scenery = { sky: buildSky(sunDir, assets.sky, SKY_HORIZON), mountains: buildMountains(track, sunDir, assets) };
+  const s: Scenery = { sky: buildSky(sunDir, assets.sky, track.def.line ? CLEAR_AIR : SKY_HORIZON, track.def.line ? 0.9 : 0), mountains: buildMountains(track, sunDir, assets) };
   if (track.def.line) {
     s.origin = { at: new THREE.Vector3(0, assets.relief.bernese.centre - LAUBERHORN_BASE, 0), scale: R1 / assets.relief.bernese.half };
     // sky and mountains are drawn first, the real ground always in front of them
@@ -155,7 +157,8 @@ function buildMountains(track: Track, sunDir: THREE.Vector3, assets: SkiAssets):
       relief: { value: reliefTexture(h, cell, sunLocal) },
       rock: { value: assets.rock },
       sunDir: { value: sunLocal },
-      haze: { value: new THREE.Color(SKY_HORIZON) },
+      haze: { value: new THREE.Color(real_ ? CLEAR_AIR : SKY_HORIZON) },
+      airy: { value: real_ ? 0.5 : 1 },
       half_: { value: R1 },
       shift: { value: real_ ? new THREE.Vector2(BERNESE_AT[0], BERNESE_AT[1]).multiplyScalar(scale) : new THREE.Vector2() },
       sink: { value: real_ ? 0 : 25 },
@@ -171,7 +174,7 @@ function buildMountains(track: Track, sunDir: THREE.Vector3, assets: SkiAssets):
       void main() { vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
     fragmentShader: /* glsl */ `
       uniform sampler2D relief; uniform sampler2D rock; uniform vec3 sunDir; uniform vec3 haze; uniform vec3 rockTint;
-      uniform float half_; uniform vec2 shift; uniform vec2 holds; uniform float sink; uniform vec2 toHeight; uniform float treeLine; uniform float snowLine;
+      uniform float half_; uniform vec2 shift; uniform vec2 holds; uniform float sink; uniform float airy; uniform vec2 toHeight; uniform float treeLine; uniform float snowLine;
       varying vec3 vP;
       float lum(vec2 p) { return texture2D(rock, p).g; }
       void main() {
@@ -197,7 +200,7 @@ function buildMountains(track: Track, sunDir: THREE.Vector3, assets: SkiAssets):
         col *= vec3(1.0, 0.94, 0.84) * sun * 1.18 + vec3(0.34, 0.46, 0.68) * (0.62 + 0.38 * n.y);
         // air between us and the mountain: more with distance and towards the valley
         float far_ = smoothstep(900.0, half_, length(vP.xz));
-        float air = clamp(0.10 + 0.42 * far_ + 0.30 * smoothstep(1500.0, 700.0, height), 0.0, 0.8);
+        float air = clamp(0.10 + 0.42 * far_ + 0.30 * smoothstep(1500.0, 700.0, height), 0.0, 0.8) * airy;
         air = max(air, smoothstep(half_ * 0.9, half_, length(vP.xz)));
         col = mix(col, haze, air);
         gl_FragColor = vec4(col, 1.0);

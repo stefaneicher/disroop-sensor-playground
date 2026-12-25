@@ -38,6 +38,8 @@ export interface Section {
   trees?: number;
   /** Edge protection: orange fence (default), tall B-nets, or nothing. */
   nets?: 'fence' | 'high' | 'none';
+  /** Side on which the run is cut into the slope: a snow wall instead of the net. */
+  cut?: -1 | 1;
   /** Short description for the HUD banner. */
   info?: string;
 }
@@ -61,6 +63,8 @@ export interface CourseDef {
   skyline: 'bernese' | 'kaiser';
   /** Real centre line (x, height, z every 5 m). Slopes and turns come from it, the section values are ignored. */
   line?: readonly number[];
+  /** Cross slope along the line: rise per metre towards the right. */
+  bank?: readonly number[];
 }
 
 export interface Sample {
@@ -76,6 +80,8 @@ export interface Sample {
   grad: number;
   width: number;
   section: number;
+  /** Cross slope: rise per metre towards the right. */
+  bank: number;
 }
 
 const smoothstep = (k: number) => {
@@ -148,7 +154,7 @@ export class Track {
     for (let i = 0; i < n; i++) {
       const s = i * STEP;
       const sc = def.sections[sec[i]!]!;
-      this.samples.push({ s, x, y, z, heading: h, curv: c[i]!, grad: g[i]! * scale, width: sc.width, section: sec[i]! });
+      this.samples.push({ s, x, y, z, heading: h, curv: c[i]!, grad: g[i]! * scale, width: sc.width, section: sec[i]!, bank: 0 });
       h += c[i]! * STEP;
       x += Math.sin(h) * STEP;
       z -= Math.cos(h) * STEP;
@@ -180,8 +186,17 @@ export class Track {
       heading[i] = last + Math.atan2(Math.sin(h - last), Math.cos(h - last));
     }
     const curv = boxFilter(heading.map((_, i) => (heading[Math.min(n - 1, i + 1)]! - heading[Math.max(0, i - 1)]!) / (2 * STEP)), 4);
+    // start house, underpass and finish stand level
+    const level = this.def.sections.flatMap((sc, k) => (sc.props ?? []).filter((p) => ['startHouse', 'tunnel', 'finish'].includes(p.kind)).map((p) => this.starts[k]! + p.at * sc.length));
+    const across = (i: number): number => {
+      const u = f(i);
+      const b = this.def.bank;
+      if (!b) return 0;
+      const v = b[Math.floor(u)]! + ((b[Math.min(pts - 1, Math.floor(u) + 1)] ?? 0) - b[Math.floor(u)]!) * (u % 1);
+      return level.reduce((a, at) => a * smoothstep((Math.abs(i * STEP - at) - 14) / 45), v);
+    };
     for (let i = 0; i < n; i++) {
-      this.samples.push({ s: i * STEP, x: spline(f(i), 0), y: height[i]!, z: spline(f(i), 2), heading: heading[i]!, curv: curv[i]!, grad: 0, width: width[i]!, section: this.sectionAt(i * STEP) });
+      this.samples.push({ s: i * STEP, x: spline(f(i), 0), y: height[i]!, z: spline(f(i), 2), heading: heading[i]!, curv: curv[i]!, grad: 0, width: width[i]!, section: this.sectionAt(i * STEP), bank: across(i) });
     }
   }
 
@@ -196,9 +211,10 @@ export class Track {
       const s0 = this.starts[k]! + j.at * sc.length;
       for (let i = 0; i < sm.length; i++) {
         const s = sm[i]!.s;
-        const kicker = 0.7 * smoothstep((s - (s0 - 7)) / 7) * (1 - smoothstep((s - s0) / 1.5));
+        // a rounded edge as in the race videos, no ramp of snow
+        const kicker = 0.3 * smoothstep((s - (s0 - 16)) / 16) * (1 - smoothstep((s - s0) / 6));
         // on the real line the hill itself falls away: the dug-out landing runs back into the ground
-        const back = this.def.line ? 1 - smoothstep((s - s0 - j.gap) / 50) : 1;
+        const back = this.def.line ? 1 - smoothstep((s - s0 - j.gap) / 70) : 1;
         offset[i] = (offset[i] ?? 0) + kicker - j.drop * smoothstep((s - s0) / j.gap) * back;
       }
     });
@@ -223,13 +239,14 @@ export class Track {
       grad: a.grad + (b.grad - a.grad) * k,
       width: a.width + (b.width - a.width) * k,
       section: k < 0.5 ? a.section : b.section,
+      bank: a.bank + (b.bank - a.bank) * k,
     };
   }
 
   /** World position of a point `d` metres to the right of the centre line at `s`. */
   point(s: number, d: number): { x: number; y: number; z: number; heading: number } {
     const p = this.sampleAt(s);
-    return { x: p.x + Math.cos(p.heading) * d, y: p.y, z: p.z + Math.sin(p.heading) * d, heading: p.heading };
+    return { x: p.x + Math.cos(p.heading) * d, y: p.y + p.bank * d, z: p.z + Math.sin(p.heading) * d, heading: p.heading };
   }
 
   sectionAt(s: number): number {
@@ -238,7 +255,7 @@ export class Track {
     return k;
   }
 
-  /** Control gates: every ~70 m, alternating red/blue, shifted towards the inside of the next bend. */
+  /** Control gates: every ~70 m, red (Streif: alternating red/blue), shifted towards the inside of the next bend. */
   gates(): { s: number; offset: number; width: number; colour: 'red' | 'blue' }[] {
     const out: { s: number; offset: number; width: number; colour: 'red' | 'blue' }[] = [];
     let i = 0;
@@ -247,7 +264,7 @@ export class Track {
       const ahead = this.sampleAt(Math.min(this.length - 2, s + 40));
       const bend = Math.max(-1, Math.min(1, (p.curv + ahead.curv) * 60));
       const half = p.width / 2;
-      out.push({ s, offset: bend * half * 0.35, width: Math.min(14, p.width * 0.5), colour: i % 2 === 0 ? 'red' : 'blue' });
+      out.push({ s, offset: bend * half * 0.35, width: Math.min(14, p.width * 0.5), colour: this.def.line || i % 2 === 0 ? 'red' : 'blue' });
     }
     return out;
   }
