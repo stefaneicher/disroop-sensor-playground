@@ -59,7 +59,7 @@ der Einreichung, <strong>P3</strong> Qualität.</p>
 Code (aus dem Reverse Engineering)</h2>
 <table>
 <thead>
-<tr class="header">
+<tr>
 <th>ID</th>
 <th>Prio</th>
 <th>Befund</th>
@@ -68,7 +68,7 @@ Code (aus dem Reverse Engineering)</h2>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td><a id="GAP-05"></a><strong>GAP-05</strong></td>
 <td>P1</td>
 <td>Kein Watchdog. Initfehler von IMU, UI, Akku und J5 werden nur
@@ -83,7 +83,7 @@ href="src/firmware__app__src__main.c.html#L8"><code>main</code></a></td>
 <td>Watchdog einschalten, Fehlerzustand mit LED-Code und BLE-Statuswert,
 sicherer Zustand definieren</td>
 </tr>
-<tr class="even">
+<tr>
 <td><a id="GAP-09"></a><strong>GAP-09</strong></td>
 <td>P2</td>
 <td>Gemeinsame Daten ohne Sperre: <code>led_cmd</code> (BLE-Thread und
@@ -100,7 +100,7 @@ href="src/firmware__app__src__imu_task.c.html#L56"><code>imu_request_calibration
 <td>Atomare Typen oder Mutex, Race-Analyse, Werkzeug (ThreadSanitizer
 auf dem Host, statische Analyse)</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><a id="GAP-10"></a><strong>GAP-10</strong></td>
 <td>P3</td>
 <td>Keine Tests für den Überlauf der 32-Bit-Millisekundenzeit (nach 49,7
@@ -111,7 +111,7 @@ href="src/firmware__codec__src__thingy_codec.c.html#L372"><code>thingy_button_up
 href="src/firmware__input__src__ext_input.c.html#L76"><code>touch_update</code></a></td>
 <td>Grenzwerttests mit Zeit nahe <code>UINT32_MAX</code></td>
 </tr>
-<tr class="even">
+<tr>
 <td><a id="GAP-11"></a><strong>GAP-11</strong></td>
 <td>P3</td>
 <td>Filter ohne Schutz gegen Norm 0 bei der Quaternion-Normalisierung;
@@ -120,7 +120,7 @@ Gleitkomma-Ergebnisse können je Compiler abweichen.</td>
 href="src/firmware__fusion__src__motion_fusion.c.html#L18"><code>madgwick_update</code></a></td>
 <td>Guard, Toleranz-Tests, Compiler-Matrix (IDEEN.md)</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><a id="GAP-12"></a><strong>GAP-12</strong></td>
 <td>P1</td>
 <td>ICM-45686-Registerwerte nicht gegen das Datenblatt (DS-000577)
@@ -131,7 +131,7 @@ href="src/firmware__icm__include__icm45686.h.html"><code>firmware/icm/include/ic
 <td>Datenblatt beschaffen, Register Zeile für Zeile abgleichen, am Gerät
 messen</td>
 </tr>
-<tr class="even">
+<tr>
 <td><a id="GAP-13"></a><strong>GAP-13</strong></td>
 <td>P1</td>
 <td>Keine BLE-Kopplung, keine Verschlüsselung (<code>BT_SMP=n</code>);
@@ -143,7 +143,7 @@ href="05_SOUP.html#SOUP-10">SOUP-10</a></td>
 <td>Bedrohungsmodell, LE Secure Connections, signierte Updates, SBOM
 (IEC 81001-5-1, FDA-Cybersecurity-Leitfaden)</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><a id="GAP-14"></a><strong>GAP-14</strong></td>
 <td>P1</td>
 <td>Keine Firmware-Version, keine Geräte-ID (UDI), keine Build-Kennung
@@ -153,17 +153,20 @@ href="06_Risiko.html#HAZ-10">HAZ-10</a></td>
 <td>Device-Information-Service (Version, Seriennummer), Version aus
 Git-Tag in den Build einbetten</td>
 </tr>
-<tr class="even">
+<tr>
 <td><a id="GAP-20"></a><strong>GAP-20</strong></td>
 <td>P2</td>
 <td>Der frühere Widerspruch (README 32, Code 69 Tests) ist seit
-2026-11-13 behoben: Das README nennt 69. Offen bleibt: Der Nachweis ist
-ein gespeichertes Log, die Firmware-Tests laufen nicht in der CI.</td>
+2026-11-13 behoben: Das README nennt 69. Seit 2026-12-25 laufen
+Host-Tests und Zephyr-Build bei jedem Push in der CI, eine
+Compiler-Warnung bricht ab. Testbericht und Images liegen je Commit als
+Artefakt <code>motion-one-firmware</code> (90 Tage).
+<strong>Geschlossen.</strong></td>
 <td><code>logs/fw-pinmap/unit-tests.log</code>, <a
 href="src/firmware__smoke.sh.html"><code>firmware/smoke.sh</code></a></td>
-<td>Firmware-Job in der CI, Testbericht je Commit als Artefakt</td>
+<td>keine</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><a id="GAP-21"></a><strong>GAP-21</strong></td>
 <td>P2</td>
 <td>Werkzeuge nicht validiert und nicht unveränderlich gepinnt
@@ -181,7 +184,7 @@ Werkzeugbewertung</td>
 62304</h2>
 <table>
 <thead>
-<tr class="header">
+<tr>
 <th>ID</th>
 <th>Prio</th>
 <th>Klausel</th>
@@ -191,7 +194,7 @@ Werkzeugbewertung</td>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td><a id="GAP-01"></a><strong>GAP-01</strong></td>
 <td>P1</td>
 <td>4.1</td>
@@ -199,7 +202,7 @@ Werkzeugbewertung</td>
 <td>nur Prozesshinweise in <code>RESUME.md</code></td>
 <td>fehlt</td>
 </tr>
-<tr class="even">
+<tr>
 <td><a id="GAP-18"></a><strong>GAP-18</strong></td>
 <td>P1</td>
 <td>4.2, 7</td>
@@ -208,7 +211,7 @@ verifizieren</td>
 <td>erste Gefährdungsliste in <a href="06_Risiko.html">Risiko</a></td>
 <td>teilweise</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><a id="GAP-02"></a><strong>GAP-02</strong></td>
 <td>P1</td>
 <td>4.3</td>
@@ -216,7 +219,7 @@ verifizieren</td>
 <td>Klasse gesetzt, nicht begründet durch Analyse</td>
 <td>teilweise</td>
 </tr>
-<tr class="even">
+<tr>
 <td><a id="GAP-03"></a><strong>GAP-03</strong></td>
 <td>P1</td>
 <td>5.1</td>
@@ -226,7 +229,7 @@ Verifikation)</td>
 <code>PROMPT_1_ENTWICKLUNG.md</code>, <code>management/</code></td>
 <td>teilweise</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><a id="GAP-04"></a><strong>GAP-04</strong></td>
 <td>P1</td>
 <td>5.2</td>
@@ -237,7 +240,7 @@ freigegeben</td>
 ohne Risiko- und Sicherheitsanforderungen</td>
 <td>teilweise</td>
 </tr>
-<tr class="even">
+<tr>
 <td><a id="GAP-06"></a><strong>GAP-06</strong></td>
 <td>P2</td>
 <td>5.3.5</td>
@@ -245,7 +248,7 @@ ohne Risiko- und Sicherheitsanforderungen</td>
 <td>keine Trennung, alles im selben Adressraum</td>
 <td>fehlt</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><a id="GAP-07"></a><strong>GAP-07</strong></td>
 <td>P2</td>
 <td>5.3.6, 5.4.5</td>
@@ -253,7 +256,7 @@ ohne Risiko- und Sicherheitsanforderungen</td>
 <td>keine aufgezeichneten Reviews</td>
 <td>fehlt</td>
 </tr>
-<tr class="even">
+<tr>
 <td><a id="GAP-08"></a><strong>GAP-08</strong></td>
 <td>P1</td>
 <td>5.5</td>
@@ -263,7 +266,7 @@ C zusätzlich)</td>
 keine Abdeckungsmessung</td>
 <td>teilweise</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><a id="GAP-15"></a><strong>GAP-15</strong></td>
 <td>P1</td>
 <td>5.6, 5.7</td>
@@ -271,7 +274,7 @@ keine Abdeckungsmessung</td>
 <td>Smoke-Tests im Container; Hardware <code>NOT RUN</code></td>
 <td>fehlt</td>
 </tr>
-<tr class="even">
+<tr>
 <td><a id="GAP-16"></a><strong>GAP-16</strong></td>
 <td>P2</td>
 <td>5.8</td>
@@ -280,7 +283,7 @@ keine Abdeckungsmessung</td>
 <code>NOT RUN</code>)</td>
 <td>fehlt</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><a id="GAP-17"></a><strong>GAP-17</strong></td>
 <td>P2</td>
 <td>5.3.3, 7.1.3</td>
@@ -288,7 +291,7 @@ keine Abdeckungsmessung</td>
 <td><a href="05_SOUP.html">SOUP</a> erfasst, Fehlerlisten ungeprüft</td>
 <td>teilweise</td>
 </tr>
-<tr class="even">
+<tr>
 <td><a id="GAP-19"></a><strong>GAP-19</strong></td>
 <td>P2</td>
 <td>6, 8, 9</td>
@@ -298,7 +301,7 @@ Problemlösung</td>
 Problembericht-Prozess</td>
 <td>teilweise</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><a id="GAP-22"></a><strong>GAP-22</strong></td>
 <td>P3</td>
 <td>IEC 62366-1</td>
@@ -318,14 +321,14 @@ Validierung, Revisionshistorie, Liste ungelöster Anomalien; dazu
 Cybersecurity-Unterlagen (Bedrohungsmodell, SBOM, Updatefähigkeit).</p>
 <table>
 <thead>
-<tr class="header">
+<tr>
 <th>ID</th>
 <th>Unterlage</th>
 <th>Stand</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td><a id="GAP-23"></a><strong>GAP-23</strong></td>
 <td>Alle oben genannten in einer Form, die ein Prüfer lesen kann</td>
 <td><a href="02_SRS.html">SRS</a>, <a href="03_SAD.html">SAD</a>, <a

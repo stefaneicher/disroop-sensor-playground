@@ -100,7 +100,7 @@ href="08_Luecken.html#GAP-20">GAP-20</a>).</li>
 Verbindung</h2>
 <table>
 <thead>
-<tr class="header">
+<tr>
 <th>ID</th>
 <th>Anforderung</th>
 <th>Kennz.</th>
@@ -109,7 +109,7 @@ Verbindung</h2>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td><a id="SRS-001"></a><strong>SRS-001</strong></td>
 <td>Das Gerät bewirbt sich als „Thingy“ mit dem 128-Bit-Service
 <code>EF680100-…</code> (allgemein auffindbar, kein BR/EDR).</td>
@@ -120,7 +120,7 @@ href="src/firmware__app__src__ble_thingy.c.html#L203"><code>adv_start</code></a>
 href="src/firmware__app__prj.conf.html"><code>firmware/app/prj.conf</code></a></td>
 <td>NOT RUN</td>
 </tr>
-<tr class="even">
+<tr>
 <td><a id="SRS-002"></a><strong>SRS-002</strong></td>
 <td>Es ist höchstens eine Verbindung aktiv. Nach dem Trennen beginnt das
 Advertising automatisch neu.</td>
@@ -131,7 +131,7 @@ href="src/firmware__app__src__ble_thingy.c.html#L231"><code>recycled</code></a>,
 href="src/firmware__app__src__ble_thingy.c.html#L222"><code>disconnected</code></a></td>
 <td>NOT RUN</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><a id="SRS-003"></a><strong>SRS-003</strong></td>
 <td>Es gibt keine Kopplung und keine Verschlüsselung
 (<code>BT_SMP=n</code>). Jeder Client darf lesen und schreiben.</td>
@@ -140,7 +140,7 @@ href="src/firmware__app__src__ble_thingy.c.html#L222"><code>disconnected</code><
 href="src/firmware__app__prj.conf.html"><code>firmware/app/prj.conf</code></a></td>
 <td>NOT RUN, siehe <a href="06_Risiko.html#HAZ-04">HAZ-04</a></td>
 </tr>
-<tr class="even">
+<tr>
 <td><a id="SRS-004"></a><strong>SRS-004</strong></td>
 <td>Bevorzugte Verbindungsparameter 7,5–15 ms, Latenz 0, Timeout 4 s.
 MTU 247 wird akzeptiert.</td>
@@ -151,7 +151,7 @@ href="src/firmware__app__prj.conf.html"><code>firmware/app/prj.conf</code></a>,
 href="src/firmware__app__src__ble_thingy.c.html#L236"><code>le_param_updated</code></a></td>
 <td>NOT RUN</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><a id="SRS-005"></a><strong>SRS-005</strong></td>
 <td>Die Attributindizes des UI-, Motion- und Sound-Services sind fest
 (9, 18, 8) und werden beim Übersetzen geprüft.</td>
@@ -170,7 +170,7 @@ href="src/firmware__app__src__ble_thingy.c.html#L179"><code>sound_svc</code></a>
 Ausgabe über BLE</h2>
 <table>
 <thead>
-<tr class="header">
+<tr>
 <th>ID</th>
 <th>Anforderung</th>
 <th>Kennz.</th>
@@ -179,7 +179,7 @@ Ausgabe über BLE</h2>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td><a id="SRS-010"></a><strong>SRS-010</strong></td>
 <td><code>EF680401</code> Motion-Config (9 B) wird gelesen und
 geschrieben. <code>motion_freq_hz</code> muss 5…200 sein, sonst Fehler
@@ -194,7 +194,7 @@ href="src/firmware__tests__test_thingy_profile.c.html#L71"><code>test_motion_con
 <a
 href="src/firmware__tests__test_thingy_profile.c.html#L56"><code>test_motion_config_bridge_vector</code></a></td>
 </tr>
-<tr class="even">
+<tr>
 <td><a id="SRS-011"></a><strong>SRS-011</strong></td>
 <td>Beim Start gelten Standardwerte für Motion-, Env- und
 Sound-Config.</td>
@@ -206,7 +206,7 @@ href="src/firmware__app__src__ble_thingy.c.html#L248"><code>ble_thingy_init</cod
 <td><a
 href="src/firmware__tests__test_thingy_profile.c.html#L56"><code>test_motion_config_bridge_vector</code></a></td>
 </tr>
-<tr class="odd">
+<tr>
 <td><a id="SRS-012"></a><strong>SRS-012</strong></td>
 <td><code>EF680206</code> Env-Config (12 B) wird gespeichert und
 unverändert zurückgegeben. Es gibt keinen Umweltsensor (Dummy).</td>
@@ -218,7 +218,7 @@ href="src/firmware__app__src__ble_thingy.c.html#L66"><code>wr_env_cfg</code></a>
 <td><a
 href="src/firmware__tests__test_thingy_profile.c.html#L87"><code>test_env_config_read_default_then_echo_written</code></a></td>
 </tr>
-<tr class="even">
+<tr>
 <td><a id="SRS-013"></a><strong>SRS-013</strong></td>
 <td><code>EF680501</code> Sound-Config: Lautsprechermodus 1…3,
 Mikrofonmodus 1…2, sonst Fehler.</td>
@@ -228,7 +228,7 @@ href="src/firmware__codec__src__thingy_codec.c.html#L191"><code>thingy_parse_sou
 <td><a
 href="src/firmware__tests__test_thingy_profile.c.html#L99"><code>test_sound_config</code></a></td>
 </tr>
-<tr class="odd">
+<tr>
 <td><a id="SRS-014"></a><strong>SRS-014</strong></td>
 <td><code>EF680502</code> Ton: nur im Frequenzmodus (Modus 1), sonst
 „nicht erlaubt“. Lautstärke wird auf 0…100 begrenzt, der Tastgrad auf
@@ -245,7 +245,7 @@ href="src/firmware__app__src__ui.c.html#L99"><code>buzzer_off</code></a></td>
 <td><a
 href="src/firmware__tests__test_thingy_profile.c.html#L111"><code>test_speaker_tone_bridge_vector_and_volume_clamp</code></a></td>
 </tr>
-<tr class="even">
+<tr>
 <td><a id="SRS-015"></a><strong>SRS-015</strong></td>
 <td><code>EF680301</code> LED: Modi 0 (aus), 1 (konstant RGB), 2
 (atmen), 3 (einmal). Mischung 1…7, Intensität 1…100 %, Verzögerung
@@ -262,7 +262,7 @@ href="src/firmware__tests__test_thingy_profile.c.html#L125"><code>test_led_modes
 <a
 href="src/firmware__tests__test_thingy_profile.c.html#L154"><code>test_led_rejects_bad_input</code></a></td>
 </tr>
-<tr class="odd">
+<tr>
 <td><a id="SRS-016"></a><strong>SRS-016</strong></td>
 <td>Ein Schreibzugriff mit Offset ≠ 0 wird abgelehnt.</td>
 <td>CODE</td>
@@ -278,7 +278,7 @@ href="src/firmware__app__src__ble_thingy.c.html#L108"><code>wr_led</code></a></t
 Sensorfusion</h2>
 <table>
 <thead>
-<tr class="header">
+<tr>
 <th>ID</th>
 <th>Anforderung</th>
 <th>Kennz.</th>
@@ -287,7 +287,7 @@ Sensorfusion</h2>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td><a id="SRS-020"></a><strong>SRS-020</strong></td>
 <td>Die IMU läuft mit 400 Hz, ±32 g und ±4000 °/s. Das FIFO arbeitet im
 Stream-Modus mit Watermark 2 Frames; INT1 meldet das Watermark.</td>
@@ -303,7 +303,7 @@ href="src/firmware__tests__test_icm45686.c.html#L112"><code>test_init_sequence</
 (Registerwerte nicht gegen Datenblatt geprüft, <a
 href="08_Luecken.html#GAP-12">GAP-12</a>)</td>
 </tr>
-<tr class="even">
+<tr>
 <td><a id="SRS-021"></a><strong>SRS-021</strong></td>
 <td>Beim Init wird die Chip-Kennung (<code>WHO_AM_I</code> = 0xE9)
 geprüft. Bei falscher Kennung oder Busfehler liefert der Treiber einen
@@ -314,7 +314,7 @@ href="src/firmware__icm__src__icm45686.c.html#L67"><code>icm45686_init</code></a
 <td><a
 href="src/firmware__tests__test_icm45686.c.html#L137"><code>test_init_wrong_whoami_and_bus_error</code></a></td>
 </tr>
-<tr class="odd">
+<tr>
 <td><a id="SRS-022"></a><strong>SRS-022</strong></td>
 <td>Ein FIFO-Paket hat 16 B. Skalierung 1024 LSB/g und 8,192 LSB/°/s.
 Leere oder ungültige Pakete (Wert 0x8000) werden verworfen.</td>
@@ -326,7 +326,7 @@ href="src/firmware__tests__test_icm45686.c.html#L72"><code>test_parse_frame_scal
 <a
 href="src/firmware__tests__test_icm45686.c.html#L99"><code>test_parse_frame_rejects_invalid</code></a></td>
 </tr>
-<tr class="even">
+<tr>
 <td><a id="SRS-023"></a><strong>SRS-023</strong></td>
 <td>Erreicht ein Sensorwert ±32767, wird die Achse als gesättigt
 markiert.</td>
@@ -336,7 +336,7 @@ href="src/firmware__icm__src__icm45686.c.html#L9"><code>icm45686_parse_frame</co
 <td><a
 href="src/firmware__tests__test_icm45686.c.html#L87"><code>test_parse_frame_flags_saturation</code></a></td>
 </tr>
-<tr class="odd">
+<tr>
 <td><a id="SRS-024"></a><strong>SRS-024</strong></td>
 <td>Die Orientierung wird mit einem 6-Achsen-Madgwick-Filter (β = 0,1,
 ANNAHME) berechnet, Zeitschritt 1/400 s.</td>
@@ -350,7 +350,7 @@ href="src/firmware__tests__test_motion_fusion.c.html#L11"><code>test_static_tilt
 <a
 href="src/firmware__tests__test_motion_fusion.c.html#L26"><code>test_rotation_about_z_integrates</code></a></td>
 </tr>
-<tr class="even">
+<tr>
 <td><a id="SRS-025"></a><strong>SRS-025</strong></td>
 <td>Der Gyro-Bias wird automatisch geschätzt, wenn der Betrag der
 Drehrate &lt; 3 °/s ist und der Betrag der Beschleunigung um weniger als
@@ -368,7 +368,7 @@ href="src/firmware__tests__test_motion_fusion.c.html#L64"><code>test_motion_rese
 <a
 href="src/firmware__tests__test_motion_fusion.c.html#L102"><code>test_bias_corrected_static_has_no_yaw_drift</code></a></td>
 </tr>
-<tr class="odd">
+<tr>
 <td><a id="SRS-026"></a><strong>SRS-026</strong></td>
 <td>Ein langer Tastendruck erzwingt die Bias-Kalibrierung. Dann gilt nur
 das Gyro-Kriterium.</td>
@@ -380,7 +380,7 @@ href="src/firmware__app__src__imu_task.c.html#L56"><code>imu_request_calibration
 <td><a
 href="src/firmware__tests__test_motion_fusion.c.html#L83"><code>test_button_request_ignores_accel_criterion</code></a></td>
 </tr>
-<tr class="even">
+<tr>
 <td><a id="SRS-027"></a><strong>SRS-027</strong></td>
 <td>Euler-Winkel (ZYX) und Heading werden aus dem Quaternion berechnet.
 Heading liegt in [0, 360).</td>
@@ -399,7 +399,7 @@ href="src/firmware__tests__test_thingy_profile.c.html#L29"><code>test_euler_brid
 <h2 id="6-datenausgabe">6. Datenausgabe</h2>
 <table>
 <thead>
-<tr class="header">
+<tr>
 <th>ID</th>
 <th>Anforderung</th>
 <th>Kennz.</th>
@@ -408,7 +408,7 @@ href="src/firmware__tests__test_thingy_profile.c.html#L29"><code>test_euler_brid
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td><a id="SRS-030"></a><strong>SRS-030</strong></td>
 <td>Nur abonnierte Kanäle werden gesendet: Quaternion (16 B), Raw Motion
 (18 B), Euler (12 B), Heading (4 B), Raw-HR (16 B). Ohne Abonnent wird
@@ -420,7 +420,7 @@ href="src/firmware__app__src__ble_thingy.c.html#L290"><code>ble_publish_motion</
 href="src/firmware__app__src__ble_thingy.c.html#L279"><code>ble_motion_wanted</code></a></td>
 <td>NOT RUN</td>
 </tr>
-<tr class="even">
+<tr>
 <td><a id="SRS-031"></a><strong>SRS-031</strong></td>
 <td>Die Senderate entspricht <code>motion_freq_hz</code> durch
 Dezimierung der 400-Hz-Samples.</td>
@@ -431,7 +431,7 @@ href="src/firmware__app__src__imu_task.c.html#L102"><code>imu_thread</code></a>,
 href="src/firmware__app__src__imu_task.c.html#L76"><code>process</code></a></td>
 <td>NOT RUN</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><a id="SRS-032"></a><strong>SRS-032</strong></td>
 <td>Die Summe aller Notifications bleibt ≤ 200/s. Der Dezimierungsfaktor
 ist ceil(Rate × Kanäle / 200).</td>
@@ -442,7 +442,7 @@ href="src/firmware__app__src__ble_thingy.c.html#L290"><code>ble_publish_motion</
 href="src/firmware__app__src__app.h.html#L12"><code>NOTIFY_BUDGET_PER_S</code></a></td>
 <td>NOT RUN</td>
 </tr>
-<tr class="even">
+<tr>
 <td><a id="SRS-033"></a><strong>SRS-033</strong></td>
 <td>Raw Motion kodiert Beschleunigung ×1024, Gyro ×32 (auf ±1023,97 °/s
 begrenzt), Kompass ×16 als 9× i16 little-endian, mit Sättigung und
@@ -459,7 +459,7 @@ href="src/firmware__tests__test_thingy_codec.c.html#L24"><code>test_saturates_at
 <a
 href="src/firmware__tests__test_thingy_codec.c.html#L38"><code>test_rounds_to_nearest</code></a></td>
 </tr>
-<tr class="odd">
+<tr>
 <td><a id="SRS-034"></a><strong>SRS-034</strong></td>
 <td>Quaternion als 4× i32 Q2.30, auf [−2, 2) gesättigt. Euler und
 Heading als i32 × 65536.</td>
@@ -477,7 +477,7 @@ href="src/firmware__tests__test_thingy_profile.c.html#L19"><code>test_quaternion
 <a
 href="src/firmware__tests__test_thingy_profile.c.html#L29"><code>test_euler_bridge_vector</code></a></td>
 </tr>
-<tr class="even">
+<tr>
 <td><a id="SRS-035"></a><strong>SRS-035</strong></td>
 <td>Raw-HR (16 B): Beschleunigung ×1024, Gyro ×8, 16-Bit-Zählerstand,
 Flags für Sättigung je Achse (Bit 0–5) und <code>fusion_ok</code> (Bit
@@ -490,7 +490,7 @@ href="src/firmware__app__src__imu_task.c.html#L76"><code>process</code></a></td>
 <td><a
 href="src/firmware__tests__test_thingy_profile.c.html#L179"><code>test_raw_hr_layout_and_flags</code></a></td>
 </tr>
-<tr class="odd">
+<tr>
 <td><a id="SRS-036"></a><strong>SRS-036</strong></td>
 <td>Alle Encoder liefern 0 bei Null-Zeiger oder zu kleinem Puffer und
 schreiben nichts.</td>
@@ -506,7 +506,7 @@ href="src/firmware__tests__test_thingy_codec.c.html#L48"><code>test_rejects_shor
 Gerät</h2>
 <table>
 <thead>
-<tr class="header">
+<tr>
 <th>ID</th>
 <th>Anforderung</th>
 <th>Kennz.</th>
@@ -515,7 +515,7 @@ Gerät</h2>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td><a id="SRS-040"></a><strong>SRS-040</strong></td>
 <td>Jeder Wechsel des Tasterzustands wird als <code>EF680302</code> (1
 B) gemeldet. Der Taster wird nach 5 ms entprellt und alle 20 ms
@@ -532,7 +532,7 @@ href="src/firmware__tests__test_thingy_profile.c.html#L47"><code>test_button</co
 <a
 href="src/firmware__tests__test_ui_ext.c.html#L100"><code>test_regression_ef680302_one_byte</code></a></td>
 </tr>
-<tr class="even">
+<tr>
 <td><a id="SRS-041"></a><strong>SRS-041</strong></td>
 <td>Ein Druck ≥ 800 ms löst genau ein Langdruck-Ereignis aus, schon vor
 dem Loslassen. Folge: Bias-Kalibrierung und 150 ms Vibration.</td>
@@ -544,7 +544,7 @@ href="src/firmware__app__src__ui.c.html#L150"><code>btn_poll</code></a></td>
 <td><a
 href="src/firmware__tests__test_thingy_profile.c.html#L191"><code>test_button_short_and_long</code></a></td>
 </tr>
-<tr class="odd">
+<tr>
 <td><a id="SRS-042"></a><strong>SRS-042</strong></td>
 <td>Die LED zeigt die Modi aus SRS-015. „Atmen“ ist ein Dreieck mit 50
 Schritten je Richtung.</td>
@@ -555,7 +555,7 @@ href="src/firmware__app__src__ui.c.html#L41"><code>led_anim</code></a>,
 href="src/firmware__app__src__ui.c.html#L33"><code>led_mix</code></a></td>
 <td>NOT RUN</td>
 </tr>
-<tr class="even">
+<tr>
 <td><a id="SRS-043"></a><strong>SRS-043</strong></td>
 <td>Der Vibrationsmotor wird so getaktet, dass die effektive Spannung ≤
 3,0 V bleibt. Versorgung = gemessene Akkuspannung, an USB der Worst-Case
@@ -574,7 +574,7 @@ href="src/firmware__tests__test_motor_drive.c.html#L50"><code>test_supply_usb_us
 <a
 href="src/firmware__tests__test_motor_drive.c.html#L33"><code>test_duty_zero_supply_uses_conservative_default</code></a></td>
 </tr>
-<tr class="odd">
+<tr>
 <td><a id="SRS-044"></a><strong>SRS-044</strong></td>
 <td>Summer hat Vorrang vor Motor. Der Motor pausiert, solange ein Ton
 läuft. Die USB-Spitzenlast bleibt ≤ 500 mA.</td>
@@ -595,7 +595,7 @@ href="src/firmware__tests__test_motor_drive.c.html#L84"><code>test_vbus_peak_wit
 <h2 id="8-energie">8. Energie</h2>
 <table>
 <thead>
-<tr class="header">
+<tr>
 <th>ID</th>
 <th>Anforderung</th>
 <th>Kennz.</th>
@@ -604,7 +604,7 @@ href="src/firmware__tests__test_motor_drive.c.html#L84"><code>test_vbus_peak_wit
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td><a id="SRS-050"></a><strong>SRS-050</strong></td>
 <td>Die Akkuspannung wird beim Start und danach alle 60 s gemessen:
 Teiler freigeben, ≥ 25 ms warten, ADC lesen, Teiler
@@ -623,7 +623,7 @@ href="src/firmware__tests__test_vbat.c.html#L55"><code>test_adc_error_still_disa
 <a
 href="src/firmware__tests__test_vbat.c.html#L33"><code>test_settle_constant_at_least_25ms</code></a></td>
 </tr>
-<tr class="even">
+<tr>
 <td><a id="SRS-051"></a><strong>SRS-051</strong></td>
 <td>Die Ladung in Prozent folgt einer stückweise linearen LiPo-Kurve
 (ANNAHME) und wird über den Battery-Service gemeldet, bei Änderung.</td>
@@ -635,7 +635,7 @@ href="src/firmware__app__src__main.c.html#L24"><code>update_battery</code></a></
 <td><a
 href="src/firmware__tests__test_thingy_profile.c.html#L168"><code>test_battery_curve</code></a></td>
 </tr>
-<tr class="odd">
+<tr>
 <td><a id="SRS-052"></a><strong>SRS-052</strong></td>
 <td>Unter 3300 mV schaltet das Gerät LED, Bedienplatine und IMU ab und
 geht in System OFF.</td>
@@ -646,7 +646,7 @@ href="src/firmware__app__src__main.c.html#L24"><code>update_battery</code></a>,
 href="src/firmware__app__src__main.c.html#L13"><code>power_off</code></a></td>
 <td>NOT RUN</td>
 </tr>
-<tr class="even">
+<tr>
 <td><a id="SRS-053"></a><strong>SRS-053</strong></td>
 <td>Ohne BLE-Verbindung und nach 60 s Ruhe geht das Gerät in System OFF.
 Aufwachen durch Taster oder Bewegung (Wake-on-Motion, 100 mg,
@@ -663,7 +663,7 @@ href="src/firmware__icm__src__icm45686.c.html#L105"><code>icm45686_enter_wom</co
 href="src/firmware__tests__test_icm45686.c.html#L155"><code>test_ireg_write_and_wom</code></a>
 (nur Treiber)</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><a id="SRS-054"></a><strong>SRS-054</strong></td>
 <td>Der IMU-Chip-Select wird so früh wie möglich auf high gesetzt (kein
 Pull-up auf der Leiterplatte V1).</td>
@@ -678,7 +678,7 @@ href="src/firmware__app__src__board_early.c.html#L12"><code>board_early_init</co
 (Erweiterung r4)</h2>
 <table>
 <thead>
-<tr class="header">
+<tr>
 <th>ID</th>
 <th>Anforderung</th>
 <th>Kennz.</th>
@@ -687,7 +687,7 @@ href="src/firmware__app__src__board_early.c.html#L12"><code>board_early_init</co
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td><a id="SRS-060"></a><strong>SRS-060</strong></td>
 <td>Die Bedienplatine wird erkannt, indem die Stickspannung mit Pull-up
 und Pull-down gemessen wird. Ohne Platine wird der Pull-up
@@ -700,7 +700,7 @@ href="src/firmware__app__src__ext.c.html#L43"><code>probe_board</code></a></td>
 <td><a
 href="src/firmware__tests__test_ext_input.c.html#L46"><code>test_presence</code></a></td>
 </tr>
-<tr class="even">
+<tr>
 <td><a id="SRS-061"></a><strong>SRS-061</strong></td>
 <td>Die Stick-Mitte wird beim Start aus 8 Ruhe-Samples bestimmt. Nur
 Werte zwischen 30 und 70 % des Bereichs gelten. Sonst bleibt der
@@ -715,7 +715,7 @@ href="src/firmware__tests__test_ext_input.c.html#L27"><code>test_center_calibrat
 <a
 href="src/firmware__tests__test_ext_input.c.html#L38"><code>test_center_calibration_rejects_implausible</code></a></td>
 </tr>
-<tr class="odd">
+<tr>
 <td><a id="SRS-062"></a><strong>SRS-062</strong></td>
 <td>Der Stick liefert −100…+100 %, mit 8 % Totzone (ANNAHME) und
 linearer Nachskalierung.</td>
@@ -727,7 +727,7 @@ href="src/firmware__tests__test_ext_input.c.html#L9"><code>test_scale_default_ce
 <a
 href="src/firmware__tests__test_ext_input.c.html#L18"><code>test_deadzone</code></a></td>
 </tr>
-<tr class="even">
+<tr>
 <td><a id="SRS-063"></a><strong>SRS-063</strong></td>
 <td>Abtastintervall 500 ms in Ruhe, 50 ms bei Eingabe und 2 s
 danach.</td>
@@ -737,7 +737,7 @@ href="src/firmware__input__src__ext_input.c.html#L61"><code>stick_next_poll_ms</
 <td><a
 href="src/firmware__tests__test_ext_input.c.html#L59"><code>test_poll_on_demand</code></a></td>
 </tr>
-<tr class="odd">
+<tr>
 <td><a id="SRS-064"></a><strong>SRS-064</strong></td>
 <td>Der Touch-Eingang wird 30 ms entprellt. Mehr als 10 Flanken in 1 s
 sperren ihn 10 s lang (offener oder gestörter Eingang).</td>
@@ -753,7 +753,7 @@ href="src/firmware__tests__test_ext_input.c.html#L90"><code>test_touch_floating_
 <a
 href="src/firmware__tests__test_ext_input.c.html#L103"><code>test_touch_recovers_after_lockout</code></a></td>
 </tr>
-<tr class="even">
+<tr>
 <td><a id="SRS-065"></a><strong>SRS-065</strong></td>
 <td><code>EF680380</code> (8 B): Version 1, Flags, x, y, 16-Bit-Zähler.
 Senderate ≤ 20/s, bei <code>motion_freq_hz</code> &gt; 50 höchstens
@@ -783,7 +783,7 @@ href="src/firmware__tests__test_ui_ext.c.html#L88"><code>test_absent_exactly_one
 Bereitstellung</h2>
 <table>
 <thead>
-<tr class="header">
+<tr>
 <th>ID</th>
 <th>Anforderung</th>
 <th>Kennz.</th>
@@ -792,7 +792,7 @@ Bereitstellung</h2>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td><a id="SRS-070"></a><strong>SRS-070</strong></td>
 <td>Initialisierungsfehler (UI, Akku, IMU, J5) werden geloggt. Das Gerät
 läuft weiter. Nur bei einem BLE-Fehler endet <code>main</code> (Gerät
@@ -803,7 +803,7 @@ href="src/firmware__app__src__main.c.html#L8"><code>main</code></a></td>
 <td>NOT RUN, siehe <a href="06_Risiko.html#HAZ-02">HAZ-02</a>, <a
 href="08_Luecken.html#GAP-05">GAP-05</a></td>
 </tr>
-<tr class="even">
+<tr>
 <td><a id="SRS-071"></a><strong>SRS-071</strong></td>
 <td>Das Log läuft nur über SEGGER RTT (SWD). Es gibt keine serielle
 Konsole.</td>
@@ -814,7 +814,7 @@ href="src/firmware__app__prj.conf.html"><code>firmware/app/prj.conf</code></a>,
 href="src/firmware__boards__disroop__motion_one__motion_one_defconfig.html"><code>firmware/boards/disroop/motion_one/motion_one_defconfig</code></a></td>
 <td>NOT RUN</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><a id="SRS-072"></a><strong>SRS-072</strong></td>
 <td>Die Firmware wird als UF2/HEX für den Adafruit-nRF52-Bootloader
 gebaut (App ab 0x26000).</td>
@@ -825,7 +825,7 @@ href="src/firmware__boards__disroop__motion_one__motion_one_defconfig.html"><cod
 href="src/firmware__smoke.sh.html"><code>firmware/smoke.sh</code></a></td>
 <td>Build in <code>smoke.sh</code></td>
 </tr>
-<tr class="even">
+<tr>
 <td><a id="SRS-073"></a><strong>SRS-073</strong></td>
 <td>Der Pinout in <code>electronics/PINOUT_V1.json</code> und in der
 Board-Definition muss übereinstimmen.</td>
@@ -845,40 +845,40 @@ stehen hier, damit sie nicht vergessen werden. Details in den <a
 href="08_Luecken.html">Lücken</a>.</p>
 <table>
 <thead>
-<tr class="header">
+<tr>
 <th>ID</th>
 <th>Fehlt</th>
 <th>Bezug</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td><a id="SRS-090"></a><strong>SRS-090</strong></td>
 <td>Watchdog und definierter sicherer Zustand bei Softwarefehlern</td>
 <td><a href="08_Luecken.html#GAP-05">GAP-05</a>, <a
 href="06_Risiko.html#HAZ-03">HAZ-03</a></td>
 </tr>
-<tr class="even">
+<tr>
 <td><a id="SRS-091"></a><strong>SRS-091</strong></td>
 <td>Sichtbare Fehleranzeige (LED/BLE-Status) bei IMU- oder
 Akkuausfall</td>
 <td><a href="08_Luecken.html#GAP-05">GAP-05</a>, <a
 href="06_Risiko.html#HAZ-02">HAZ-02</a></td>
 </tr>
-<tr class="odd">
+<tr>
 <td><a id="SRS-092"></a><strong>SRS-092</strong></td>
 <td>Authentifizierte, verschlüsselte Verbindung und Schutz der
 Schreibzugriffe</td>
 <td><a href="08_Luecken.html#GAP-13">GAP-13</a>, <a
 href="06_Risiko.html#HAZ-04">HAZ-04</a></td>
 </tr>
-<tr class="even">
+<tr>
 <td><a id="SRS-093"></a><strong>SRS-093</strong></td>
 <td>Auslesbare Firmware-Version und Geräte-ID (UDI)</td>
 <td><a href="08_Luecken.html#GAP-14">GAP-14</a>, <a
 href="06_Risiko.html#HAZ-10">HAZ-10</a></td>
 </tr>
-<tr class="odd">
+<tr>
 <td><a id="SRS-094"></a><strong>SRS-094</strong></td>
 <td>Erkennung verlorener Notifications (Rückgabewert von
 <code>bt_gatt_notify</code> wird ignoriert)</td>

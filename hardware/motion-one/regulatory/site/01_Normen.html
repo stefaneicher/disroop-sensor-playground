@@ -53,7 +53,7 @@ abrufen.</p>
 <h2 id="kernnormen-für-die-firmware">Kernnormen für die Firmware</h2>
 <table>
 <thead>
-<tr class="header">
+<tr>
 <th>Norm</th>
 <th>Titel (sinngemäss)</th>
 <th>Rolle für Motion One</th>
@@ -61,7 +61,7 @@ abrufen.</p>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td><strong>IEC 62304</strong> (Ed. 1.1, 2006 + A1:2015)</td>
 <td>Medizingeräte-Software: Software-Lebenszyklus-Prozesse</td>
 <td>Hauptnorm: Planung, SRS, Architektur, Detailentwurf, Test, Release,
@@ -69,21 +69,21 @@ Wartung, Konfiguration, Problemlösung</td>
 <td><a href="https://webstore.iec.ch/en/search?q=62304">IEC
 Webstore</a></td>
 </tr>
-<tr class="even">
+<tr>
 <td><strong>ISO 14971:2019</strong></td>
 <td>Risikomanagement für Medizinprodukte</td>
 <td>Gefährdungen, Risikokontrollen, Restrisiko. 62304 verlangt es für
 die Klasseneinteilung</td>
 <td><a href="https://www.iso.org/standard/72704.html">ISO 14971</a></td>
 </tr>
-<tr class="odd">
+<tr>
 <td><strong>ISO 13485:2016</strong></td>
 <td>Qualitätsmanagementsystem</td>
 <td>Rahmen für alle Prozesse. In den USA wird er über die QMSR (21 CFR
 820) Teil der FDA-Anforderungen</td>
 <td><a href="https://www.iso.org/standard/59752.html">ISO 13485</a></td>
 </tr>
-<tr class="even">
+<tr>
 <td><strong>IEC 60601-1</strong> (+ 60601-1-2 EMV, ggf. 60601-1-11
 Heimanwendung)</td>
 <td>Elektrische Sicherheit, wesentliche Leistungsmerkmale</td>
@@ -92,7 +92,7 @@ Heimanwendung)</td>
 <td><a href="https://webstore.iec.ch/en/search?q=60601-1">IEC
 Webstore</a></td>
 </tr>
-<tr class="odd">
+<tr>
 <td><strong>IEC 82304-1</strong></td>
 <td>Gesundheitssoftware: Produktanforderungen</td>
 <td>nur relevant, wenn die Software allein ein Produkt ist (hier:
@@ -100,21 +100,21 @@ Auswerte-App, nicht die Firmware)</td>
 <td><a href="https://webstore.iec.ch/en/search?q=82304">IEC
 Webstore</a></td>
 </tr>
-<tr class="even">
+<tr>
 <td><strong>IEC 62366-1</strong></td>
 <td>Gebrauchstauglichkeit</td>
 <td>Taster, LED, Summer, Vibration als Benutzerschnittstelle</td>
 <td><a href="https://webstore.iec.ch/en/search?q=62366">IEC
 Webstore</a></td>
 </tr>
-<tr class="odd">
+<tr>
 <td><strong>IEC 81001-5-1</strong></td>
 <td>Cybersicherheit im Software-Lebenszyklus</td>
 <td>BLE ohne Kopplung ist hier der grösste Befund</td>
 <td><a href="https://webstore.iec.ch/en/search?q=81001-5-1">IEC
 Webstore</a></td>
 </tr>
-<tr class="even">
+<tr>
 <td><strong>IEC/TR 80002-1</strong></td>
 <td>Leitfaden zur Anwendung von ISO 14971 auf Software</td>
 <td>Hilfe für die Gefährdungsanalyse</td>
@@ -126,14 +126,14 @@ Webstore</a></td>
 <h2 id="fda-usa">FDA (USA)</h2>
 <table>
 <thead>
-<tr class="header">
+<tr>
 <th>Dokument</th>
 <th>Zweck</th>
 <th>Quelle</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td><em>Content of Premarket Submissions for Device Software
 Functions</em> (Leitfaden, 2023)</td>
 <td>Welche Software-Unterlagen eine Einreichung enthält;
@@ -142,20 +142,20 @@ Firmware wäre <em>Enhanced</em> zu erwarten</td>
 <td><a
 href="https://www.fda.gov/regulatory-information/search-fda-guidance-documents/content-premarket-submissions-device-software-functions">FDA-Leitfäden</a></td>
 </tr>
-<tr class="even">
+<tr>
 <td><em>Cybersecurity in Medical Devices: Quality System Considerations
 and Content of Premarket Submissions</em></td>
 <td>Bedrohungsmodell, SBOM, Updatefähigkeit, Sicherheitsarchitektur</td>
 <td><a
 href="https://www.fda.gov/regulatory-information/search-fda-guidance-documents/cybersecurity-medical-devices-quality-system-considerations-and-content-premarket-submissions">FDA-Leitfäden</a></td>
 </tr>
-<tr class="odd">
+<tr>
 <td>21 CFR Part 820 (QMSR, seit 2026 mit ISO 13485 abgestimmt)</td>
 <td>Qualitätssystem, Design Controls</td>
 <td><a
 href="https://www.ecfr.gov/current/title-21/chapter-I/subchapter-H/part-820">eCFR</a></td>
 </tr>
-<tr class="even">
+<tr>
 <td>Datenbank der anerkannten Konsensnormen</td>
 <td>Zeigt, welche Ausgabe von IEC 62304 usw. die FDA anerkennt</td>
 <td><a
@@ -185,24 +185,24 @@ id="sicherheitsklassen-nach-iec-62304-kurzfassung">Sicherheitsklassen
 nach IEC 62304 (Kurzfassung)</h2>
 <table>
 <thead>
-<tr class="header">
+<tr>
 <th>Klasse</th>
 <th>Bedeutung</th>
 <th>Konsequenz</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>A</td>
 <td>Keine Verletzung oder Gesundheitsschädigung möglich</td>
 <td>wenig Pflichtdokumente</td>
 </tr>
-<tr class="even">
+<tr>
 <td>B</td>
 <td>Verletzung möglich, aber nicht schwer</td>
 <td>Architektur und Detailentwurf auf Einheitenebene</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><strong>C</strong></td>
 <td>Tod oder schwere Verletzung möglich</td>
 <td>alles aus B, plus Detailentwurf je Einheit, Abnahmekriterien,

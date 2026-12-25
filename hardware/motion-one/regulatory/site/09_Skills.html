@@ -50,14 +50,14 @@ angelegt</strong>, das ist ein Vorschlag zur Auswahl.</p>
 <h2 id="skills">Skills</h2>
 <table>
 <thead>
-<tr class="header">
+<tr>
 <th>Skill (Name)</th>
 <th>Aufgabe</th>
 <th>Wichtigste Regeln</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td><code>iec62304-documentation</code></td>
 <td>SRS, SAD, SDD, Matrix pflegen;
 <code>regulatory/build_site.py --check</code> laufen lassen</td>
@@ -65,46 +65,46 @@ angelegt</strong>, das ist ein Vorschlag zur Auswahl.</p>
 <code>NOT RUN</code>. Reverse-engineerte Aussagen als solche
 kennzeichnen</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>risk-management-iso14971</code></td>
 <td>Gefährdungsliste, Risikokontrollen, Restrisiko, Verifikation der
 Kontrollen</td>
 <td>Schweregrad und Wahrscheinlichkeit nur mit Begründung; jede
 Kontrolle wird zur Anforderung und zum Test</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>soup-management</code></td>
 <td>SOUP-Liste, Versionen, Fehlerlisten, Lizenzen, SBOM</td>
 <td>Jede SOUP mit Version und Prüfdatum; neue Version heisst neue
 Bewertung</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>software-verification-class-c</code></td>
 <td>Testplanung: Unit, Integration, System; Abdeckung; Grenzwerte;
 Hardware-in-the-Loop</td>
 <td>Statement- und Branch-Abdeckung messen, kritische Teile ggf. MC/DC;
 Testergebnisse als Bericht, nie als Behauptung</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>cybersecurity-medical-ble</code></td>
 <td>Bedrohungsmodell, Kopplung, Updates, SBOM,
 Schwachstellenmanagement</td>
 <td>IEC 81001-5-1 und FDA-Cybersecurity-Leitfaden als Checkliste</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>fda-premarket-software</code></td>
 <td>Einreichungspaket zusammenstellen (Softwarebeschreibung,
 Architektur, V&amp;V, Anomalienliste)</td>
 <td>Dokumentationsstufe und Geräteklasse <strong>nicht</strong> selbst
 festlegen, sondern markieren</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><code>change-impact-analysis</code></td>
 <td>Auswirkung jeder Änderung auf Anforderungen, Risiken, Tests (62304
 6.2, 7.4, 8.2)</td>
 <td>Kein Merge ohne Einschätzung „betrifft Risiko ja/nein“</td>
 </tr>
-<tr class="even">
+<tr>
 <td><code>toolchain-qualification</code></td>
 <td>Compiler-Matrix, Warnungen als Fehler, Werkzeugversionen,
 Reproduzierbarkeit</td>
@@ -117,7 +117,7 @@ festhalten</td>
 <p>Ein Profil
 <code>.github/agents/regulatory-qa-engineer.agent.md</code> neben den
 bestehenden fünf (Systems, PCB, Firmware, Mechanik, Docs). Es besitzt
-die Dokumente unter <code>devices/motion-one/regulatory/</code>, prüft
+die Dokumente unter <code>hardware/motion-one/regulatory/</code>, prüft
 Änderungen der anderen Agenten gegen die Matrix und blockt Freigaben,
 solange ein P1-Befund aus der <a href="08_Luecken.html">Lückenanalyse</a>
 offen ist.</p>

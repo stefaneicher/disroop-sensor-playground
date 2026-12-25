@@ -52,10 +52,39 @@ jobs:
             build/disroop-sensor-playground-debug.apk
           if-no-files-found: error
 
+  # Motion One: Firmware für den nRF52840 bauen, eine Compiler-Warnung zählt als Fehler
+  firmware:
+    name: firmware
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - name: Zephyr-Image bauen (gecacht)
+        uses: docker/build-push-action@v7
+        with:
+          context: hardware/motion-one/docker/firmware
+          tags: disroop-motion-one-fw
+          load: true
+          cache-from: type=gha,scope=firmware
+          cache-to: type=gha,scope=firmware,mode=max
+      - name: Host-Tests und Zephyr-Build
+        run: ./project hw fw "bash hardware/motion-one/firmware/smoke.sh build/firmware"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: motion-one-firmware
+          path: |
+            build/firmware/zephyr.uf2
+            build/firmware/zephyr.hex
+            build/firmware/zephyr.sha256
+            build/firmware/unit-tests.log
+            build/firmware/app-build.log
+            build/firmware/versions.txt
+          if-no-files-found: error
+
   release:
     name: Release
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: test
+    needs: [test, firmware]
     runs-on: ubuntu-latest
     permissions:
       contents: write

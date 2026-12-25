@@ -76,7 +76,7 @@ href="08_Luecken.html#GAP-06">GAP-06</a>.</p>
 Link) · <em>Fehlt</em> = was ein Audit verlangen würde.</p>
 <table>
 <thead>
-<tr class="header">
+<tr>
 <th>ID</th>
 <th>Gefährdung (Ursache in der Software)</th>
 <th>Mögliche Folge (ANNAHME)</th>
@@ -85,7 +85,7 @@ Link) · <em>Fehlt</em> = was ein Audit verlangen würde.</p>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td><a id="HAZ-01"></a><strong>HAZ-01</strong></td>
 <td><strong>Falsche Lage- oder Bewegungsdaten</strong>: Gyro-Bias falsch
 geschätzt (Ruheschwelle 3 °/s), Sättigung, Filterdrift</td>
@@ -98,7 +98,7 @@ href="02_SRS.html#SRS-023">SRS-023</a>)</td>
 <td>Plausibilitätsprüfung der Bias-Schätzung, Obergrenze für den Bias,
 Genauigkeitsnachweis am Gerät (NOT RUN)</td>
 </tr>
-<tr class="even">
+<tr>
 <td><a id="HAZ-02"></a><strong>HAZ-02</strong></td>
 <td><strong>Stiller Sensorausfall</strong>: IMU-Init oder SPI-Lesefehler
 werden nur geloggt, das Gerät sendet weiter Advertising, aber keine
@@ -109,7 +109,7 @@ href="02_SRS.html#SRS-021">SRS-021</a>)</td>
 <td>Fehleranzeige (LED/BLE), Zähler für Lesefehler, Abschaltung (<a
 href="02_SRS.html#SRS-091">SRS-091</a>)</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><a id="HAZ-03"></a><strong>HAZ-03</strong></td>
 <td><strong>Firmware hängt</strong> (Deadlock, Endlosschleife,
 Stapelüberlauf)</td>
@@ -120,7 +120,7 @@ href="02_SRS.html#SRS-043">SRS-043</a>)</td>
 <td>Watchdog, definierter sicherer Zustand (<a
 href="02_SRS.html#SRS-090">SRS-090</a>), Stapelnutzung gemessen</td>
 </tr>
-<tr class="even">
+<tr>
 <td><a id="HAZ-04"></a><strong>HAZ-04</strong></td>
 <td><strong>Unbefugter BLE-Zugriff</strong>: keine Kopplung, keine
 Verschlüsselung; jeder in Reichweite schreibt LED, Ton,
@@ -133,7 +133,7 @@ href="02_SRS.html#SRS-010">SRS-010</a>)</td>
 <td>Authentifizierung, Verschlüsselung, Bedrohungsmodell, signierte
 Updates (<a href="02_SRS.html#SRS-092">SRS-092</a>)</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><a id="HAZ-05"></a><strong>HAZ-05</strong></td>
 <td><strong>Akku-Tiefentladung oder falsche Akkuanzeige</strong>:
 Messung fällt aus (Wert 0 wird ignoriert), Kurve ist eine Annahme</td>
@@ -145,7 +145,7 @@ href="02_SRS.html#SRS-052">SRS-052</a>)</td>
 <td>Behandlung wiederholter Messfehler, Messung der Kurve am Akku,
 Nachweis des Zellschutzes (Hardware)</td>
 </tr>
-<tr class="even">
+<tr>
 <td><a id="HAZ-06"></a><strong>HAZ-06</strong></td>
 <td><strong>Überlast durch Motor und Summer</strong> an USB
 (Stromgrenze) oder Motorüberspannung</td>
@@ -155,7 +155,7 @@ href="02_SRS.html#SRS-043">SRS-043</a>, <a
 href="02_SRS.html#SRS-044">SRS-044</a>)</td>
 <td>Messung am Gerät (NOT RUN)</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><a id="HAZ-07"></a><strong>HAZ-07</strong></td>
 <td><strong>Gerät schaltet nicht ab oder wacht unerwartet
 auf</strong></td>
@@ -164,7 +164,7 @@ auf</strong></td>
 href="02_SRS.html#SRS-053">SRS-053</a>)</td>
 <td>Messung des Ruhestroms (NOT RUN)</td>
 </tr>
-<tr class="even">
+<tr>
 <td><a id="HAZ-08"></a><strong>HAZ-08</strong></td>
 <td><strong>Ungültige Konfiguration</strong> durch Client
 (Bereichsüberschreitung, falsche Länge)</td>
@@ -175,7 +175,7 @@ href="02_SRS.html#SRS-013">SRS-013</a>, <a
 href="02_SRS.html#SRS-015">SRS-015</a>)</td>
 <td>Fuzz- oder Grenzwerttests für die Adapter-Handler</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><a id="HAZ-09"></a><strong>HAZ-09</strong></td>
 <td><strong>Verlorene Notifications</strong>: Rückgabewert von
 <code>bt_gatt_notify</code> wird ignoriert, Dezimierung bei
@@ -187,7 +187,7 @@ href="02_SRS.html#SRS-032">SRS-032</a>)</td>
 <td>Fehlerzähler im Gerät, Meldung an den Client (<a
 href="02_SRS.html#SRS-094">SRS-094</a>)</td>
 </tr>
-<tr class="even">
+<tr>
 <td><a id="HAZ-10"></a><strong>HAZ-10</strong></td>
 <td><strong>Keine Rückverfolgbarkeit der Firmware</strong>: Version und
 Geräte-ID nicht auslesbar</td>

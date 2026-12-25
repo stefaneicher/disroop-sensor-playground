@@ -75,7 +75,7 @@ Bezug: <a href="08_Luecken.html">Lücken</a>, <code>IDEEN.md</code>,
 Empfehlungen</h2>
 <table>
 <thead>
-<tr class="header">
+<tr>
 <th>Thema</th>
 <th>Empfehlung</th>
 <th>Aufwand</th>
@@ -83,7 +83,7 @@ Empfehlungen</h2>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>Coverage</td>
 <td><strong>MC/DC entschieden.</strong> 100 % für die reinen C-Module,
 Statement + Branch für die Adapter, Ausnahmen begründet und
@@ -92,14 +92,14 @@ gelistet</td>
 <td>Gilt 100 % nur für die reinen Module? (<a
 href="10_Prozessanforderungen.html#OPEN-10">OPEN-10</a>)</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Testframework</td>
 <td><strong>GoogleTest entschieden</strong>, auf x86 (Hauptweg). Auf dem
 Gerät <strong>ZTest</strong> (Zephyr) als Option, nicht GoogleTest</td>
 <td>mittel</td>
 <td>Tests von Unity umschreiben?</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Adapter testen</td>
 <td>Zephyr-Code läuft auf dem PC mit
 <strong><code>native_sim</code></strong>, damit auch BLE-, IMU- und
@@ -107,7 +107,7 @@ UI-Adapter Tests bekommen</td>
 <td>hoch</td>
 <td>Machbarkeit prüfen</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Gherkin</td>
 <td>Sinnvoll als <strong>Verifikationsspezifikation</strong> für
 Verhalten an der BLE-Schnittstelle, nicht als Ersatz für das SRS und
@@ -115,7 +115,7 @@ nicht für Algorithmen</td>
 <td>niedrig bis mittel</td>
 <td>SRS oder Features als Quelle?</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Avionik-Sprache</td>
 <td>Kandidaten: <strong>EARS</strong>, <strong>FRET</strong>,
 <strong>AADL (SAE AS5506)</strong>, <strong>SCADE</strong>. Ich empfehle
@@ -124,7 +124,7 @@ EARS für die SRS-Sätze</td>
 <td>Welche war gemeint? (<a
 href="10_Prozessanforderungen.html#OPEN-11">OPEN-11</a>)</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Toolchain</td>
 <td><strong>Compiler entschieden:</strong> Clang, ARM-GCC, IAR (drei).
 Matrix, Warnungen als Fehler, Conan 2, modernes CMake, Docker je
@@ -132,7 +132,7 @@ Compilerfamilie, parallele Jobs</td>
 <td>hoch</td>
 <td>Versionen, IAR-Lizenz</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Normkonformität</td>
 <td>Dokumentation weiterhin als Dokument-als-Code, Nachweise (Abdeckung,
 Testberichte) automatisch erzeugt</td>
@@ -147,26 +147,26 @@ Testberichte) automatisch erzeugt</td>
 sind <strong>zwei verschiedene Kriterien</strong>:</p>
 <table>
 <thead>
-<tr class="header">
+<tr>
 <th>Kriterium</th>
 <th>Bedeutung</th>
 <th>Testfälle bei n Bedingungen</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>Statement / Branch</td>
 <td>jede Anweisung / jeder Zweig einmal</td>
 <td>wenige</td>
 </tr>
-<tr class="even">
+<tr>
 <td><strong>MC/DC</strong> (<em>Modified Condition/Decision
 Coverage</em>)</td>
 <td>jede Bedingung ändert <strong>für sich allein</strong> das Ergebnis
 der Entscheidung</td>
 <td>etwa n+1</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><strong>MCC</strong> (<em>Multiple Condition Coverage</em>, auch
 „Multi-Condition“)</td>
 <td>alle Kombinationen aller Bedingungen</td>
@@ -187,21 +187,21 @@ wird.</p>
 <h3 id="anforderungen">Anforderungen</h3>
 <table>
 <thead>
-<tr class="header">
+<tr>
 <th>ID</th>
 <th>Anforderung</th>
 <th>Status</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td><a id="PRQ-001"></a><strong>PRQ-001</strong></td>
 <td>Für die reinen C-Module (<code>codec</code>, <code>fusion</code>,
 <code>icm</code>, <code>power</code>, <code>input</code>) wird
 <strong>100 % MC/DC</strong> gemessen und gefordert.</td>
 <td>Entwurf</td>
 </tr>
-<tr class="even">
+<tr>
 <td><a id="PRQ-002"></a><strong>PRQ-002</strong></td>
 <td>Für die Zephyr-Adapter (<code>ble_thingy</code>,
 <code>imu_task</code>, <code>ui</code>, <code>ext</code>,
@@ -210,14 +210,14 @@ wird.</p>
 Möglichkeit.</td>
 <td>Entwurf, Vorschlag</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><a id="PRQ-003"></a><strong>PRQ-003</strong></td>
 <td>Jede Ausnahme (nicht erreichbarer Code, defensive Prüfung,
 Hardwarefehler, die sich nicht erzeugen lassen) steht in einer Liste mit
 Begründung und Prüfdatum. Ein Prozent ohne Begründung zählt nicht.</td>
 <td>Entwurf</td>
 </tr>
-<tr class="even">
+<tr>
 <td><a id="PRQ-004"></a><strong>PRQ-004</strong></td>
 <td>Gemessen wird mit <strong>GCC ab Version 14</strong>
 (<code>-fcondition-coverage</code>, Bericht mit
@@ -227,14 +227,14 @@ Begründung und Prüfdatum. Ein Prozent ohne Begründung zählt nicht.</td>
 href="10_Prozessanforderungen.html#PRQ-040">PRQ-040</a>) geführt.</td>
 <td>Entwurf, Versionen prüfen</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><a id="PRQ-005"></a><strong>PRQ-005</strong></td>
 <td>Der Abdeckungsbericht (HTML und maschinenlesbar) wird in der CI
 erzeugt, als Artefakt abgelegt und <strong>blockiert den Merge</strong>,
 wenn ein Modul unter dem Sollwert liegt.</td>
 <td>Entwurf</td>
 </tr>
-<tr class="even">
+<tr>
 <td><a id="PRQ-006"></a><strong>PRQ-006</strong></td>
 <td>Der Bericht verweist je Datei auf die Anforderungen (<a
 href="02_SRS.html#SRS-001">SRS-001</a> usw.), damit die Abdeckung Teil des
@@ -280,7 +280,7 @@ Für den Start reichen GCC 14 und Clang 18.</li>
 GoogleTest auf x86, ZTest auf dem Gerät</h3>
 <table>
 <thead>
-<tr class="header">
+<tr>
 <th>Kriterium</th>
 <th>GoogleTest</th>
 <th>Unity (heute)</th>
@@ -289,21 +289,21 @@ GoogleTest auf x86, ZTest auf dem Gerät</h3>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td>Sprache</td>
 <td>C++ (testet C über <code>extern "C"</code>)</td>
 <td>C</td>
 <td>C</td>
 <td>C++</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Läuft auf x86</td>
 <td>ja</td>
 <td>ja</td>
 <td>ja (über <code>native_sim</code>)</td>
 <td>ja</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Läuft auf Cortex-M4 (256 KB RAM)</td>
 <td><strong>nein praktisch</strong>: braucht C++-Laufzeit, Ausnahmen,
 RTTI, viel Platz</td>
@@ -311,21 +311,21 @@ RTTI, viel Platz</td>
 <td><strong>ja</strong>, gebaut für Zephyr</td>
 <td>möglich, aber nicht unser Weg</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Mocking</td>
 <td><strong>GoogleMock</strong></td>
 <td>von Hand</td>
 <td><code>fff</code> (Fake-Funktionen)</td>
 <td>CppUMock</td>
 </tr>
-<tr class="odd">
+<tr>
 <td>Parametrisierte Tests, XML-Bericht</td>
 <td><strong>ja</strong></td>
 <td>nein / mit Zusatz</td>
 <td>XML über Twister</td>
 <td>teilweise</td>
 </tr>
-<tr class="even">
+<tr>
 <td>Passt zur MC/DC-Messung</td>
 <td>ja (beliebiger Compiler)</td>
 <td>ja</td>
@@ -343,27 +343,27 @@ beantwortet (<a
 href="10_Prozessanforderungen.html#OPEN-12">OPEN-12</a>).</p>
 <table>
 <thead>
-<tr class="header">
+<tr>
 <th>ID</th>
 <th>Anforderung</th>
 <th>Status</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td><a id="PRQ-010"></a><strong>PRQ-010</strong></td>
 <td>Unit-Tests laufen mit <strong>GoogleTest auf x86</strong> (Linux, im
 Docker-Image). Die Testdateien sind C++ und rufen die C-Module über
 <code>extern "C"</code> auf. Die Firmware bleibt C.</td>
 <td>Entwurf</td>
 </tr>
-<tr class="even">
+<tr>
 <td><a id="PRQ-011"></a><strong>PRQ-011</strong></td>
 <td>Die Ports <code>icm_bus_t</code> und <code>vbat_port_t</code> werden
 mit GoogleMock oder handgeschriebenen Fakes ersetzt.</td>
 <td>Entwurf</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><a id="PRQ-012"></a><strong>PRQ-012</strong></td>
 <td>Die bestehenden 69 Unity-Tests werden nach GoogleTest übernommen.
 Umschreiben ist mechanisch, das Verhalten bleibt gleich. Ein Test gilt
@@ -372,7 +372,7 @@ erst als übernommen, wenn er auf demselben Code
 (Gegenprobe).</td>
 <td>Entwurf, Aufwand klein bis mittel</td>
 </tr>
-<tr class="even">
+<tr>
 <td><a id="PRQ-013"></a><strong>PRQ-013</strong></td>
 <td><strong>Option:</strong> Dieselben Testfälle sind auf dem Gerät
 ausführbar (<strong>ZTest</strong> über Twister, Ergebnis per RTT, da
@@ -380,14 +380,14 @@ kein UART). Zweck: Gleitkomma- und Zeitverhalten auf dem echten
 Prozessor, Treiber-Integration.</td>
 <td>Option</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><a id="PRQ-014"></a><strong>PRQ-014</strong></td>
 <td>Gemeinsame Testvektoren (Eingabe, erwartete Bytes) liegen als Daten
 vor (Header oder Datei), damit GoogleTest und ZTest dieselben Fälle
 prüfen, ohne die Testlogik doppelt zu pflegen.</td>
 <td>Entwurf</td>
 </tr>
-<tr class="even">
+<tr>
 <td><a id="PRQ-015"></a><strong>PRQ-015</strong></td>
 <td>Die Zephyr-Adapter werden auf dem PC mit
 <strong><code>native_sim</code></strong> gebaut und getestet (simulierte
@@ -426,21 +426,21 @@ Feature: Motion-Konfiguration über BLE
     And die Konfiguration bleibt unverändert</code></pre>
 <table>
 <thead>
-<tr class="header">
+<tr>
 <th>ID</th>
 <th>Anforderung</th>
 <th>Status</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td><a id="PRQ-020"></a><strong>PRQ-020</strong></td>
 <td>Verhalten an der BLE-Schnittstelle und am Taster wird als
 Feature-Dateien unter
-<code>devices/motion-one/regulatory/features/</code> festgehalten.</td>
+<code>hardware/motion-one/regulatory/features/</code> festgehalten.</td>
 <td>Entwurf</td>
 </tr>
-<tr class="even">
+<tr>
 <td><a id="PRQ-021"></a><strong>PRQ-021</strong></td>
 <td>Jedes Szenario trägt Tags auf die Anforderung
 (<code>@SRS-nnn</code>) und, falls vorhanden, auf die Gefährdung
@@ -448,7 +448,7 @@ Feature-Dateien unter
 erzeugt.</td>
 <td>Entwurf</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><a id="PRQ-022"></a><strong>PRQ-022</strong></td>
 <td>Die Szenarien laufen auf zwei Ebenen: (a) auf x86 gegen die C-Module
 bzw. <code>native_sim</code> (mit <code>cucumber-cpp</code> und
@@ -457,7 +457,7 @@ GoogleTest), (b) am Gerät über BLE (z. B. Python-Schritte mit
 Hardware-in-the-Loop).</td>
 <td>Entwurf</td>
 </tr>
-<tr class="even">
+<tr>
 <td><a id="PRQ-023"></a><strong>PRQ-023</strong></td>
 <td>Es gibt <strong>eine</strong> Quelle der Wahrheit je Anforderung.
 Entscheid offen (<a
@@ -496,7 +496,7 @@ Nummer“. Ich kenne mehrere Kandidaten (<a
 href="10_Prozessanforderungen.html#OPEN-11">OPEN-11</a>):</p>
 <table>
 <thead>
-<tr class="header">
+<tr>
 <th>Kandidat</th>
 <th>Was es ist</th>
 <th>Nummer?</th>
@@ -504,7 +504,7 @@ href="10_Prozessanforderungen.html#OPEN-11">OPEN-11</a>):</p>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td><strong>EARS</strong></td>
 <td><em>Easy Approach to Requirements Syntax</em>: Satzschablonen („Wenn
 <Ereignis>, soll das System <Reaktion>“), aus der Luftfahrt
@@ -512,28 +512,28 @@ href="10_Prozessanforderungen.html#OPEN-11">OPEN-11</a>):</p>
 <td>nein</td>
 <td><strong>ja</strong>, leicht, bleibt Markdown</td>
 </tr>
-<tr class="even">
+<tr>
 <td><strong>FRET</strong> (NASA)</td>
 <td>strukturierte Sprache (FRETish) mit Übersetzung in Temporallogik,
 Prüfung mit Modellprüfern</td>
 <td>nein</td>
 <td>ja, wenn echte formale Prüfung gewünscht</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><strong>AADL</strong></td>
 <td><em>Architecture Analysis &amp; Design Language</em>, <strong>SAE
 AS5506</strong></td>
 <td><strong>ja (AS5506)</strong></td>
 <td>eher für Architektur (SAD) als für Anforderungen</td>
 </tr>
-<tr class="even">
+<tr>
 <td><strong>SCADE / Lustre</strong></td>
 <td>modellbasierte Sprache für sicherheitskritische Steuerungen,
 qualifizierter Codegenerator (DO-178C)</td>
 <td>nein</td>
 <td>Overkill, bräuchte Werkzeug und Lizenz</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><strong>DO-178C</strong> (+ DO-331 Modellbasiert, DO-333 Formale
 Methoden)</td>
 <td><strong>Norm</strong>, keine Sprache, aber der Rahmen, in dem MC/DC
@@ -548,21 +548,21 @@ und strenge Anforderungen stammen</td>
 Eine reine Anforderungssprache mit Nummer kenne ich nicht sicher.</p>
 <table>
 <thead>
-<tr class="header">
+<tr>
 <th>ID</th>
 <th>Anforderung</th>
 <th>Status</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td><a id="PRQ-030"></a><strong>PRQ-030</strong></td>
 <td>SRS-Sätze folgen den <strong>EARS</strong>-Schablonen
 (ereignisgesteuert, zustandsgesteuert, unerwünschtes Verhalten,
 optional).</td>
 <td>Entwurf, Empfehlung</td>
 </tr>
-<tr class="even">
+<tr>
 <td><a id="PRQ-031"></a><strong>PRQ-031</strong></td>
 <td>Für 3–5 kritische Anforderungen (z. B. <a
 href="02_SRS.html#SRS-052">SRS-052</a>, <a
@@ -582,28 +582,28 @@ Compiler-Matrix, Build</h2>
 konsolidiert. Matrix-Entwurf: <code>IDEEN.md</code>.)</p>
 <table>
 <thead>
-<tr class="header">
+<tr>
 <th>ID</th>
 <th>Anforderung</th>
 <th>Status</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td><a id="PRQ-040"></a><strong>PRQ-040</strong></td>
 <td>Die Compiler-Matrix steht in <strong>einer Datei</strong>
 (<code>toolchain_matrix.yml</code>). Sie legt Compiler, Version und
 Zweck fest (Host-Tests, Zielgerät, Abdeckung).</td>
 <td>Entwurf</td>
 </tr>
-<tr class="even">
+<tr>
 <td><a id="PRQ-041"></a><strong>PRQ-041</strong></td>
 <td><strong>Warnungen sind Fehler</strong>, null Warnungen, auf allen
 Compilern der Matrix (<code>-Wall -Wextra -Werror</code> und ein
 strengerer Satz je Compiler).</td>
 <td>Entwurf</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><a id="PRQ-042"></a><strong>PRQ-042</strong></td>
 <td>Compiler (User, 2026-11-08): <strong>Clang, ARM-GCC
 (<code>arm-none-eabi-gcc</code>, ein Compiler) und IAR</strong>, je in
@@ -612,7 +612,7 @@ vorhanden ist, ist offen (<a
 href="10_Prozessanforderungen.html#OPEN-14">OPEN-14</a>).</td>
 <td>entschieden, Versionen offen</td>
 </tr>
-<tr class="even">
+<tr>
 <td><a id="PRQ-043"></a><strong>PRQ-043</strong></td>
 <td>Der Build nutzt <strong>CMake mit Targets</strong>
 (<code>target_link_libraries</code>,
@@ -621,20 +621,20 @@ Warnungen) und <strong>Conan 2</strong> für Abhängigkeiten (GoogleTest,
 cucumber-cpp, ggf. Zephyr-fremde Bibliotheken).</td>
 <td>Entwurf</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><a id="PRQ-044"></a><strong>PRQ-044</strong></td>
 <td>Aus der Matrix werden <strong>Docker-Images je
 Compilerfamilie</strong> gebaut (Basis per Digest festgelegt).</td>
 <td>Entwurf</td>
 </tr>
-<tr class="even">
+<tr>
 <td><a id="PRQ-045"></a><strong>PRQ-045</strong></td>
 <td>Die CI führt je Matrixzeile einen eigenen Job
 <strong>parallel</strong> aus (GitHub-Actions-Matrix, erzeugt aus der
 Datei).</td>
 <td>Entwurf</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><a id="PRQ-046"></a><strong>PRQ-046</strong></td>
 <td>IAR ist kommerziell: Es läuft nur auf einem eigenen Runner mit
 Lizenz, nicht in einem öffentlichen Image. Die Lizenzbedingungen sind
@@ -655,35 +655,35 @@ unterstützt (GCC ja, Clang und IAR eingeschränkt, prüfen).</p>
 und IEC 62304</h2>
 <table>
 <thead>
-<tr class="header">
+<tr>
 <th>ID</th>
 <th>Anforderung</th>
 <th>Status</th>
 </tr>
 </thead>
 <tbody>
-<tr class="odd">
+<tr>
 <td><a id="PRQ-050"></a><strong>PRQ-050</strong></td>
 <td>Die Dokumentation bleibt <strong>Dokument-als-Code</strong>
 (Markdown im Repo, HTML erzeugt, Links in den Code, automatische
 Prüfung).</td>
 <td>umgesetzt (Entwurf, siehe <a href="index.html">README</a>)</td>
 </tr>
-<tr class="even">
+<tr>
 <td><a id="PRQ-051"></a><strong>PRQ-051</strong></td>
 <td>Nachweise (Testbericht, Abdeckungsbericht, SBOM, Compilerprotokoll)
 werden von der CI erzeugt und mit Commit-ID als
 <strong>Nachweispaket</strong> je Release abgelegt.</td>
 <td>Entwurf</td>
 </tr>
-<tr class="odd">
+<tr>
 <td><a id="PRQ-052"></a><strong>PRQ-052</strong></td>
 <td>Jede Klausel von IEC 62304 (Klasse C) und jedes erwartete
 FDA-Dokument ist in der <a href="08_Luecken.html">Lückenanalyse</a> einem
 Nachweis zugeordnet.</td>
 <td>umgesetzt als Entwurf</td>
 </tr>
-<tr class="even">
+<tr>
 <td><a id="PRQ-053"></a><strong>PRQ-053</strong></td>
 <td>Die frei verfügbaren <strong>FDA-Leitfäden</strong> werden als PDF
 abgelegt und im Text mit Abschnittsnummern zitiert.</td>

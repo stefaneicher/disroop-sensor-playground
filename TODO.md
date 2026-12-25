@@ -67,7 +67,7 @@ Stand 2026-12-24: Ski läuft lokal mit simulierten Handys (`./project relay test
 - [ ] (Doku) Bedeutung von „SCD“ klären (gelesen als Detailentwurf).
 - [x] (CI, 2026-12-24) `regulatory/build_site.py --check` läuft in `./project repo test`.
 - [ ] (Firmware) P1-Befunde aus `08_Luecken.md`: Watchdog und Fehlerzustand (GAP-05), Version und UDI (GAP-14), BLE-Sicherheit (GAP-13), ICM-Datenblattabgleich (GAP-12).
-- [ ] (CI) Firmware-Build in die CI aufnehmen (GAP-20). Host-Tests und Pinchecks laufen seit 2026-12-24 in `./project repo test`.
+- [x] (CI, 2026-12-25) Firmware-Build in der CI, Job `firmware` (GAP-20).
 - [ ] (Skills) Skills und Agent-Profil aus `09_Skills.md` anlegen, falls gewünscht.
 - [ ] (Prozess) `hardware/motion-one/regulatory/10_Prozessanforderungen.md` mit dem User iterieren (MC/DC, GoogleTest/ZTest, Gherkin, Anforderungssprache), entschieden sind MC/DC, GoogleTest und die Compiler Clang, ARM-GCC, IAR; offen sind Versionen, IAR-Lizenz, Modulumfang (OPEN-10, 11, 13, 14, 15). Nichts umsetzen, bevor entschieden ist.
 - [ ] (Toolchain) Compiler-Matrix mit Warnungen als Fehler, Conan 2 und modernem CMake, siehe `IDEEN.md`.

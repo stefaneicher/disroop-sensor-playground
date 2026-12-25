@@ -48,6 +48,9 @@ Werkzeuge ausschliesslich im Hardware-Image ausführen, zum Beispiel:
 ./project hw run "ngspice -b hardware/motion-one/electronics/spice/powerpath.cir"
 ```
 
+**Zum Lesen:** [Schaltplan auf einer Seite](exports/SCHALTPLAN_r4_EINE_SEITE.pdf) (A2, nur Hauptplatine), zusammengesetzt aus den
+Einzelblättern mit `../scripts/electronics/schaltplan_einseitig.py`. Die [Einzelblätter](exports/SCHALTPLAN_r4.pdf) sind der geprüfte Beleg.
+
 Der aktuelle Hauptschaltplan-Generator ist `../scripts/electronics/gen_mo_sch_hier.py`.
 Ältere Generatoren und Migrationsskripte sind keine austauschbaren Einstiegspunkte:
 Sie können ältere Stände erzeugen oder Quellen verändern. Die genauen Generator-,

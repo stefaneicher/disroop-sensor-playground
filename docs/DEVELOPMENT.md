@@ -104,7 +104,7 @@ Beispiel: eine neue Notify-Characteristic `EF68040X`.
 
 ## CI
 
-- **`ci.yml`** läuft bei jedem Push und Pull Request: je Bereich ein Job im Devcontainer-Image, der `./project <bereich> test` aufruft. `bridge` und `android` legen `thingy.exe` und die APK als Artifact ab. Ein Tag `v*` erzeugt daraus ein GitHub-Release.
+- **`ci.yml`** läuft bei jedem Push und Pull Request: je Bereich ein Job im Devcontainer-Image, der `./project <bereich> test` aufruft. `bridge` und `android` legen `thingy.exe` und die APK als Artifact ab. Der Job `firmware` baut die Firmware von Motion One mit Zephyr (lokal: `./project hw fw "bash hardware/motion-one/firmware/smoke.sh build/firmware"`), eine Compiler-Warnung bricht ab. Ein Tag `v*` erzeugt daraus ein GitHub-Release.
 - **`pages.yml`** baut bei jedem Push auf `main` die Webseite (`scripts/site.sh`) und bricht bei toten Links ab.
 - **Renovate** schlägt Updates als Pull Request vor.
 
