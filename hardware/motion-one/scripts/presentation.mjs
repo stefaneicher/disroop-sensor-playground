@@ -13,7 +13,7 @@ const PARTS = [ // file, name, colour, explosion in mm, text
   ['motor', 'Vibrationsmotor', '#e0a458', [0, 26, -16], 'Flacher Motor mit 8 mm Durchmesser, spürbar beim Treffer.'],
   ['pcb_r4', 'Leiterplatte', '#2f8f5b', [0, 0, 12], '70 × 25 mm, vier Lagen, 60 Bauteile.'],
   ['schieber', 'Schiebeschalter', '#f0b35b', [0, 34, 22], 'Mechanischer Hauptschalter: trennt den Akku.'],
-  ['oberschale', 'Oberschale', '#eef1f5', [0, 0, 38], 'Obere Hälfte mit Daumenmulde. Das eckige Loch neben der Taste ist der Servicezugang: Darunter liegen die Kontakte, über die der Prozessor das erste Mal programmiert wird. Die kleinen Löcher lassen den Ton des Summers hinaus.'],
+  ['oberschale', 'Oberschale', '#eef1f5', [0, 0, 38], 'Obere Hälfte mit Daumenmulde. Unter ihr liegen die Kontakte für die erste Programmierung, sie sind nur bei offenem Gehäuse erreichbar.'],
   ['lichtleiter', 'Lichtleiter', '#a3e635', [0, 0, 58], 'Transparentes Teil, bringt das Licht der Status-LED nach aussen.'],
   ['tastenkappe', 'Taste', '#a3e635', [0, 0, 64], 'Eine einzige Taste, unter dem Daumen.'],
 ];

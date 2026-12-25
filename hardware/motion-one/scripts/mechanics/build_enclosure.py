@@ -521,8 +521,9 @@ def top_shell(shell):
     sp = P.SOUND_PITCH
     for dx, dy in [(0, 0), (sp, 0), (-sp, 0), (0, sp), (0, -sp)]:
         cuts.append(cyl(BUZ[0] + dx, BUZ[1] + dy, 0, 40, P.SOUND_HOLES_D))
-    jx, jy = dev(P.J4_XY); sw_, sd_ = P.SERVICE_J4
-    cuts.append(box(jx - sw_ / 2, jx + sw_ / 2, jy - sd_ / 2, jy + sd_ / 2, 0, 40))   # Servicedurchbruch J4
+    if P.SERVICE_J4:
+        jx, jy = dev(P.J4_XY); sw_, sd_ = P.SERVICE_J4
+        cuts.append(box(jx - sw_ / 2, jx + sw_ / 2, jy - sd_ / 2, jy + sd_ / 2, 0, 40))   # Servicedurchbruch J4
     cuts += usb_cuts() + j5_cuts()
     sx, sy = dev(P.SW1_XY)   # r3: seitlicher Durchbruch SW1-Hebel (+y)
     wl, wz0, wz1 = P.SW1_WIN

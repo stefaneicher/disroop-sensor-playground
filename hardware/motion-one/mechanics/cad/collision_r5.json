@@ -1,10 +1,10 @@
 {
  "method": "SIMULATION (Netz): manifold3d Schnittvolumen auf STL assembly_stl, Bbox-Vorfilter; Abstand per Punktstichprobe 40000",
- "timestamp": "2026-12-24 11:25:58",
- "runtime_s": 1.4,
+ "timestamp": "2026-12-25 22:53:57",
+ "runtime_s": 2.2,
  "build_hash_sha256": {
-  "oberschale": "b79c0c768780ef2b4fe93f03f62bcf35d4c0d6e4e9c0d2f8ac2276c3de6ba396",
-  "unterschale_glatt": "f938febad2afc0dd39f7bb570641c336f65a5f4e986354006a543459841bf570",
+  "oberschale": "abf75d656b454af3317691eb048d724025dc0b6e31e4e1be48f39569afbfeb1b",
+  "unterschale_glatt": "11a761f27c2819bd5330a7cb41e45b8b7eb60cfac662e2f19e3483baadc445f8",
   "pcb_r4": "19681e13daa6c91bd9b8acf58c77918afebc0ed0093c21f10c2a74e83f69dd74",
   "akku": "9b1d0c9a425707d040536e12c44a1ceaa024cf79cc19a41e6ce260cd30035a51",
   "motor": "04e3763b61728775df02c5f71c781a0bf2c63831c6508fef0c61fcd63273db36",
@@ -29,14 +29,14 @@
  "contact_info": [
   {
    "pair": "oberschale-unterschale",
-   "vol_mm3_unshifted": 2.962,
+   "vol_mm3_unshifted": 2.963,
    "vol_mm3_shift_0p02": 0.0,
    "note": "Kontakt an Trennebene, Ueberlapp <0.05 mm = Tessellierungstoleranz"
   }
  ],
  "clearance_min_mm": {
-  "tastenkappe-oberschale": 0.201,
-  "lichtleiter-oberschale": 0.173,
+  "tastenkappe-oberschale": 0.202,
+  "lichtleiter-oberschale": 0.184,
   "tastenkappe-pcb_r4": 0.106
  },
  "keepout_mm": {

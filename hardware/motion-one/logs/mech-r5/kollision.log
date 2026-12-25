@@ -1,7 +1,7 @@
 {
  "method": "SIMULATION (Netz): manifold3d Schnittvolumen auf STL assembly_stl, Bbox-Vorfilter; Abstand per Punktstichprobe 40000",
- "timestamp": "2026-12-24 11:25:58",
- "runtime_s": 1.4,
+ "timestamp": "2026-12-25 22:53:57",
+ "runtime_s": 2.2,
  "tol_mm3": 0.01,
  "watertight": {
   "oberschale": true,
@@ -19,14 +19,14 @@
  "contact_info": [
   {
    "pair": "oberschale-unterschale",
-   "vol_mm3_unshifted": 2.962,
+   "vol_mm3_unshifted": 2.963,
    "vol_mm3_shift_0p02": 0.0,
    "note": "Kontakt an Trennebene, Ueberlapp <0.05 mm = Tessellierungstoleranz"
   }
  ],
  "clearance_min_mm": {
-  "tastenkappe-oberschale": 0.201,
-  "lichtleiter-oberschale": 0.173,
+  "tastenkappe-oberschale": 0.202,
+  "lichtleiter-oberschale": 0.184,
   "tastenkappe-pcb_r4": 0.106
  },
  "keepout_mm": {
@@ -45,3 +45,4 @@
  "status_mechanik_teile": "PASS",
  "status": "PASS"
 }
+rc=0

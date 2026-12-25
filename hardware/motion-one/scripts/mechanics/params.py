@@ -96,7 +96,7 @@ SLIDER_GUIDE = dict(z0=0.2, z1=4.6, y_f1=13.95, rail_z=4.2, rail_over=0.6, lip_z
 CLIP = dict(t=1.0, head_h=0.8, engage=0.7, y_beam=13.0, z_root=-14.0)   # A Schnapphaken: Balken y 13.0..14.0, Kopf 0.8 hoch, 0.7 ueber Boardkante
 CLIPS = [(+1, 68.1, 73.6), (+1, 58.3, 60.8), (-1, 70.0, 74.0)]   # A (Seite, x0, x1) Geraet; Mittelbereich durch Akkurahmen/J5/H2 blockiert
 CLIP_RELIEF = 0.3         # A r5: Luft um die Hakenkoepfe in der Oberschale (Fuegeband rueckte mit LIP_D0 2.4 in die Haken, 2.3 mm3 Kollision); Tasche oeffnet zur Nut, sonst bliebe dort nur ~0.4 mm Wand
-SERVICE_J4 = (6.0, 5.0)   # A Servicedurchbruch Oberschale ueber J4 (Tag-Connect, Board 45.0/21.4), Breite x Tiefe y
+SERVICE_J4 = None         # Entscheid Stefan 2026-12-25: kein Durchbruch, J4 (Tag-Connect) nur bei offenem Gehaeuse; sonst (Breite x, Tiefe y), r5 bis dahin (6.0, 5.0)
 J4_XY = (45.0, 21.4)      # I r4 PCB-Handoff
 J2_XY = (14.5, 5.1)       # I r3 JST-SH SM02B-SRSS-TB, Steckrichtung -y
 J2_PLUG = (5.0, 4.5, 3.0)   # A SHR-02V-S-Stecker + Biegeradius Litze: Breite x, Laenge -y ab Receptacle-Front, Hoehe

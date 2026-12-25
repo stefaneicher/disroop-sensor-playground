@@ -11,13 +11,13 @@ Teile: Oberschale, Unterschale glatt (mit 3 Platinen-Clips), Schieber SW1, Taste
 3. **Schieber SW1:** Hub ±1.5 mm, Spiel 0.2 mm, Fenster 7.0 mm [BERECHNUNG/SIMULATION]. Hebel des MSK12C02 greift in die Nut. Hebelhöhe z, y_tip 13.55 mm und Y-Spiegelung sind **ANNAHME**. Endlagen **NOT RUN**.
 4. **Platine einlegen:** von oben in die Unterschale drücken, bis die **3 Schnapphaken** einrasten (+y: 2, −y: 1; Eingriff 0.7 mm, ANNAHME). Federweg in PETG vermutlich knapp, **NOT RUN**. Abweichung: 3 statt 4 Clips.
 5. **USB-C (J1):** Aussparung 14.0 × 8.0 × 4.45 mm; Luft seitlich 0.83 mm, oben/unten 0.75 mm, Tiefe 1.0 mm [BERECHNUNG, Steckermasse ANNAHME]. Keine Zugentlastung.
-6. **Service J4:** Durchbruch 6 × 5 mm in der Oberschale über J4 (Grösse ANNAHME). Kein Reset-Taster, kein Reset-Loch, kein abnehmbarer Deckel.
+6. **Service J4:** kein Durchbruch in der Oberschale (Entscheid 2026-12-25). J4 vor dem Schliessen programmieren und prüfen, später über USB-C oder bei offenem Gehäuse. Kein Reset-Taster, kein Reset-Loch, kein abnehmbarer Deckel.
 7. **Tastenkappe und Lichtleiter** einsetzen; Spiel 0.201 mm bzw. 0.192 mm [SIMULATION]. LED-Sichtbarkeit **NOT RUN**.
 8. **Oberschale aufsetzen**, M2-Schrauben mit Gewindeeinsätzen (Lötkolben nötig). Anzugsmoment: **offen**.
 
 Netzkollision 0, Keepouts PASS [SIMULATION]; Gesamtlabel FAIL wegen `pcb_r4.stl` (im Mechanik-Check nicht wasserdicht, Widerspruch zum PCB-Handoff 2026-11-09-step-dicht; ungeklärt). Klemmrippen x 33/40/67 per Innenraum-Subtraktion, nur im Netz geprüft.
 
-**Offen:** Wandstärke und Lippenspiel NOT RUN; Hebelmasse SW1; Clip-Federweg; Schieber-Endlagen; Akkufixierung; USB-C-Zugentlastung; Kabelclips J2/J5; LED-Sichtbarkeit; Lanyard-Festigkeit; FEM; Servicedurchbruch-Grösse; Prägung «I»/«O» (ein/aus ANNAHME); Viewer nicht im Browser geprüft.
+**Offen:** Wandstärke und Lippenspiel NOT RUN; Hebelmasse SW1; Clip-Federweg; Schieber-Endlagen; Akkufixierung; USB-C-Zugentlastung; Kabelclips J2/J5; LED-Sichtbarkeit; Lanyard-Festigkeit; FEM; Prägung «I»/«O» (ein/aus ANNAHME); Viewer nicht im Browser geprüft.
 
 ![Abb. r4-1: Beschriftete Explosionsansicht (Explosionsvektoren ANNAHME)](../../media/renders/exploded_labeled.png)
 

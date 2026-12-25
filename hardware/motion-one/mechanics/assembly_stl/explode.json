@@ -12,8 +12,8 @@
     30
    ],
    "tess_tol_mm": 0.02,
-   "triangles": 39274,
-   "bytes": 1502884,
+   "triangles": 39544,
+   "bytes": 1436484,
    "watertight": true,
    "bodies_watertight": null,
    "bbox_min": [
@@ -26,7 +26,7 @@
     21.73,
     13.6
    ],
-   "sha256": "b79c0c768780ef2b4fe93f03f62bcf35d4c0d6e4e9c0d2f8ac2276c3de6ba396",
+   "sha256": "abf75d656b454af3317691eb048d724025dc0b6e31e4e1be48f39569afbfeb1b",
    "nachbearbeitet": "fix_pinch.py"
   },
   "unterschale_glatt": {
@@ -38,7 +38,7 @@
    ],
    "tess_tol_mm": 0.02,
    "triangles": 29744,
-   "bytes": 1404384,
+   "bytes": 1378984,
    "watertight": true,
    "bodies_watertight": null,
    "bbox_min": [
@@ -51,7 +51,7 @@
     21.74,
     2.0
    ],
-   "sha256": "f938febad2afc0dd39f7bb570641c336f65a5f4e986354006a543459841bf570",
+   "sha256": "11a761f27c2819bd5330a7cb41e45b8b7eb60cfac662e2f19e3483baadc445f8",
    "nachbearbeitet": "fix_pinch.py"
   },
   "tastenkappe": {

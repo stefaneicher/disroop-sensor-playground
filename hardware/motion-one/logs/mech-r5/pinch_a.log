@@ -1,4 +1,5 @@
-oberschale assembly_stl neue Vertices 471 dicht False winding True Vol 21199.3 vorher 21199.3
-oberschale assembly_stl zusammengefasst (0.001 mm): dicht True, Vol 21199.301
+oberschale assembly_stl neue Vertices 471 dicht False winding True Vol 21259.55 vorher 21259.55
+oberschale assembly_stl zusammengefasst (0.001 mm): dicht True, Vol 21259.545
 unterschale_glatt assembly_stl neue Vertices 24 dicht False winding True Vol 28874.21 vorher 28874.21
-unterschale_glatt assembly_stl zusammengefasst (0.001 mm): dicht True, Vol 28874.212
+unterschale_glatt assembly_stl zusammengefasst (0.001 mm): dicht True, Vol 28874.208
+rc=0

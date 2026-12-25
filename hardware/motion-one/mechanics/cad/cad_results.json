@@ -27,7 +27,7 @@
   "inner_volume": 110243.03110362885,
   "parts": {
     "oberschale": {
-      "volume_mm3": 21182.397575067094,
+      "volume_mm3": 21241.992644766204,
       "valid": true,
       "print_bbox": [
         170.3649025256811,
@@ -35,12 +35,12 @@
         14.34495439688558
       ],
       "com": [
-        88.96161742033809,
-        -0.018813344370464335,
-        6.783947188473427
+        88.84814507366774,
+        0.009539569069934329,
+        6.790508313764867
       ],
       "print_flip_about_x": false,
-      "print_file": "devices/motion-one/mechanics/print/oberschale"
+      "print_file": "hardware/motion-one/mechanics/print/oberschale"
     },
     "tastenkappe": {
       "volume_mm3": 546.6386976747738,
@@ -56,7 +56,7 @@
         7.657763175416285
       ],
       "print_flip_about_x": true,
-      "print_file": "devices/motion-one/mechanics/print/tastenkappe"
+      "print_file": "hardware/motion-one/mechanics/print/tastenkappe"
     },
     "lichtleiter": {
       "volume_mm3": 87.5873097699559,
@@ -72,7 +72,7 @@
         5.886685418316998
       ],
       "print_flip_about_x": true,
-      "print_file": "devices/motion-one/mechanics/print/lichtleiter"
+      "print_file": "hardware/motion-one/mechanics/print/lichtleiter"
     },
     "schieber": {
       "volume_mm3": 176.0008185356917,
@@ -88,7 +88,7 @@
         2.1669742559975576
       ],
       "print_flip_about_x": false,
-      "print_file": "devices/motion-one/mechanics/print/schieber"
+      "print_file": "hardware/motion-one/mechanics/print/schieber"
     },
     "unterschale_glatt": {
       "volume_mm3": 28283.87499689723,
@@ -104,7 +104,7 @@
         -7.927536413907066
       ],
       "print_flip_about_x": false,
-      "print_file": "devices/motion-one/mechanics/print/unterschale_glatt"
+      "print_file": "hardware/motion-one/mechanics/print/unterschale_glatt"
     }
   },
   "section_r_min": 7.483106511697922,
@@ -115,7 +115,7 @@
   ],
   "end_ellipse_r_min": 4.437763776155193,
   "chosen_variant": "glatt",
-  "runtime_s": 101.90983319282532,
+  "runtime_s": 141.4063844680786,
   "f08": {
     "batch": false,
     "nproc": 1,
@@ -123,22 +123,22 @@
     "times": [
       [
         "Schale+Fuegeband",
-        918.66,
+        831.19,
         7
       ],
       [
         "Teile fertig",
-        921.66,
+        834.46,
         7
       ],
       [
         "Export STL/3MF/BREP",
-        959.7,
+        884.05,
         7
       ],
       [
         "Baugruppe STEP",
-        978.11,
+        905.5,
         7
       ]
     ]

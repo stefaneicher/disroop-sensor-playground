@@ -4,7 +4,7 @@
 >
 > - **Schieber SW1 (Ein/Aus):** Hub ±1.5 mm, Prägung «I» und «O»; Zuordnung ein/aus ist **ANNAHME**, Endlagen NOT RUN.
 > - **USB-C:** Aussparung am Griffende, keine Zugentlastung; Kabel nicht seitlich belasten. Laden nicht freigegeben.
-> - **Service J4:** Durchbruch 6 × 5 mm oben für Servicezugang, nur für Fachpersonal. Kein Reset-Taster.
+> - **Service J4:** Kontakte im Innern, nur bei offenem Gehäuse und für Fachpersonal. Kein Reset-Taster.
 > - **Platine:** von 3 Schnapphaken gehalten; Gehäuse nicht gewaltsam öffnen.
 > - **LED-Sichtbarkeit** über Lichtleiter: NOT RUN.
 

@@ -48,11 +48,11 @@
   }
  },
  "lippenspiel": {
-  "min_mm": 0.257,
-  "p5_mm": 0.302,
+  "min_mm": 0.273,
+  "p5_mm": 0.301,
   "nominal_mm": 0.3,
   "lip_d0_mm": 2.4,
-  "n": 8332
+  "n": 8392
  },
  "schieber_dx-1.5": {
   "oberschale": 0.0,
