@@ -15,6 +15,7 @@ Konkrete, offene Aufgaben für das ganze Repo. Ideen ohne Entscheid stehen in [`
 - [ ] (Tennis/Ski) Mit echten Bewegungen live testen, Schwellen nachjustieren.
 - [x] (Ski, 2026-12-24) Fels am Hundschopf verdeckt die Verfolgerkamera, Tanne verdeckt die TV-Kamera bei Langentrejen (gefunden 2026-12-24).
 - [x] (Release, 2026-12-25) Version v0.4.0 mit exe und apk.
+- [x] (Release, 2026-12-25) Version v0.5.0 mit exe und apk.
 - [x] (Ski, 2026-12-25) Lauberhorn mit echtem Gelände, Pistenbreiten und Bergen in der richtigen Richtung.
 - [ ] (Ski) Streif ebenso aus offenen Geodaten bauen (Tirol, Generator `games/ski/dev/terrain.mjs`).
 

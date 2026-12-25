@@ -10,8 +10,17 @@ fehlt der Menüpunkt «Mit dem Handy steuern» auf GitHub Pages und in der Bridg
 ./project relay image   # Docker-Image disroop-relay
 ```
 
-Hosting: Google Cloud Run, Region Zürich. In der [Cloud Shell](https://shell.cloud.google.com) `bash scripts/relay-deploy.sh <projekt-id>`
-ausführen, danach die Adresse mit `wss://` in `input/pad/relay.json` eintragen.
+Hosting: Google Cloud Run, Region Zürich.
+
+1. In der [Google Cloud Console](https://console.cloud.google.com) ein Projekt anlegen und ein Rechnungskonto verknüpfen.
+2. In der [Cloud Shell](https://shell.cloud.google.com) ausführen (lädt nur die nötigen Ordner):
+
+   ```
+   git clone --depth 1 --filter=blob:none --sparse https://github.com/stefaneicher/disroop-sensor-playground.git
+   cd disroop-sensor-playground && git sparse-checkout set scripts input/relay
+   bash scripts/relay-deploy.sh <projekt-id>
+   ```
+3. Die ausgegebene Adresse mit `wss://` statt `https://` in `input/pad/relay.json` eintragen.
 
 Ein echtes Handy kann `localhost` nicht nutzen: Browser geben Bewegungssensoren nur über HTTPS frei.
 

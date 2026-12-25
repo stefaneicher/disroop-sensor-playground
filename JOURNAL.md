@@ -1,6 +1,6 @@
 # Journal
 
-## 2026-12-25 – Lauberhorn nach der Kamerafahrt, neuer Tennisschläger
+## 2026-12-25 – Lauberhorn nach der Kamerafahrt, neuer Tennisschläger, v0.5.0
 
 - Ski: Unebenheiten am Lauberhorn weg. Das Kernen-S hatte −17 bis +52 % Gefälle, weil das Höhenmodell dort einen Graben zeigt, jetzt 15 bis 18 %. Neu mit Querneigung und runden Absprungkanten (auch an der Streif). Ein Test verbietet Gegensteigung und kurze Buckel.
 - Ski: Umgebung nach der Helmkamera-Fahrt von 2024: Sonne und Schatten vom Januarmittag, klarer Himmel, Berge im blauen Schatten, dichte rote Netze mit Banden, breite blaue Linien, Schneewand am Alpweg, Zuschauer am Girmschbiel, Tribüne im Ziel. Bandentexte sind eigene.
