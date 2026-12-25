@@ -49,3 +49,35 @@ test('racket orientation is relative to the calibrated pose in three.js axes', (
   const r = c.racket()!;
   assert.ok(Math.abs(r[0] - 1) < 1e-9);
 });
+
+test('a phone with 60 values a second is enough for the swing: speed within 6 %, contact within 12 ms', () => {
+  // forward swings from calm to hard, the sensor clock starts anywhere between two values and jitters by 3 ms
+  for (const hz of [100, 60]) {
+    for (const [peak, ms] of [[500, 320], [900, 240], [1400, 180]] as const) {
+      for (let phase = 0; phase < 1; phase += 0.1) {
+        const c = new MotionController();
+        const out = [];
+        for (let i = 0; i < hz; i++) {
+          const t = Math.round(((i + phase) * 1000) / hz + ((i * 7) % 5) * 0.75);
+          const rate = t < ms ? peak * Math.sin((Math.PI * t) / ms) : 0;
+          out.push(...c.feed(frame(t, { gyro: [0, 0, rate] })).swings.map((s) => ({ ...s, at: s.t })));
+        }
+        assert.equal(out.length, 1, `${hz} Hz, ${peak} °/s`);
+        const best = 60 + ((peak - 350) * 100) / 850;
+        assert.ok(Math.abs(out[0]!.speedKmh / Math.min(180, best) - 1) < 0.06, `${hz} Hz: ${out[0]!.speedKmh} statt ${best} km/h`);
+        assert.ok(Math.abs(out[0]!.at - ms / 2) <= 12, `${hz} Hz: Treffpunkt ${out[0]!.at} statt ${ms / 2} ms`);
+      }
+    }
+  }
+});
+
+test('changing the controller: a clock far in the past does not block swings', () => {
+  const c = new MotionController();
+  const swing = (t0: number): number => {
+    let n = 0;
+    for (let t = 0; t <= 500; t += 16) n += c.feed(frame(t0 + t, { gyro: [0, 0, t <= 300 ? 900 * Math.sin((Math.PI * t) / 300) : 0] })).swings.length;
+    return n;
+  };
+  assert.equal(swing(1_000_000), 1);
+  assert.equal(swing(900_000), 1);
+});

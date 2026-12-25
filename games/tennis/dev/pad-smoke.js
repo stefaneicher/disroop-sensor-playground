@@ -1,4 +1,4 @@
-// Phone as controller, end to end: relay + Pages site + ski on the "big screen" + a simulated phone with fake sensors.
+// Phone as controller, end to end: relay + Pages site + ski and tennis on the "big screen" + a simulated phone with fake sensors.
 // Usage (repo root): node games/tennis/dev/pad-smoke.js [--shots dir]   (needs build/relay-linux and build/site)
 import { spawn } from 'node:child_process';
 import { mkdir, writeFile } from 'node:fs/promises';
@@ -20,13 +20,13 @@ const relay = spawn(opts.relay, ['--addr', `127.0.0.1:${PORT}`, '--static', 'bui
 const browser = await launchBrowser({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 const errors = [];
 
-async function open(url, width, height, mobile) {
+async function open(url, width, height, mobile, angle = 90) {
   const page = await browser.newPage();
   await page.send('Runtime.enable');
   await page.send('Page.enable');
   await page.send('Emulation.setFocusEmulationEnabled', { enabled: true }); // two devices: no page is in the background
   page.on('Runtime.exceptionThrown', (e) => errors.push(e.exceptionDetails.exception?.description ?? e.exceptionDetails.text));
-  await page.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile, ...(mobile && { screenOrientation: { type: 'landscapePrimary', angle: 90 } }) });
+  await page.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile, ...(mobile && { screenOrientation: { type: angle ? 'landscapePrimary' : 'portraitPrimary', angle } }) });
   if (mobile) await page.send('Emulation.setTouchEmulationEnabled', { enabled: true });
   // this test is about control; the picture is checked by ski-smoke.js. Without drawing the game runs at full speed.
   await page.send('Page.addScriptToEvaluateOnNewDocument', { source: `for (const f of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced']) WebGL2RenderingContext.prototype[f] = () => {};` });
@@ -57,6 +57,45 @@ const SENSORS = `window.hold = { roll: 0, nose: 0 }; setInterval(() => {
   dispatchEvent(new DeviceOrientationEvent('deviceorientation', { alpha: 10, beta: h.roll, gamma: -h.nose }));
   dispatchEvent(new DeviceMotionEvent('devicemotion', { accelerationIncludingGravity: { x: 0, y: 0, z: 9.81 }, rotationRate: { alpha: 0, beta: 0, gamma: 0 }, interval: 16 }));
 }, 16);`;
+
+/** The same for a phone held upright like the handle of a racket: tilt in °, turn = swing about the vertical in °/s. */
+const RACKET = `window.hold = { roll: 0, swing: null }; setInterval(() => {
+  const h = window.hold, age = h.swing ? performance.now() - h.swing.at : 1e9, turn = age < 240 ? h.swing.peak * Math.sin(Math.PI * age / 240) : 0;
+  dispatchEvent(new DeviceOrientationEvent('deviceorientation', { alpha: 10, beta: 0, gamma: h.roll }));
+  dispatchEvent(new DeviceMotionEvent('devicemotion', { accelerationIncludingGravity: { x: 0, y: 0, z: 9.81 }, rotationRate: { alpha: turn, beta: 0, gamma: 0 }, interval: 16 }));
+}, 16);`;
+
+async function tennis() {
+  const game = await open(`${base}index.html?nohint`, 640, 360, false);
+  check(await game.until(`!!window.tennis && !!document.getElementById('m-phone')`, 60000), 'Tennis zeigt den Menüpunkt');
+  await game.js(`document.getElementById('m-phone').click()`);
+  await game.until(`/^[A-Z2-9]{4}$/.test(document.getElementById('p-code').textContent)`);
+  const code = await game.js(`document.getElementById('p-code').textContent`);
+  const pad = await open(`${base}pad/#${code}`, 360, 740, true, 0); // typed code: the game tells the phone what it is
+  await pad.until(`document.getElementById('code').value === '${code}'`);
+  await pad.js(RACKET);
+  await pad.js(`document.getElementById('start').click()`);
+  check(await pad.until(`document.getElementById('state').textContent === 'Neutral gestellt' && document.body.dataset.game === 'tennis'`), 'Handy kennt das Spiel und ist neutral');
+  check(await game.until(`document.getElementById('badge').textContent === 'HANDY'`), 'Tennis zeigt HANDY');
+  await pad.shot('handy-tennis');
+  await game.js(`document.getElementById('m-test').click()`);
+  for (const [peak, name] of [[900, 'Vorhand'], [-900, 'Rückhand']]) {
+    await pad.js(`window.hold.swing = { at: performance.now(), peak: ${peak} }`);
+    check(await game.until(`document.querySelector('[data-k="swing"]').textContent.startsWith('${name}')`), `Schwung erkannt: ${name}`, await game.js(`document.querySelector('[data-k="swing"]').textContent`));
+    await sleep(500);
+  }
+  await pad.js(`window.hold.roll = 80`);
+  check(await game.until(`document.querySelector('.limit-alarm').dataset.level === 'alarm'`), 'unmögliche Drehung gibt Alarm');
+  await game.shot('tennis-testmodus');
+  await pad.js(`window.hold.roll = 0`);
+  await game.js(`document.querySelector('[data-a="back"]').click()`);
+  await pad.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 180, y: 300 }] });
+  await pad.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  check(await game.until(`window.tennis.mode() === 'play'`), 'Tippen startet das Match');
+  const x = await game.js(`window.tennis.game().player.x`);
+  await pad.js(`window.hold.roll = 30`);
+  check(await game.until(`window.tennis.input().steer > 0.9`), 'kippen läuft', `Start bei x = ${x}`);
+}
 
 try {
   for (let i = 0; i < 50 && !(await fetch(`http://localhost:${PORT}/health`).then((r) => r.ok, () => false)); i++) await sleep(100);
@@ -124,6 +163,8 @@ try {
   await second.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
   await second.send('Page.navigate', { url: 'about:blank' });
   check(await ski.until(`window.ski.input().source !== 'phone' && document.getElementById('badge').textContent === 'TASTATUR'`), 'Handy weg: zurück zur Tastatur');
+  await ski.send('Page.navigate', { url: 'about:blank' });
+  await tennis();
   if (errors.length) check(false, 'keine JS-Fehler', [...new Set(errors)].join(' | '));
 } finally {
   await browser.close();

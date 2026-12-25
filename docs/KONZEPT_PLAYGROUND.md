@@ -8,7 +8,7 @@ Status: **in Umsetzung** (User, 2026-12-24; Richtung entschieden 2026-11-08).
 | README nach dem Konsolen-Bild | umgesetzt 2026-12-24, Thingy-Teil liegt in [`THINGY.md`](THINGY.md) |
 | Eigene Domain, Repo umbenennen | zurückgestellt (User, 2026-12-24) |
 | Ordner umbauen (Tabelle unten) | umgesetzt 2026-12-24 |
-| Relay und Handy-Controller | gebaut, liegt unter `input/relay/`; Hosting bei Google Cloud Run offen |
+| Relay und Handy-Controller | gebaut, liegt unter `input/relay/`; läuft seit 2026-12-25 bei Google Cloud Run |
 
 Weitere Konzepte: [`KONZEPT_HANDY_CONTROLLER.md`](KONZEPT_HANDY_CONTROLLER.md), [`KONZEPT_LANDSCHAFT.md`](KONZEPT_LANDSCHAFT.md).
 

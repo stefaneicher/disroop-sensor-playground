@@ -15,12 +15,17 @@ export interface ControllerOutput {
 export class MotionController {
   readonly calibration = new Calibration();
   readonly drift = new DriftMonitor();
-  private readonly detector = new SwingDetector();
+  private detector = new SwingDetector();
   latest: MotionFrame | null = null;
   private downT = -1;
   private longSent = false;
 
   feed(f: MotionFrame): ControllerOutput {
+    // another controller took over: its clock may be far off, a running swing would never end
+    if (this.latest && (f.t < this.latest.t - 1000 || f.t > this.latest.t + 5000)) {
+      this.detector = new SwingDetector();
+      this.downT = -1;
+    }
     this.latest = f;
     const out: ControllerOutput = { swings: [], button: null };
     const e = this.detector.feed(f.t, f.gyro, f.q, this.calibration.roll0);

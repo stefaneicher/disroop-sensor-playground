@@ -1,5 +1,6 @@
 /** Lauberhorn (Wengen) and Hahnenkamm/Streif (Kitzbühel): section tables from the published course descriptions (see docs/SKI.md). */
 import { LAUBERHORN_BANK, LAUBERHORN_LINE } from './lauberhorn-line.ts';
+import { STREIF_BANK, STREIF_LINE } from './streif-line.ts';
 import type { CourseDef } from './track.ts';
 
 export const LAUBERHORN: CourseDef = {
@@ -70,31 +71,33 @@ export const STREIF: CourseDef = {
   drop: 860,
   runout: 110,
   goldTime: 111.6,
-  drag: 1.22,
+  drag: 1.45,
+  line: STREIF_LINE,
+  bank: STREIF_BANK,
   skyline: 'kaiser',
   sections: [
-    { name: 'Startschuss', length: 160, slope: 51, turn: 0, width: 28, nets: 'high', trees: 0.4, info: 'Von 0 auf 85 km/h in 8,5 Sekunden.', props: [{ kind: 'startHouse', at: 0.02, side: 0 }] },
-    { name: 'Mausefalle', length: 100, slope: 60, turn: -25, width: 26, nets: 'high', trees: 0.5, jump: { at: 0.15, drop: 9, gap: 26 }, info: '85 % steil: Sprung über 60 bis 80 m, 110–120 km/h.', props: [{ kind: 'stand', at: 0.6, side: 1, size: 40 }] },
-    { name: 'Karussell', length: 90, slope: 18, turn: 160, width: 24, nets: 'high', trees: 0.5, info: 'Eine 180°-Rechtskurve mit über 3 G.', props: [{ kind: 'stand', at: 0.5, side: -1, size: 60 }] },
-    { name: 'Steilhang', length: 250, slope: 62, turn: -45, width: 22, nets: 'high', trees: 0.6, info: 'Die eisigste Stelle der Streif, die Ausfahrt ist die Schlüsselstelle.' },
-    { name: 'Brückenschuss', length: 150, slope: 25, turn: 0, width: 16, nets: 'high', trees: 0.6, props: [{ kind: 'bridge', at: 0.5, side: 0 }], info: 'Die schmalste Stelle, über 110 km/h.' },
-    { name: 'Gschöss', length: 680, slope: 14, turn: 20, width: 28, trees: 0.5, info: 'Das längste Gleitstück endet mit einem Sprung in die Alte Schneise.', props: [{ kind: 'hut', at: 0.4, side: 1 }, { kind: 'stand', at: 0.7, side: -1, size: 60 }] },
-    { name: 'Alte Schneise', length: 150, slope: 45, turn: -10, width: 18, nets: 'high', trees: 0.9, jump: { at: 0.05, drop: 5, gap: 12 }, info: 'Die unruhigste Stelle: Schneise im Wald, über 120 km/h.' },
-    { name: 'Seidlalmsprung', length: 100, slope: 53, turn: 0, width: 22, nets: 'high', trees: 0.7, jump: { at: 0.3, drop: 6, gap: 14 }, info: 'Streckenmitte bei der Seidlalm.', props: [{ kind: 'hut', at: 0.5, side: 1, size: 1.3 }, { kind: 'stand', at: 0.6, side: -1, size: 50 }] },
-    { name: 'Seidlalm-Kurve links', length: 100, slope: 30, turn: -50, width: 22, nets: 'high', trees: 0.6, info: 'Schwierige S-Kurve mit starker Drehung.' },
-    { name: 'Seidlalm-Kurve rechts', length: 100, slope: 30, turn: 40, width: 22, nets: 'high', trees: 0.6 },
-    { name: 'Lärchenschuss', length: 200, slope: 39, turn: 25, width: 26, nets: 'high', trees: 0.9, info: 'Zweites Gleitstück, 100–110 km/h, Rechtskurve am Ende.' },
-    { name: 'Oberhausberg', length: 350, slope: 6, turn: -20, width: 26, trees: 0.6, info: 'Leichte Steigung, kürzeste Torabstände.', props: [{ kind: 'stand', at: 0.5, side: 1, size: 60 }] },
-    { name: 'Hausbergkante', length: 120, slope: 69, turn: -35, width: 24, nets: 'high', trees: 0.4, jump: { at: 0.3, drop: 9, gap: 22 }, info: 'Sprung, dann langgezogene Linkskurve, vom Ziel aus einsehbar.', props: [{ kind: 'stand', at: 0.7, side: 1, size: 60 }] },
-    { name: 'Traverse', length: 300, slope: 22, turn: -10, width: 20, nets: 'high', trees: 0.5, info: 'Viele Wellen und Schläge, Quergefälle.' },
-    { name: 'Traverse Ausgang', length: 100, slope: 22, turn: 45, width: 22, nets: 'high', trees: 0.4, info: 'Markante Rechtskurve in den Zielschuss.', props: [{ kind: 'stand', at: 0.5, side: -1, size: 60 }] },
-    { name: 'Zielschuss', length: 200, slope: 68, turn: 0, width: 30, nets: 'high', trees: 0.2, info: 'Bis 140 km/h, extremer Druck in der Kompression.', props: [{ kind: 'stand', at: 0.5, side: 1, size: 100 }] },
+    { name: 'Startschuss', length: 165, slope: 45, turn: 0, width: 28, nets: 'high', info: 'Von 0 auf 85 km/h in 8,5 Sekunden.', props: [{ kind: 'startHouse', at: 0.02, side: 0 }] },
+    { name: 'Mausefalle', length: 85, slope: 55, turn: 0, width: 26, nets: 'high', jump: { at: 0.02, drop: 5, gap: 24 }, info: 'Bis 85 % steil: Sprung über 60 bis 80 m, 110–120 km/h.', props: [{ kind: 'stand', at: 0.6, side: 1, size: 40 }] },
+    { name: 'Karussell', length: 150, slope: 27, turn: 0, width: 26, nets: 'high', info: 'Erst links, dann die enge Rechtskurve mit über 3 G.', props: [{ kind: 'stand', at: 0.5, side: -1, size: 60 }] },
+    { name: 'Steilhang', length: 165, slope: 54, turn: 0, width: 24, nets: 'high', info: 'Die eisigste Stelle der Streif, die Ausfahrt ist die Schlüsselstelle.' },
+    { name: 'Brückenschuss', length: 175, slope: 25, turn: 0, width: 17, nets: 'high', info: 'Die schmalste Stelle, über 110 km/h.' },
+    { name: 'Gschöss', length: 405, slope: 13, turn: 0, width: 28, info: 'Das längste Gleitstück endet mit einem Sprung in die Alte Schneise.', props: [{ kind: 'stand', at: 0.7, side: -1, size: 60 }] },
+    { name: 'Alte Schneise', length: 225, slope: 35, turn: 0, width: 20, nets: 'high', jump: { at: 0.05, drop: 3, gap: 16 }, info: 'Die unruhigste Stelle: Schneise im Wald, über 120 km/h.' },
+    { name: 'Seidlalmsprung', length: 250, slope: 20, turn: 0, width: 24, nets: 'high', jump: { at: 0.48, drop: 3, gap: 18 }, info: 'Streckenmitte bei der Seidlalm.', props: [{ kind: 'stand', at: 0.6, side: -1, size: 50 }] },
+    { name: 'Seidlalm-Kurve links', length: 160, slope: 23, turn: 0, width: 24, nets: 'high', info: 'Schwierige S-Kurve mit starker Drehung.' },
+    { name: 'Seidlalm-Kurve rechts', length: 120, slope: 30, turn: 0, width: 24, nets: 'high' },
+    { name: 'Lärchenschuss', length: 150, slope: 33, turn: 0, width: 26, nets: 'high', info: 'Zweites Gleitstück, 100–110 km/h.' },
+    { name: 'Oberhausberg', length: 260, slope: 14, turn: 0, width: 28, info: 'Fast flach, hier zählt nur das Tempo von oben.', props: [{ kind: 'stand', at: 0.5, side: 1, size: 60 }] },
+    { name: 'Hausbergkante', length: 110, slope: 42, turn: 0, width: 26, nets: 'high', jump: { at: 0.18, drop: 4.5, gap: 24 }, info: 'Sprung, dann eine lange Kurve, vom Ziel aus einsehbar.', props: [{ kind: 'stand', at: 0.7, side: 1, size: 60 }] },
+    { name: 'Traverse', length: 180, slope: 38, turn: 0, width: 24, nets: 'high', info: 'Querfahrt über den Steilhang, alles zieht nach unten.' },
+    { name: 'Traverse Ausgang', length: 60, slope: 45, turn: 0, width: 26, nets: 'high', info: 'Der Schwung in den Zielschuss.', props: [{ kind: 'stand', at: 0.5, side: -1, size: 50 }] },
+    { name: 'Zielschuss', length: 170, slope: 45, turn: 0, width: 32, nets: 'high', info: 'Bis 140 km/h, extremer Druck in der Kompression.', props: [{ kind: 'stand', at: 0.5, side: 1, size: 100 }] },
     {
-      name: 'Zielsprung', length: 160, slope: 50, turn: 0, width: 40, trees: 0, jump: { at: 0.3, drop: 10, gap: 30 },
+      name: 'Zielsprung', length: 170, slope: 28, turn: 0, width: 40, jump: { at: 0.08, drop: 4, gap: 30 },
       info: 'Bis 80 m weit, Zielstadion mit 40 000 Zuschauern.',
       props: [{ kind: 'stand', at: 0.5, side: 1, size: 150 }, { kind: 'stand', at: 0.5, side: -1, size: 150 }, { kind: 'finish', at: 1.0, side: 0 }],
     },
-    { name: 'Auslauf', length: 110, slope: 5, turn: 0, width: 46, trees: 0, props: [{ kind: 'stand', at: 0.5, side: 1, size: 100 }, { kind: 'stand', at: 0.5, side: -1, size: 100 }, { kind: 'house', at: 0.9, side: -1 }] },
+    { name: 'Auslauf', length: 110, slope: 14, turn: 0, width: 46, props: [{ kind: 'stand', at: 0.5, side: 1, size: 100 }, { kind: 'stand', at: 0.5, side: -1, size: 100 }] },
   ],
 };
 

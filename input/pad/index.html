@@ -16,12 +16,12 @@
     <label>Code vom Bildschirm <input id="code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
     <button id="start">Los geht’s</button>
     <p id="why" role="status"></p>
-    <p class="muted">Halte das Handy quer, wie einen Lenker. Fragt dein Handy nach den Bewegungssensoren, bitte erlauben. Gesendet wird nur die Bewegung, gespeichert wird nichts.</p>
+    <p class="muted"><span id="hold"></span> Fragt dein Handy nach den Bewegungssensoren, bitte erlauben. Gesendet wird nur die Bewegung, gespeichert wird nichts.</p>
   </main>
   <main id="play">
     <div id="field">
       <span class="side">◀</span>
-      <div><b>Halten = Hocke</b><span>Kurz tippen = Start und Sprung</span><span class="tilt">Kippen = lenken · nach vorne neigen = Hocke</span><span id="mode"></span></div>
+      <div><b id="big"></b><span id="small"></span><span id="tilt" class="tilt"></span><span id="mode"></span></div>
       <span class="side">▶</span>
     </div>
     <footer><span id="state" role="status"></span><button id="neutral">Neutral stellen</button></footer>

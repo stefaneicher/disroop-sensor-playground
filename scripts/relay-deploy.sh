@@ -15,7 +15,13 @@ ACCOUNT="$(g billing projects describe "$PROJECT" --format='value(billingAccount
 g services enable run.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com billingbudgets.googleapis.com
 
 # Budget-Warnung vor dem Dienst, damit nie etwas ohne Warnung läuft
-if [[ -z "$(g billing budgets list --billing-account="${ACCOUNT#billingAccounts/}" --filter="displayName=$SERVICE" --format='value(name)')" ]]; then
+# (eine frisch eingeschaltete API antwortet erst nach einer Weile; ohne sichere Antwort wird nichts angelegt, sonst gäbe es das Budget doppelt)
+for try in 1 2 3 4 5 6; do
+  BUDGETS="$(g billing budgets list --billing-account="${ACCOUNT#billingAccounts/}" --filter="displayName=$SERVICE" --format='value(name)')" && break
+  [[ $try -lt 6 ]] || { echo "Die Budget-API antwortet nicht. Bitte in ein paar Minuten noch einmal starten." >&2; exit 1; }
+  sleep 10
+done
+if [[ -z "$BUDGETS" ]]; then
   g billing budgets create --billing-account="${ACCOUNT#billingAccounts/}" --display-name="$SERVICE" --budget-amount="$BUDGET" \
     --filter-projects="projects/$PROJECT" --threshold-rule=percent=0.5 --threshold-rule=percent=1.0
 fi

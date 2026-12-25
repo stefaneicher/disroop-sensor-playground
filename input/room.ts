@@ -25,11 +25,15 @@ export async function loadRelay(root: URL): Promise<RelayConfig | null> {
   }
 }
 
+/** How the pad page looks and is held. */
+export type PadGame = 'ski' | 'tennis';
+
 /** Messages of the pad besides motion frames. */
 export type PadMessage =
   | { type: 'pad'; on: boolean }
   | { type: 'room'; code: string; key: string; pad: boolean }
-  | { type: 'tap' }
+  /** `touch`: the phone has no motion sensors, the tap has to do everything. */
+  | { type: 'tap'; touch: boolean }
   | { type: 'calibrate'; frame: MotionFrame }
   | { type: 'pong'; n: number };
 
@@ -44,7 +48,7 @@ export function parsePad(text: string): PadMessage | null {
   switch (o.type) {
     case 'pad': return { type: 'pad', on: o.on === true };
     case 'room': return typeof o.code === 'string' && typeof o.key === 'string' ? { type: 'room', code: o.code, key: o.key, pad: o.pad === true } : null;
-    case 'tap': return { type: 'tap' };
+    case 'tap': return { type: 'tap', touch: o.touch === true };
     case 'pong': return typeof o.n === 'number' ? { type: 'pong', n: o.n } : null;
     case 'calibrate': {
       const frame = parseFrame(JSON.stringify(o.frame ?? null));
@@ -58,7 +62,7 @@ export interface RoomEvents {
   frame(f: MotionFrame): void;
   /** The player holds the phone in the neutral position. */
   calibrate(f: MotionFrame): void;
-  tap(): void;
+  tap(touch: boolean): void;
   /** Code, connection or latency changed. */
   change(): void;
 }
@@ -72,6 +76,7 @@ export class PhoneRoom {
   /** Way phone -> screen in ms (half the round trip, middle of the last 9), 0 = not measured yet. */
   latencyMs = 0;
   readonly config: RelayConfig;
+  private readonly game: PadGame;
   private readonly on: RoomEvents;
   private key = '';
   private ws: WebSocket | null = null;
@@ -80,8 +85,9 @@ export class PhoneRoom {
   private trips: number[] = [];
   private n = 0;
 
-  constructor(config: RelayConfig, on: RoomEvents) {
+  constructor(config: RelayConfig, on: RoomEvents, game: PadGame) {
     this.config = config;
+    this.game = game;
     this.on = on;
     this.open();
     setInterval(() => this.ping(), 1000);
@@ -94,7 +100,7 @@ export class PhoneRoom {
   }
 
   get padUrl(): string {
-    return `${this.config.pad}#${this.code}`;
+    return `${this.config.pad}#${this.code}-${this.game}`;
   }
 
   buzz(ms: number): void {
@@ -135,7 +141,7 @@ export class PhoneRoom {
 
   private control(m: PadMessage | null): void {
     if (!m) return;
-    if (m.type === 'tap') this.on.tap();
+    if (m.type === 'tap') this.on.tap(m.touch);
     else if (m.type === 'calibrate') this.on.calibrate(m.frame);
     else if (m.type === 'pong') {
       const t = this.pings.get(m.n);
@@ -151,6 +157,7 @@ export class PhoneRoom {
         this.retry = 500;
         this.phone = m.pad;
       } else this.phone = m.on;
+      if (this.phone) this.send({ type: 'game', game: this.game }); // the code may have been typed in, without the address
       this.trips = [];
       this.latencyMs = 0;
       this.on.change();

@@ -24,7 +24,7 @@ Knopf lang drücken kalibriert die Neutrallage. Unten links steht die Bildrate u
 
 | | Lauberhorn (Wengen) | Streif (Kitzbühel) |
 |---|---|---|
-| Länge | 4480 m (im Spiel 3850 m waagrecht gemessen, entlang der Pistenmitte) | 3312 m |
+| Länge | 4480 m (im Spiel 3850 m waagrecht gemessen, entlang der Pistenmitte) | 3312 m (im Spiel 3000 m, ebenso) |
 | Höhendifferenz | 1028 m | 860 m |
 | Rekord | 2:22,58 | 1:51,58 |
 | Schlüsselstellen | Russisprung, Hundschopf, Minsch-Kante, Canadian Corner, Kernen-S, Wasserstation (Tunnel), Hanneggschuss, Silberhornsprung, Österreicherloch, Ziel-S, Zielsprung | Mausefalle, Karussell, Steilhang, Brückenschuss, Gschöss, Alte Schneise, Seidlalmsprung, Lärchenschuss, Hausbergkante, Traverse, Zielschuss |
@@ -36,13 +36,14 @@ Knopf lang drücken kalibriert die Neutrallage. Unten links steht die Bildrate u
 
 Pistenbreiten sind mit Luftbild und Karte geschätzt, veröffentlicht sind nur drei: Hundschopf 5 m (im Spiel 9 m), Alpweg 3 m (im Spiel 7 m), Wasserstation 9 m.
 
-**Streif:** Die Positionen der Schlüsselstellen sind aus Pistenplänen geschätzt, das Gelände ist frei gestaltet.
-Quellen: © swisstopo (swissALTI3D, swissTLM3D), © OpenStreetMap-Mitwirkende (ODbL), lauberhorn.ch, bluewin.ch, Wikipedia (Lauberhornrennen, Streif), Kitzbüheler Ski Club (Rennstrecke Streif, PDF), bergbahnen.org (Wixi).
+**Streif: echtes Gelände.** Höhen und Wald stammen vom Land Tirol (Gelände- und Oberflächenmodell 5 m), Rennlinie, 2766 Gebäude und drei Bahnen aus OpenStreetMap. Die Linie weicht höchstens 24 m von der Karte ab, am meisten hinter der Hausbergkante. Die Kante der Mausefalle ist im Spiel bis 92 % steil (offiziell 85 %). Vor dem Seidlalmsprung steigt der echte Hang kurz an, dort gleicht im Spiel Schnee die Senke aus. Pistenbreiten sind geschätzt.
+
+Quellen: © swisstopo (swissALTI3D, swissTLM3D), © Land Tirol (Geländemodell, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.de)), © OpenStreetMap-Mitwirkende (ODbL), lauberhorn.ch, bluewin.ch, Wikipedia (Lauberhornrennen, Streif), Kitzbüheler Ski Club (Rennstrecke Streif, PDF), bergbahnen.org (Wixi).
 
 ## Technik
 
 - Physik (`physics.ts`): Hangabtrieb, Gleitreibung `MU = 0.02`, Luftwiderstand stehend/Hocke, Schwung kostet Tempo, Sprünge an Kanten. Kalibriert auf Siegerzeiten (Autopilot-Test in `games/tennis/test/ski.test.ts`).
-- Gelände (`terrain.ts`, erzeugt mit `node games/ski/dev/terrain.mjs`): Höhenraster 8 m über 4 × 4 km, in Kacheln mit drei Feinheitsstufen; die Piste liegt als feines Band darin.
+- Gelände (`terrain.ts`, erzeugt mit `node games/ski/dev/terrain.mjs` und `terrain-streif.mjs`): Höhenraster 8 m über 4 × 4 km, in Kacheln mit drei Feinheitsstufen; die Piste liegt als feines Band darin.
 - Physik in engen Kurven: Reicht der Kantengriff nicht, driften die Ski und verlieren Tempo.
 - Welt (`world.ts`): Gelände entlang der Mittellinie, Bäume, Netze, Tore, Zuschauer, Lifte, Tunnel.
 - Kulisse (`scenery.ts`): echte Berge aus Höhendaten (Berner Alpen, Wilder Kaiser), Fels/Schnee/Wald nach Hang und Höhe, dazu ein Himmelsfoto, das auch das Licht liefert.

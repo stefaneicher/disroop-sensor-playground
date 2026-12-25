@@ -22,7 +22,7 @@ func env(name, fallback string) string {
 
 func main() {
 	addr := flag.String("addr", ":"+env("PORT", "8070"), "listen address")
-	origins := flag.String("origins", env("ORIGINS", "stefaneicher.github.io"), "hosts whose pages may connect (comma separated), besides the own host")
+	origins := flag.String("origins", env("ORIGINS", "stefaneicher.github.io,127.0.0.1:*,localhost:*"), "hosts whose pages may connect (comma separated), besides the own host")
 	static := flag.String("static", "", "development: also serve this site (scripts/site.sh), its games then use this relay")
 	flag.Parse()
 

@@ -24,9 +24,9 @@ test('the screen returns to its room after a drop, but not after the relay ended
     }
   }
   t.mock.property(globalThis, 'WebSocket' as never, Fake as never);
-  const room = new PhoneRoom({ url: 'ws://r', pad: 'http://p/' }, { frame() {}, calibrate() {}, tap() {}, change() {} });
+  const room = new PhoneRoom({ url: 'ws://r', pad: 'http://p/' }, { frame() {}, calibrate() {}, tap() {}, change() {} }, 'tennis');
   made[0]!.onmessage({ data: '{"type":"room","code":"K7Q2","key":"abc","pad":false}' });
-  assert.equal(room.padUrl, 'http://p/#K7Q2');
+  assert.equal(room.padUrl, 'http://p/#K7Q2-tennis');
   made[0]!.onclose({ code: 1006 });
   t.mock.timers.tick(500);
   assert.equal(made[1]!.url, 'ws://r/api/room?code=K7Q2&key=abc');

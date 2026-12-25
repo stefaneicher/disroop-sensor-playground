@@ -186,6 +186,7 @@ function loadCourse(i: number): void {
   $('m-course-v').textContent = def.title;
   $('m-facts').innerHTML = def.facts.map((f) => `<li>${f}</li>`).join('');
   $('m-source').hidden = !def.line;
+  $('m-source-v').textContent = def.id === 'streif' ? '© Land Tirol (CC BY 4.0)' : '© swisstopo';
   $('course-label').textContent = def.title;
 }
 
@@ -242,7 +243,7 @@ function press(): void {
 const link = new MotionLink(onFrame);
 showFps(() => `${Math.round(scale * 100)} %`);
 link.start();
-void phoneMenu(new URL('../', document.baseURI), link, {
+void phoneMenu(new URL('../', document.baseURI), link, 'ski', {
   calibrate: () => {
     lastShock = 0; // the phone has its own clock
     calibrate(mode === 'cal');

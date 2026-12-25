@@ -36,23 +36,22 @@
       <div class="card">
         <img src="disroop.png" alt="" width="56" height="56">
         <h1><b>Tennis</b></h1>
-        <p class="muted">Der Thingy:52 ist dein Schläger.</p>
+        <p class="muted">Der Thingy:52 oder dein Handy ist der Schläger.</p>
         <button id="m-start" class="primary">Start</button>
-        
         <button id="m-diff">Schwierigkeit: <b id="m-diff-v">mittel</b></button>
         <button id="m-cam">Kamera: <b id="m-cam-v">3rd-Person</b></button>
         <button id="m-cal">Kalibrieren</button>
-        <button id="m-test">Testmodus</button>
+        <button id="m-test">Testmodus: Bewegung live</button>
         <p class="small muted" id="m-status">Verbinde mit der Bridge …</p>
       </div>
     </div>
     <div id="cal" class="overlay" hidden>
       <div class="card">
         <h2>Kalibrieren</h2>
-        <p>Halte den Thingy wie einen Schläger: <b>nach vorne Richtung Bildschirm</b>, Knopf nach oben.</p>
-        <p>Dann den <b>Knopf am Thingy</b> drücken (oder <b>Enter</b>).</p>
+        <p>Halte den Controller wie einen Schläger: <b>nach vorne Richtung Bildschirm</b>, Knopf oder Display nach oben.</p>
+        <p>Dann den <b>Knopf am Thingy</b> oder <b>Neutral stellen</b> am Handy drücken (oder <b>Enter</b>).</p>
         <canvas id="cal-3d" width="320" height="220" aria-label="Thingy live: LED grün = Daten kommen, rot = keine Daten"></canvas>
-        <p class="small muted">LED-Loch oben links, USB unten Mitte · LED grün = Thingy liefert Daten, rot = keine Daten · Bogen: <span style="color:#22c55e">grün</span> = sinnvolle Neigung, <span style="color:#ef4444">rot</span> = macht Schulter/Körper nicht mit</p>
+        <p class="small muted legend">LED grün = Daten kommen an, rot = keine Daten · Bogen: <span style="color:#22c55e">grün</span> = sinnvolle Neigung, <span style="color:#ef4444">rot</span> = macht Schulter/Körper nicht mit</p>
         <p class="small muted" id="cal-live">Neigung: –</p>
         <button id="cal-ok" class="primary">Jetzt kalibrieren</button>
         <button id="cal-back">Zurück</button>

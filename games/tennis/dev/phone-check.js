@@ -29,7 +29,6 @@ const base = `http://127.0.0.1:${srv.address().port}${PREFIX}/`;
 const SIZES = [['hoch', 360, 640], ['hoch-gross', 412, 760], ['quer', 740, 360]];
 const PAGES = [
   ['start', '', ''],
-  ['projekt', 'projekt.html', ''],
   ['motion-one', 'devices/motion-one/media/presentation/', ''],
   ['sensoren', 'sensoren/', ''],
   ['tennis', 'tennis/static/', 'window.tennis'],

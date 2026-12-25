@@ -2,7 +2,7 @@
 
 Status: **Konzept, entschieden als Richtung** (User, 2026-11-08). Aufgaben stehen in [`TODO.md`](../TODO.md) unter «Handy-Controller».
 
-**Gebaut (2026-12-24):** Relay, Pad-Seite und QR-Code im Ski-Menü, siehe [`input/relay/README.md`](../input/relay/README.md). Mit simulierten Handys getestet, noch nicht gehostet.
+**Gebaut (2026-12-24):** Relay, Pad-Seite und QR-Code im Ski-Menü (seit 2026-12-25 auch im Tennis), siehe [`input/relay/README.md`](../input/relay/README.md). Mit simulierten Handys getestet, das Relay läuft seit 2026-12-25 bei Google Cloud Run.
 
 ## Idee
 

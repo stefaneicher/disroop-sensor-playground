@@ -1,6 +1,6 @@
 # Systemlandschaft disroop Playground
 
-Status: **teilweise umgesetzt** (Stand 2026-12-24). Relay und Handy-Pad sind gebaut (`input/relay`, `input/pad`), aber noch nicht gehostet. Hosting: Google Cloud Run statt GHCR und eigenem Server. Gehört zu [`KONZEPT_PLAYGROUND.md`](KONZEPT_PLAYGROUND.md) und [`KONZEPT_HANDY_CONTROLLER.md`](KONZEPT_HANDY_CONTROLLER.md).
+Status: **teilweise umgesetzt** (Stand 2026-12-24). Relay und Handy-Pad sind gebaut (`input/relay`, `input/pad`) und laufen seit 2026-12-25. Hosting: Google Cloud Run statt GHCR und eigenem Server. Gehört zu [`KONZEPT_PLAYGROUND.md`](KONZEPT_PLAYGROUND.md) und [`KONZEPT_HANDY_CONTROLLER.md`](KONZEPT_HANDY_CONTROLLER.md).
 
 ## Übersicht
 

@@ -7,13 +7,14 @@ import { Sfx } from './audio.ts';
 import { Hud, type Badge } from './hud.ts';
 import { showFps } from './fps.ts';
 import { MotionLink } from '../../../input/link.ts';
+import { phoneMenu } from '../../../input/phoneui.ts';
 import { ThingyPreview } from './gfx/thingymodel.ts';
 import { checkLimits } from './core/limits.ts';
 import { LimitMonitor } from './limitsui.ts';
 import { Arena, CAMERAS, CAMERA_LABEL, type CameraMode } from './scene.ts';
 import { TOUCH } from '../../../input/touch.ts';
 
-type Mode = 'menu' | 'calibrate' | 'play' | 'demo';
+type Mode = 'menu' | 'calibrate' | 'test' | 'play' | 'demo';
 
 const params = new URLSearchParams(location.search);
 const demo = params.has('demo');
@@ -47,23 +48,33 @@ function onFrame(f: MotionFrame): void {
     return;
   }
   const out = ctrl.feed(f);
+  const late = link.source === 'phone' ? Math.min(100, link.phone?.latencyMs ?? 0) : 0; // way through the network
   for (const s of out.swings) {
+    if (mode === 'test') limits.swing(s);
     if (mode !== 'play') continue;
-    pendingSwings.push({ t: game.t - s.ageMs / 1000, speedKmh: s.speedKmh, side: s.side, kind: s.kind });
+    pendingSwings.push({ t: game.t - (s.ageMs + late) / 1000, speedKmh: s.speedKmh, side: s.side, kind: s.kind });
   }
+  if (link.source === 'phone') return; // the hand rests on the display, taps come separately
   if (out.button === 'long') calibrateNow();
-  if (out.button === 'short') {
-    if (mode === 'calibrate') calibrateNow(true);
-    else if (mode === 'menu') startMatch();
-    else if (mode === 'play' && game.phase === 'over') startMatch();
-    else serveRequest = true;
-  }
+  if (out.button === 'short') press();
 }
 
-const limits = new LimitMonitor(stage, ctrl, () => sfx.alarm(), () => calibrateNow());
+/** Short press of the Thingy button or tap on the phone. */
+function press(): void {
+  if (mode === 'calibrate') calibrateNow(true);
+  else if (mode === 'menu') startMatch();
+  else if (mode === 'play' && game.phase === 'over') startMatch();
+  else serveRequest = true;
+}
+
+const limits = new LimitMonitor(stage, ctrl, () => sfx.alarm(), () => calibrateNow(), () => setMode('menu'));
 const link = new MotionLink(onFrame);
 showFps();
 link.start();
+void phoneMenu(new URL('./', document.baseURI), link, 'tennis', {
+  calibrate: () => calibrateNow(mode === 'calibrate'),
+  tap: (touch) => (touch && mode === 'play' ? keySwing() : press()),
+}, 'Hochkant halten wie einen Schlägergriff: schwingen schlägt, kippen läuft.');
 
 function live(): boolean {
   return link.open && performance.now() - lastFrameAt < 1000;
@@ -71,7 +82,7 @@ function live(): boolean {
 
 function badge(): Badge {
   if (!live()) return 'off';
-  return link.source === 'sim' ? 'sim' : 'live';
+  return link.source === 'sim' ? 'sim' : link.source === 'phone' ? 'phone' : 'live';
 }
 
 // ---- menu ---------------------------------------------------------------
@@ -84,6 +95,8 @@ function setMode(m: Mode): void {
   mode = m;
   show('menu', m === 'menu');
   show('cal', m === 'calibrate');
+  limits.open(m === 'test');
+  document.body.classList.toggle('testing', m === 'test');
   pilot = m === 'menu' || m === 'demo' ? new Autopilot(3) : null;
 }
 
@@ -96,8 +109,9 @@ function startMatch(): void {
 }
 
 function calibrateNow(back = false): void {
-  if (!ctrl.calibrate()) {
-    hud.say(TOUCH ? 'Kein Thingy verbunden – Touch-Steuerung' : 'Kein Thingy verbunden – Tastatur-Modus', performance.now());
+  if (!live() || !ctrl.calibrate()) {
+    hud.say(TOUCH ? 'Kein Controller verbunden – Touch-Steuerung' : 'Kein Controller verbunden – Tastatur-Modus', performance.now());
+    if (mode === 'calibrate') $('cal-live').textContent = 'Kein Controller verbunden. Thingy einschalten oder im Menü das Handy verbinden.';
     return;
   }
   hud.say('Kalibriert ✓', performance.now());
@@ -118,7 +132,8 @@ $('m-diff').addEventListener('click', () => {
 $('m-cam').addEventListener('click', cycleCamera);
 $('m-test').addEventListener('click', () => {
   sfx.unlock();
-  limits.open(true);
+  game = new Game({ difficulty, seed: 52 }); // the player stands still, only the racket follows
+  setMode('test');
 });
 $('m-cal').addEventListener('click', () => setMode('calibrate'));
 $('cal-ok').addEventListener('click', () => calibrateNow(true));
@@ -199,7 +214,7 @@ function frame(now: number): void {
   const keySteer = (keys.has('ArrowRight') ? 1 : 0) - (keys.has('ArrowLeft') ? 1 : 0);
   const steer = Math.max(-1, Math.min(1, keySteer + (mode === 'play' ? ctrl.steer() : 0)));
   const swings = pilot ? pilot.swings(game, dt) : pendingSwings.splice(0);
-  if (mode !== 'calibrate' && !(mode === 'menu' && !pilot)) {
+  if (mode !== 'calibrate' && mode !== 'test') {
     for (const e of game.update(dt, { steer, swings, serve: serveRequest })) onEvent(e, now);
   }
   serveRequest = false;
@@ -214,13 +229,13 @@ function frame(now: number): void {
     b === 'off'
       ? TOUCH ? 'Tippen = Schlag · am Rand halten = laufen' : 'Kein Thingy: Leertaste/Klick schlägt, ←/→ laufen. Start mit „thingy tennis“ (live) oder „--sim“.'
       : now < hintUntil
-        ? 'Thingy wie einen Schläger halten. Neigen = laufen, schwingen = schlagen. Knopf lang drücken = neu kalibrieren.'
+        ? b === 'phone' ? 'Schwingen = schlagen, kippen = laufen, tippen = Ball hochwerfen. «Neutral stellen» auf dem Handy kalibriert neu.' : 'Thingy wie einen Schläger halten. Neigen = laufen, schwingen = schlagen. Knopf lang drücken = neu kalibrieren.'
         : '';
   hud.hint(mode === 'play' ? hint : '');
   if (mode === 'calibrate') calPreview?.render(ctrl.preview(), ctrl.latest && ctrl.calibration.done ? checkLimits(ctrl.calibration.relative(ctrl.latest.q)).level : 'ok');
-  if (mode === 'calibrate') $('cal-live').textContent = ctrl.latest ? `Neigung: ${ctrl.roll().toFixed(0)}°` : 'Kein Thingy verbunden';
+  if (mode === 'calibrate' && live()) $('cal-live').textContent = `Neigung: ${ctrl.roll().toFixed(0)}°`;
   const status =
-    b === 'live' ? 'Thingy verbunden (LIVE)' : b === 'sim' ? 'Simulator verbunden (SIM)' : TOUCH ? 'Tippen schlägt, am linken oder rechten Rand halten läuft' : 'Kein Thingy – Tastatur: Leertaste schlägt, ←/→ laufen';
+    b === 'live' ? 'Thingy verbunden (LIVE)' : b === 'phone' ? 'Handy verbunden' : b === 'sim' ? 'Simulator verbunden (SIM)' : TOUCH ? 'Tippen schlägt, am linken oder rechten Rand halten läuft' : 'Kein Thingy – Tastatur: Leertaste schlägt, ←/→ laufen';
   if ($('m-status').textContent !== status) $('m-status').textContent = status;
   if (game.phase === 'over' && mode === 'play') hud.update(game, now, TOUCH ? 'Tippen = neues Match' : 'Leertaste/Knopf = neues Match');
   else hud.update(game, now, mode === 'demo' ? 'Demo' : 'Bereit');
@@ -245,4 +260,4 @@ document.body.classList.toggle('demo', demo);
 setMode(mode);
 if (params.has('nohint')) hintUntil = 0;
 requestAnimationFrame(frame);
-(window as unknown as { tennis: object }).tennis = { game: () => game, link, mode: () => mode, arena };
+(window as unknown as { tennis: object }).tennis = { game: () => game, link, mode: () => mode, arena, input: () => ({ steer: ctrl.steer(), source: link.source }) };

@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { buildSky } from '../../tennis/src/gfx/sky.ts';
 import { RELIEF_SIZE as N, type Relief, type SkiAssets } from './assets.ts';
 import { LAUBERHORN_BASE } from './lauberhorn-line.ts';
+import { STREIF_BASE } from './streif-line.ts';
 import type { Track } from './track.ts';
 
 export const SKY_HORIZON = 0xc3d3e4; // = scene fog colour, so terrain fades into the haze of the photo sky
@@ -15,8 +16,11 @@ export const CLEAR_AIR = 0x9fbde2;
 const DOME_R = 6500;
 const R0 = 1000; // inner and outer radius of the mountain ring in scene metres
 const R1 = 5600;
-/** Centre of the Bernese relief (46.593° N, 7.945° E) in the world of the real Lauberhorn, metres east / south. */
-const BERNESE_AT = [854, -867] as const;
+/** Real courses: centre of the relief in the world of the course (metres east / south), its height 0, and the arc of the famous wall (degrees) that gets a share of the columns. */
+const PLACE = {
+  bernese: { at: [854, -867], base: LAUBERHORN_BASE, wall: [90, 220], share: 0.65 }, // Eiger to Breithorn
+  kaiser: { at: [-730, 1170], base: STREIF_BASE, wall: [310, 380], share: 0.45 }, // Wilder Kaiser in the north
+} as const;
 /** Inner edge of the mountains around the real ground, metres. */
 const REAL_HOLE = 1900;
 
@@ -43,7 +47,7 @@ export function buildScenery(track: Track, sunWorld: THREE.Vector3, assets: SkiA
   const sunDir = sunWorld.clone().normalize();
   const s: Scenery = { sky: buildSky(sunDir, assets.sky, track.def.line ? CLEAR_AIR : SKY_HORIZON, track.def.line ? 0.9 : 0), mountains: buildMountains(track, sunDir, assets) };
   if (track.def.line) {
-    s.origin = { at: new THREE.Vector3(0, assets.relief.bernese.centre - LAUBERHORN_BASE, 0), scale: R1 / assets.relief.bernese.half };
+    s.origin = { at: new THREE.Vector3(0, assets.relief[track.def.skyline].centre - PLACE[track.def.skyline].base, 0), scale: R1 / assets.relief[track.def.skyline].half };
     // sky and mountains are drawn first, the real ground always in front of them
     s.sky.renderOrder = -11;
     s.mountains.onAfterRender = (r) => r.clearDepth();
@@ -100,7 +104,8 @@ function buildMountains(track: Track, sunDir: THREE.Vector3, assets: SkiAssets):
   const scale = R1 / r.half; // the whole landscape is shrunk evenly around the camera: angles stay true
   const real_ = !!track.def.line; // north is north: no turning, no exaggeration
   const tall = real_ ? 1 : bernese ? 1.12 : 1.9; // the Kaiser is 15 km away and would be a thin line
-  const above = bernese ? 0 : 120;
+  const place = PLACE[track.def.skyline];
+  const above = bernese || real_ ? 0 : 120;
   // turn the map so that the famous face stands ahead of the racer: Mönch (133° from the Lauberhorn), Kaiser (340°)
   const real = THREE.MathUtils.degToRad(bernese ? 133 : 340);
   const turn = real_ ? 0 : real - (courseAzimuth(track) + (bernese ? -0.3 : 0.08));
@@ -126,13 +131,13 @@ function buildMountains(track: Track, sunDir: THREE.Vector3, assets: SkiAssets):
     const rad = r0 + (R1 - r0) * Math.pow(i / RINGS, 1.15);
     const near = real_ ? 1 : smoothstep(R0, R0 * 1.5, rad); // sinks towards the camera: the course has its own terrain there
     for (let j = 0; j <= SEGS; j++) {
-      // real course: two thirds of the columns go to the wall from the Eiger to the Breithorn (90° to 220°)
       const c = j / SEGS;
-      const a = real_ ? THREE.MathUtils.degToRad(c < 0.65 ? 90 + (c / 0.65) * 130 : 220 + ((c - 0.65) / 0.35) * 230) : c * Math.PI * 2;
+      const { wall: [w0, w1], share } = place;
+      const a = real_ ? THREE.MathUtils.degToRad(c < share ? w0 + (c / share) * (w1 - w0) : w1 + ((c - share) / (1 - share)) * (360 + w0 - w1)) : c * Math.PI * 2;
       const x = Math.sin(a) * rad;
       const z = -Math.cos(a) * rad;
       const k = (i * (SEGS + 1) + j) * 3;
-      const y = (real_ ? sample(x / scale - BERNESE_AT[0], z / scale - BERNESE_AT[1]) : sample(x / scale, z / scale) + above) * scale;
+      const y = (real_ ? sample(x / scale - place.at[0], z / scale - place.at[1]) : sample(x / scale, z / scale) + above) * scale;
       pos[k] = x;
       pos[k + 1] = Math.min(y, 0) * near + Math.max(y, 0) * near - 320 * (1 - near) - (real_ ? (i ? 0 : 30) : 25);
       pos[k + 2] = z;
@@ -160,7 +165,7 @@ function buildMountains(track: Track, sunDir: THREE.Vector3, assets: SkiAssets):
       haze: { value: new THREE.Color(real_ ? CLEAR_AIR : SKY_HORIZON) },
       airy: { value: real_ ? 0.5 : 1 },
       half_: { value: R1 },
-      shift: { value: real_ ? new THREE.Vector2(BERNESE_AT[0], BERNESE_AT[1]).multiplyScalar(scale) : new THREE.Vector2() },
+      shift: { value: real_ ? new THREE.Vector2(place.at[0], place.at[1]).multiplyScalar(scale) : new THREE.Vector2() },
       sink: { value: real_ ? 0 : 25 },
       // slope (as cosine) that still holds snow, at the tree line and high up: the north faces above Wengen are bare rock
       holds: { value: real_ ? new THREE.Vector2(0.8, 0.7) : new THREE.Vector2(0.7, 0.54) },

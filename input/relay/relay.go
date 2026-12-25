@@ -1,5 +1,5 @@
-// The relay connects a phone (pad) with the game on a big screen. Each room has one screen and one pad; messages are
-// passed on unread. Nothing is stored: rooms live in memory and end with inactivity.
+// The relay connects phones (pads) with the game on a big screen. Each room has one screen and one pad, or up to
+// maxPads for party games; messages are passed on unread. Nothing is stored: rooms live in memory and end with inactivity.
 package main
 
 import (
@@ -10,7 +10,9 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"net/http"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -23,6 +25,7 @@ const (
 	closeNoRoom   = websocket.StatusCode(4404)
 	closeTaken    = websocket.StatusCode(4409)
 	closeReplaced = websocket.StatusCode(4410)
+	closeFull     = websocket.StatusCode(4403)
 	closeTooMuch  = websocket.StatusCode(4429)
 )
 
@@ -30,12 +33,14 @@ const (
 	codeChars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789" // 32 characters, without 0/O and 1/I
 	codeLen   = 4
 	maxBytes  = 1024 // one motion frame is about 150 bytes
+	maxPads   = 24
+	waiting   = 2 // motion frames kept per pad for a slow receiver
 )
 
 // Limits protect a small public instance; tests shorten the times.
 type Limits struct {
 	Rooms      int
-	PerSecond  int           // messages per connection
+	PerSecond  int           // messages per connection, a screen with many pads gets more
 	Idle       time.Duration // a room without messages ends
 	ScreenGone time.Duration // time for the screen to come back
 	Ping       time.Duration
@@ -46,18 +51,25 @@ var defaultLimits = Limits{Rooms: 200, PerSecond: 150, Idle: 30 * time.Minute, S
 type peer struct {
 	conn    *websocket.Conn
 	control chan []byte // never dropped: {"type":...}
-	frames  chan []byte // only the newest motion counts, old frames are dropped
+	wake    chan struct{}
+	mu      sync.Mutex
+	frames  map[int][][]byte // per pad only the newest motion counts, old frames are dropped
 }
 
 func newPeer(c *websocket.Conn) *peer {
-	return &peer{conn: c, control: make(chan []byte, 16), frames: make(chan []byte, 2)}
+	return &peer{conn: c, control: make(chan []byte, 64), wake: make(chan struct{}, 1), frames: map[int][][]byte{}}
 }
 
-func (p *peer) send(msg []byte) {
+func isControl(msg []byte) bool { return bytes.HasPrefix(msg, []byte(`{"type"`)) }
+
+func (p *peer) tell(v map[string]any) { p.send(message(v), 0, true) }
+
+// send queues a message from pad `from` (0 = the screen or the relay itself).
+func (p *peer) send(msg []byte, from int, control bool) {
 	if p == nil {
 		return
 	}
-	if bytes.HasPrefix(msg, []byte(`{"type"`)) {
+	if control {
 		select {
 		case p.control <- msg:
 		default:
@@ -65,17 +77,26 @@ func (p *peer) send(msg []byte) {
 		}
 		return
 	}
-	for {
-		select {
-		case p.frames <- msg:
-			return
-		default:
-		}
-		select {
-		case <-p.frames:
-		default:
-		}
+	p.mu.Lock()
+	q := append(p.frames[from], msg)
+	p.frames[from] = q[max(0, len(q)-waiting):]
+	p.mu.Unlock()
+	select {
+	case p.wake <- struct{}{}:
+	default:
 	}
+}
+
+// take returns the waiting motion of all pads.
+func (p *peer) take() [][]byte {
+	p.mu.Lock()
+	defer p.mu.Unlock()
+	var out [][]byte
+	for from, q := range p.frames {
+		out = append(out, q...)
+		delete(p.frames, from)
+	}
+	return out
 }
 
 func (p *peer) drop(code websocket.StatusCode, reason string) {
@@ -84,11 +105,55 @@ func (p *peer) drop(code websocket.StatusCode, reason string) {
 	}
 }
 
+// slot is the place of one phone. The key lets it come back to the same place after a lost connection.
+type slot struct {
+	peer *peer
+	key  string
+}
+
 type room struct {
-	code, key   string
-	screen, pad *peer
-	last        time.Time // last message or connection
-	left        time.Time // when the screen went away
+	code, key string
+	screen    *peer
+	many      bool // opened with ?max=: pads have numbers, messages carry them
+	pads      []slot
+	last      time.Time // last message or connection
+	left      time.Time // when the screen went away
+}
+
+// present lists the numbers (from 1) of the connected pads.
+func (rm *room) present() []int {
+	ids := []int{}
+	for i, s := range rm.pads {
+		if s.peer != nil {
+			ids = append(ids, i+1)
+		}
+	}
+	return ids
+}
+
+// place finds the pad's number: its old one with the right key, else one never used, else one that is free again.
+func (rm *room) place(id int, key string) int {
+	if id > 0 && id <= len(rm.pads) && key != "" && subtle.ConstantTimeCompare([]byte(rm.pads[id-1].key), []byte(key)) == 1 {
+		return id
+	}
+	free := 0
+	for i, s := range rm.pads {
+		if s.key == "" {
+			return i + 1
+		}
+		if s.peer == nil && free == 0 {
+			free = i + 1
+		}
+	}
+	return free
+}
+
+func (rm *room) notice(id int, on bool) {
+	v := map[string]any{"type": "pad", "on": on}
+	if rm.many {
+		v["id"] = id
+	}
+	rm.screen.tell(v)
 }
 
 // Relay is an http.Handler with /api/room (screen), /api/pad (phone) and /health.
@@ -119,6 +184,12 @@ func randomCode() string {
 	return string(b)
 }
 
+func secret() string {
+	b := make([]byte, 16)
+	_, _ = rand.Read(b)
+	return hex.EncodeToString(b)
+}
+
 func message(v map[string]any) []byte {
 	// "type" has to come first: peers and the relay recognise control messages by it
 	t, _ := json.Marshal(v["type"])
@@ -133,7 +204,7 @@ func message(v map[string]any) []byte {
 }
 
 // claim finds the screen's old room (code and key) or opens a new one.
-func (r *Relay) claim(code, key string, p *peer) *room {
+func (r *Relay) claim(code, key string, pads int, p *peer) *room {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	now := time.Now()
@@ -144,16 +215,57 @@ func (r *Relay) claim(code, key string, p *peer) *room {
 		}
 		for code = randomCode(); r.rooms[code] != nil; code = randomCode() {
 		}
-		b := make([]byte, 16)
-		_, _ = rand.Read(b)
-		rm = &room{code: code, key: hex.EncodeToString(b)}
+		rm = &room{code: code, key: secret(), many: pads > 0, pads: make([]slot, max(1, min(maxPads, pads)))}
 		r.rooms[code] = rm
 	}
 	rm.screen.drop(closeReplaced, "replaced")
 	rm.screen, rm.last = p, now
-	p.send(message(map[string]any{"type": "room", "code": rm.code, "key": rm.key, "pad": rm.pad != nil}))
-	rm.pad.send(message(map[string]any{"type": "screen", "on": true}))
+	hello := map[string]any{"type": "room", "code": rm.code, "key": rm.key, "pad": len(rm.present()) > 0}
+	if rm.many {
+		hello["pads"] = rm.present()
+	}
+	p.tell(hello)
+	rm.toPads(message(map[string]any{"type": "screen", "on": true}))
 	return rm
+}
+
+func (rm *room) toPads(msg []byte) {
+	for _, s := range rm.pads {
+		s.peer.send(msg, 0, true)
+	}
+}
+
+// fromScreen passes a message on. With many pads it names the receiver first: {"to":3,"type":...}, 0 = everybody.
+func (rm *room) fromScreen(msg []byte) {
+	if !rm.many {
+		rm.pads[0].peer.send(msg, 0, isControl(msg))
+		return
+	}
+	rest, ok := bytes.CutPrefix(msg, []byte(`{"to":`))
+	num, rest, found := bytes.Cut(rest, []byte(","))
+	id, err := strconv.Atoi(string(num))
+	if !ok || !found || err != nil || id < 0 || id > len(rm.pads) {
+		return
+	}
+	out := append([]byte("{"), rest...)
+	if id == 0 {
+		rm.toPads(out)
+		return
+	}
+	rm.pads[id-1].peer.send(out, 0, true)
+}
+
+// fromPad adds the pad's number at the end, where it wins over one the phone may have written itself.
+func (rm *room) fromPad(id int, msg []byte) {
+	control := isControl(msg)
+	if rm.many {
+		body, ok := bytes.CutSuffix(msg, []byte("}"))
+		if !ok || len(body) < 2 {
+			return
+		}
+		msg = fmt.Appendf(nil, `%s,"from":%d}`, body, id)
+	}
+	rm.screen.send(msg, id, control)
 }
 
 func (r *Relay) serveScreen(w http.ResponseWriter, req *http.Request) {
@@ -163,17 +275,18 @@ func (r *Relay) serveScreen(w http.ResponseWriter, req *http.Request) {
 	}
 	p := newPeer(c)
 	q := req.URL.Query()
-	rm := r.claim(strings.ToUpper(q.Get("code")), q.Get("key"), p)
+	pads, _ := strconv.Atoi(q.Get("max"))
+	rm := r.claim(strings.ToUpper(q.Get("code")), q.Get("key"), pads, p)
 	if rm == nil {
 		_ = c.Close(websocket.StatusTryAgainLater, "full")
 		return
 	}
-	r.pump(req.Context(), rm, p, func() *peer { return rm.pad })
+	r.pump(req.Context(), rm, p, r.lim.PerSecond*(1+len(rm.pads)/8), rm.fromScreen)
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	if rm.screen == p {
 		rm.screen, rm.left = nil, time.Now()
-		rm.pad.send(message(map[string]any{"type": "screen", "on": false}))
+		rm.toPads(message(map[string]any{"type": "screen", "on": false}))
 	}
 }
 
@@ -191,23 +304,36 @@ func (r *Relay) servePad(w http.ResponseWriter, req *http.Request) {
 		_ = c.Close(closeNoRoom, "no room")
 		return
 	}
-	if rm.pad != nil && q.Get("take") != "1" {
+	id, greeting := 1, map[string]any{"type": "screen", "on": rm.screen != nil}
+	if rm.many {
+		num, _ := strconv.Atoi(q.Get("id"))
+		if id = rm.place(num, q.Get("pad")); id == 0 {
+			r.mu.Unlock()
+			_ = c.Close(closeFull, "full")
+			return
+		}
+		if rm.pads[id-1].key == "" || q.Get("pad") != rm.pads[id-1].key {
+			rm.pads[id-1].key = secret()
+		}
+		greeting["id"], greeting["key"] = id, rm.pads[id-1].key
+	} else if rm.pads[0].peer != nil && q.Get("take") != "1" {
 		r.mu.Unlock()
 		_ = c.Close(closeTaken, "taken")
 		return
 	}
-	rm.pad.drop(closeReplaced, "replaced")
-	rm.pad, rm.last = p, time.Now()
-	p.send(message(map[string]any{"type": "screen", "on": rm.screen != nil}))
-	rm.screen.send(message(map[string]any{"type": "pad", "on": true}))
+	place := &rm.pads[id-1]
+	place.peer.drop(closeReplaced, "replaced")
+	place.peer, rm.last = p, time.Now()
+	p.tell(greeting)
+	rm.notice(id, true)
 	r.mu.Unlock()
 
-	r.pump(req.Context(), rm, p, func() *peer { return rm.screen })
+	r.pump(req.Context(), rm, p, r.lim.PerSecond, func(msg []byte) { rm.fromPad(id, msg) })
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	if rm.pad == p {
-		rm.pad = nil
-		rm.screen.send(message(map[string]any{"type": "pad", "on": false}))
+	if place.peer == p {
+		place.peer = nil
+		rm.notice(id, false)
 	}
 }
 
@@ -220,8 +346,8 @@ func (r *Relay) accept(w http.ResponseWriter, req *http.Request) (*websocket.Con
 	return c, nil
 }
 
-// pump passes messages from p to other() until p is gone.
-func (r *Relay) pump(ctx context.Context, rm *room, p *peer, other func() *peer) {
+// pump hands the messages of p to pass until p is gone.
+func (r *Relay) pump(ctx context.Context, rm *room, p *peer, perSecond int, pass func([]byte)) {
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
 	defer func() { _ = p.conn.CloseNow() }()
@@ -241,7 +367,7 @@ func (r *Relay) pump(ctx context.Context, rm *room, p *peer, other func() *peer)
 		if now.Sub(window) >= time.Second {
 			window, count = now, 0
 		}
-		if count++; count > r.lim.PerSecond {
+		if count++; count > perSecond {
 			_ = p.conn.Close(closeTooMuch, "too many messages")
 			return
 		}
@@ -250,7 +376,7 @@ func (r *Relay) pump(ctx context.Context, rm *room, p *peer, other func() *peer)
 		}
 		r.mu.Lock()
 		rm.last = now
-		other().send(msg)
+		pass(msg)
 		r.mu.Unlock()
 	}
 }
@@ -274,8 +400,12 @@ func (p *peer) write(ctx context.Context, ping time.Duration) error {
 				return ctx.Err()
 			case m := <-p.control:
 				err = put(m)
-			case m := <-p.frames:
-				err = put(m)
+			case <-p.wake:
+				for _, m := range p.take() {
+					if err = put(m); err != nil {
+						break
+					}
+				}
 			case <-tick.C: // finds phones that vanished without a goodbye
 				pctx, cancel := context.WithTimeout(ctx, ping/2)
 				err = p.conn.Ping(pctx)
@@ -295,7 +425,9 @@ func (r *Relay) Sweep(now time.Time) {
 	for code, rm := range r.rooms {
 		if now.Sub(rm.last) > r.lim.Idle || (rm.screen == nil && now.Sub(rm.left) > r.lim.ScreenGone) {
 			rm.screen.drop(closeNoRoom, "expired")
-			rm.pad.drop(closeNoRoom, "expired")
+			for _, s := range rm.pads {
+				s.peer.drop(closeNoRoom, "expired")
+			}
 			delete(r.rooms, code)
 		}
 	}

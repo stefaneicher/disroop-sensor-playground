@@ -1,14 +1,14 @@
 /** Menu entry "Mit dem Handy steuern" with QR code, for every game with a #menu. Stays hidden without a relay. */
 import { isNative, type MotionLink } from './link.ts';
 import { qrSvg } from './qr.ts';
-import { loadRelay, PhoneRoom, type RoomEvents } from './room.ts';
+import { loadRelay, PhoneRoom, type PadGame, type RoomEvents } from './room.ts';
 import { TOUCH } from './touch.ts';
 
 export interface PhoneUi {
   readonly room: PhoneRoom | null;
 }
 
-export async function phoneMenu(root: URL, link: MotionLink, on: Pick<RoomEvents, 'calibrate' | 'tap'>, how: string): Promise<PhoneUi> {
+export async function phoneMenu(root: URL, link: MotionLink, game: PadGame, on: Pick<RoomEvents, 'calibrate' | 'tap'>, how: string): Promise<PhoneUi> {
   const ui: { room: PhoneRoom | null } = { room: null };
   if (isNative() || TOUCH) return ui; // the phone itself is no big screen
   const config = await loadRelay(root);
@@ -52,7 +52,7 @@ export async function phoneMenu(root: URL, link: MotionLink, on: Pick<RoomEvents
       },
       tap: on.tap,
       change,
-    });
+    }, game);
     if (ui.room.ended) ui.room.open();
     link.phone = ui.room;
     change();

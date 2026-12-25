@@ -1,6 +1,7 @@
 /** Photo textures and real mountain relief (games/ski/static/assets, sources in games/ski/README.md). Loaded once before the first course is built. */
 import * as THREE from 'three';
 import { LAUBERHORN_BASE } from './lauberhorn-line.ts';
+import { STREIF_BASE } from './streif-line.ts';
 import { Terrain, type Landmarks } from './terrain.ts';
 
 /** Real terrain around the course: SIZE × SIZE samples, north up, centred on the race hill. */
@@ -22,7 +23,7 @@ export interface SkiAssets {
   trees: THREE.Texture;
   relief: Record<'bernese' | 'kaiser', Relief>;
   /** Real ground of the courses that have one. */
-  terrain: { lauberhorn: Terrain };
+  terrain: Record<'lauberhorn' | 'streif', Terrain>;
 }
 
 const file = (name: string): string => new URL(`assets/${name}`, document.baseURI).href;
@@ -38,9 +39,9 @@ async function pixels(src: string): Promise<Uint8ClampedArray> {
   return g.getImageData(0, 0, c.width, c.height).data;
 }
 
-async function lauberhorn(): Promise<Terrain> {
-  const [px, marks] = await Promise.all([pixels(file('terrain-lauberhorn.png')), fetch(file('lauberhorn.json')).then((r) => r.json() as Promise<Landmarks>)]);
-  return new Terrain(px, LAUBERHORN_BASE, marks);
+async function ground(id: string, base: number): Promise<Terrain> {
+  const [px, marks] = await Promise.all([pixels(file(`terrain-${id}.png`)), fetch(file(`${id}.json`)).then((r) => r.json() as Promise<Landmarks>)]);
+  return new Terrain(px, base, marks);
 }
 
 async function relief(name: string, half: number): Promise<Relief> {
@@ -59,12 +60,12 @@ export async function loadAssets(maxAniso: number): Promise<SkiAssets> {
     t.anisotropy = Math.min(8, maxAniso);
     return t;
   };
-  const [sky, snowN, rock, rockN, trees, bernese, kaiser, ground] = await Promise.all([
+  const [sky, snowN, rock, rockN, trees, bernese, kaiser, lauberhorn, streif] = await Promise.all([
     photo('sky', true), photo('snow-n', false), photo('rock', true), photo('rock-n', false), photo('trees', true, false),
-    relief('relief-bernese', 14000), relief('relief-kaiser', 19000), lauberhorn(),
+    relief('relief-bernese', 14000), relief('relief-kaiser', 19000), ground('lauberhorn', LAUBERHORN_BASE), ground('streif', STREIF_BASE),
   ]);
   sky.wrapT = THREE.ClampToEdgeWrapping;
   sky.generateMipmaps = false; // the seam at the back of the panorama would show as a line
   sky.minFilter = THREE.LinearFilter;
-  return { sky, snowN, rock, rockN, trees, relief: { bernese, kaiser }, terrain: { lauberhorn: ground } };
+  return { sky, snowN, rock, rockN, trees, relief: { bernese, kaiser }, terrain: { lauberhorn, streif } };
 }

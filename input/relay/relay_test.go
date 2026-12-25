@@ -202,16 +202,75 @@ func TestForeignPagesAreRefused(t *testing.T) {
 	}
 }
 
-func TestSlowScreenGetsTheNewestFrame(t *testing.T) {
+func TestSlowScreenGetsTheNewestFrameOfEveryPad(t *testing.T) {
 	p := newPeer(nil)
 	for i := range 50 {
-		p.send(fmt.Appendf(nil, `{"t":%d}`, i))
+		for pad := range 20 {
+			p.send(fmt.Appendf(nil, `{"t":%d}`, i), pad+1, false)
+		}
 	}
-	if n := len(p.frames); n != 2 {
-		t.Fatalf("%d frames waiting", n)
+	got := p.take()
+	if len(got) != 20*waiting || string(got[1]) != `{"t":49}` || len(p.take()) != 0 {
+		t.Fatalf("%d frames, second %s", len(got), got[1])
 	}
-	<-p.frames
-	if got := string(<-p.frames); got != `{"t":49}` {
-		t.Fatalf("newest frame %s", got)
+}
+
+func TestTwentyPadsInOneRoom(t *testing.T) {
+	_, base := start(t, nil)
+	s := dial(t, base+"/api/room?max=20")
+	room := read(t, s)
+	code, _ := room["code"].(string)
+	var pads [20]*websocket.Conn
+	var keys [20]string
+	for i := range pads {
+		pads[i] = dial(t, base+"/api/pad?code="+code)
+		m := read(t, pads[i])
+		if m["id"] != float64(i+1) {
+			t.Fatalf("pad %d greeted with %v", i+1, m)
+		}
+		keys[i], _ = m["key"].(string)
+		if m := read(t, s); m["type"] != "pad" || m["on"] != true || m["id"] != float64(i+1) {
+			t.Fatalf("notice %v", m)
+		}
+	}
+	closed(t, dial(t, base+"/api/pad?code="+code), closeFull)
+
+	seen := map[any]bool{}
+	for _, p := range pads {
+		write(t, p, `{"s":0.5,"from":99}`) // a wrong number is corrected
+	}
+	for range pads {
+		m := read(t, s)
+		seen[m["from"]] = m["s"] == 0.5
+	}
+	if len(seen) != 20 || !seen[1.0] || !seen[20.0] {
+		t.Fatalf("senders %v", seen)
+	}
+
+	write(t, s, `{"to":7,"type":"buzz","ms":60}`)
+	if m := read(t, pads[6]); m["type"] != "buzz" || m["to"] != nil {
+		t.Fatalf("pad 7 got %v", m)
+	}
+	write(t, s, `{"to":0,"type":"go"}`)
+	for i, p := range pads {
+		if m := read(t, p); m["type"] != "go" {
+			t.Fatalf("pad %d got %v", i+1, m)
+		}
+	}
+
+	// a lost phone comes back to its place, a stranger gets the free one with a new key
+	_ = pads[4].Close(websocket.StatusNormalClosure, "")
+	if m := read(t, s); m["on"] != false || m["id"] != 5.0 {
+		t.Fatalf("goodbye %v", m)
+	}
+	back := dial(t, base+"/api/pad?code="+code+"&id=5&pad="+keys[4])
+	if m := read(t, back); m["id"] != 5.0 || m["key"] != keys[4] {
+		t.Fatalf("return %v", m)
+	}
+	read(t, s)
+	_ = back.Close(websocket.StatusNormalClosure, "")
+	read(t, s)
+	if m := read(t, dial(t, base+"/api/pad?code="+code+"&id=5&pad=wrong")); m["id"] != 5.0 || m["key"] == keys[4] {
+		t.Fatalf("stranger %v", m)
 	}
 }

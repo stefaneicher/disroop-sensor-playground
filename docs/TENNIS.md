@@ -39,6 +39,15 @@ Nützliche URL-Parameter: `?demo=1` (Autopilot spielt), `?cam=first|tv`, `?diff=
 | Schlägerfläche geöffnet (Roll ≥ 28° gegenüber Kalibrierung) | Slice (Rückwärtsdrall, flacher und langsamer) |
 | Timing: früh / genau / spät | cross / Mitte / longline (Vorhand früh = links); ganz am Rand des Fensters geht's seitlich ins Aus |
 
+### Handy als Schläger
+
+Im Menü «Mit dem Handy steuern» wählen und den QR-Code scannen (läuft über das [Relay](../input/relay/README.md)).
+Das Handy hochkant wie einen Schlägergriff halten, Oberkante zum Bildschirm: schwingen schlägt, kippen läuft, tippen startet und wirft den Ball hoch.
+«Neutral stellen» kalibriert. Ohne Bewegungssensor schlägt ein Tipp in die Mitte. Bisher nur mit simuliertem Handy getestet.
+
+**Testmodus** (im Menü): Der Spieler auf dem Platz folgt dem Controller live. Die Anzeige nennt Neigung, erkannten Schlag und Tempo, unmögliche
+Drehungen werden rot.
+
 ### Tastatur und Maus (ohne Thingy)
 
 | Taste | Funktion |

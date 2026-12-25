@@ -12,7 +12,7 @@ Alles zwischen Controller und Spiel. Reines TypeScript ohne three.js, wird von j
 | `phone.ts` | Rechnet Handysensoren in `MotionFrame` um (auch Querformat und iOS) |
 | `pad.ts`, `pad/` | Handy-Seite: Sensoren oder Touch lesen, an das Relay senden |
 | `room.ts`, `phoneui.ts`, `qr.ts` | Bildschirm-Seite: Raum öffnen, Menü mit QR-Code, Latenz messen |
-| [`relay/`](relay/README.md) | Go-Programm, das Handy und Bildschirm verbindet. Noch nicht gehostet |
+| [`relay/`](relay/README.md) | Go-Programm, das Handy und Bildschirm verbindet. Läuft bei Google Cloud Run |
 | `touch.ts` | Erkennt Handys und Tablets, damit die Spiele Touch-Hinweise zeigen |
 | `controller.ts` | Setzt alles zusammen: Frames hinein, Neigung, Schwung und Taster heraus |
 

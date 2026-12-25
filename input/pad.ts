@@ -1,12 +1,24 @@
 /** Pad page: the phone as controller. Reads the motion sensors (or touch) and sends MotionFrames to the relay. */
 import type { MotionFrame } from './motion.ts';
 import { phoneFrame, touchFrame, type PhoneReading } from './phone.ts';
-import { loadRelay, type RelayConfig } from './room.ts';
+import { loadRelay, type PadGame, type RelayConfig } from './room.ts';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string): T => document.getElementById(id) as T;
 const HOLD_MS = 220; // shorter = tap (start, jump), longer = tuck
 const FRAME_MS = 15; // at most ~60 frames a second
 
+/** What the player does with the phone in each game. */
+const GAMES: Record<PadGame, { hold: string; big: string; small: string; tilt: string; noSensor: string; lock: 'landscape' | 'portrait' }> = {
+  ski: {
+    hold: 'Halte das Handy quer, wie einen Lenker.', big: 'Halten = Hocke', small: 'Kurz tippen = Start und Sprung',
+    tilt: 'Kippen = lenken · nach vorne neigen = Hocke', noSensor: 'Ohne Bewegungssensor: links und rechts drücken zum Lenken.', lock: 'landscape',
+  },
+  tennis: {
+    hold: 'Halte das Handy hochkant wie einen Schlägergriff, die Oberkante zeigt zum Bildschirm. Halte es gut fest.', big: 'Schwingen = Schlag', small: 'Tippen = Start und Ball hochwerfen',
+    tilt: 'Kippen = laufen', noSensor: 'Ohne Bewegungssensor: Mitte tippen schlägt, links und rechts drücken läuft.', lock: 'portrait',
+  },
+};
+let game: PadGame = 'ski';
 let config: RelayConfig | null = null;
 let ws: WebSocket | null = null;
 let playing = false;
@@ -30,6 +42,23 @@ function say(text: string, bad = false): void {
   $('state').classList.toggle('bad', bad);
 }
 
+function setGame(name: string | undefined): void {
+  if (name && Object.hasOwn(GAMES, name)) game = name as PadGame;
+  const g = GAMES[game];
+  $('hold').textContent = g.hold;
+  $('big').textContent = g.big;
+  $('small').textContent = g.small;
+  $('tilt').textContent = g.tilt;
+  document.body.dataset.game = game;
+}
+
+/** Only works in full screen; iPhones never do it. */
+async function lock(): Promise<void> {
+  try {
+    await (screen.orientation as { lock?: (o: string) => Promise<void> }).lock?.(GAMES[game].lock);
+  } catch { /* turn it by hand */ }
+}
+
 function send(m: object): void {
   if (ws?.readyState === WebSocket.OPEN) ws.send(JSON.stringify(m));
 }
@@ -48,6 +77,7 @@ function push(f: MotionFrame): void {
 // ---- sensors ----------------------------------------------------------------------
 
 function angleNow(): number {
+  if (game === 'tennis') return 0; // the axes belong to the phone itself, however the page is turned
   return screen.orientation?.angle ?? ((window as { orientation?: number }).orientation ?? 0);
 }
 
@@ -103,7 +133,7 @@ function connect(): void {
   const mine = new WebSocket(`${config.url}/api/pad?code=${encodeURIComponent(code())}${take ? '&take=1' : ''}`);
   ws = mine;
   mine.onmessage = (e) => {
-    let m: { type?: string; on?: boolean; n?: number; ms?: number };
+    let m: { type?: string; on?: boolean; n?: number; ms?: number; game?: string };
     try {
       m = JSON.parse(String(e.data)) as typeof m;
     } catch {
@@ -111,7 +141,12 @@ function connect(): void {
     }
     if (m.type === 'ping') send({ type: 'pong', n: m.n });
     else if (m.type === 'buzz') navigator.vibrate?.(Math.min(400, Number(m.ms) || 0));
-    else if (m.type === 'screen') {
+    else if (m.type === 'game') {
+      if (m.game === game) return;
+      setGame(m.game);
+      void lock();
+      screenAngle = angleNow();
+    } else if (m.type === 'screen') {
       screenOn = m.on === true;
       retry = 500;
       take = true; // from now on a reconnect of this phone may replace its own old connection
@@ -176,11 +211,11 @@ async function start(): Promise<void> {
   $('start').textContent = 'Los geht’s';
   const ok = await allowSensors(); // first: iOS accepts the question only right after the tap
   document.body.classList.toggle('touch', !sensors);
-  $('mode').textContent = ok ? '' : 'Ohne Bewegungssensor: links und rechts drücken zum Lenken.';
+  $('mode').textContent = ok ? '' : GAMES[game].noSensor;
   try {
     await document.documentElement.requestFullscreen?.();
-    await (screen.orientation as { lock?: (o: string) => Promise<void> }).lock?.('landscape');
-  } catch { /* iPhone: turn it by hand */ }
+  } catch { /* iPhone */ }
+  await lock();
   void keepAwake();
   screenAngle = angleNow();
   playing = fresh = true;
@@ -213,15 +248,20 @@ for (const type of ['pointerup', 'pointercancel'] as const) {
   field.addEventListener(type, (e) => {
     if (finger?.id !== e.pointerId) return;
     const middle = sensors || Math.abs(finger.x / window.innerWidth - 0.5) < 1 / 6;
-    if (type === 'pointerup' && middle && !holding()) send({ type: 'tap' });
+    if (type === 'pointerup' && middle && !holding()) send({ type: 'tap', touch: !sensors });
     finger = null;
     field.classList.remove('down');
   });
 }
 $('start').addEventListener('click', () => void start());
 $('neutral').addEventListener('click', calibrate);
-$<HTMLInputElement>('code').value = location.hash.slice(1, 5).toUpperCase();
-window.addEventListener('hashchange', () => { $<HTMLInputElement>('code').value = location.hash.slice(1, 5).toUpperCase(); });
+/** Address from the QR code: #K7Q2-tennis */
+function readHash(): void {
+  $<HTMLInputElement>('code').value = location.hash.slice(1, 5).toUpperCase();
+  setGame(location.hash.slice(6));
+}
+readHash();
+window.addEventListener('hashchange', readHash);
 
 config = await loadRelay(new URL('../', location.href));
 if (!config) {

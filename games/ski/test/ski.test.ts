@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { COURSES, LAUBERHORN } from '../src/courses.ts';
+import { COURSES } from '../src/courses.ts';
 import { LAUBERHORN_BASE } from '../src/lauberhorn-line.ts';
+import { STREIF_BASE } from '../src/streif-line.ts';
 import { Track } from '../src/track.ts';
 import { autopilot, startSkier, stepSkier, type World } from '../src/physics.ts';
 
@@ -40,22 +41,27 @@ for (const def of COURSES) {
   });
 }
 
-test('lauberhorn: key sections lie at their real altitude on the surveyed line', () => {
-  const t = new Track(COURSES[0]!);
+const PLACES = [
+  [['Start Lauberhornschulter', 0, 2315], ['Russisprung', 0.3, 2180], ['Panoramakurve', 0, 2000], ['Hundschopf', 0.3, 1975], ['Minsch-Kante', 0.6, 1915], ['Canadian Corner', 0.35, 1890], ['Alpweg', 0.2, 1860], ['Wasserstation (Tunnel)', 0.5, 1770], ['Hanneggschuss', 0.07, 1590]],
+  // start and finish are published, the Seidlalm stands at 1250 m on the map
+  [['Startschuss', 0, 1665], ['Seidlalmsprung', 0.48, 1245], ['Auslauf', 0, 805]],
+] as const;
+for (const [n, base] of [LAUBERHORN_BASE, STREIF_BASE].entries()) test(`${COURSES[n]!.id}: key sections lie at their real altitude on the surveyed line`, () => {
+  const t = new Track(COURSES[n]!);
   const alt = (name: string, at: number): number => {
     const k = t.def.sections.findIndex((s) => s.name === name);
-    return t.sampleAt(t.starts[k]! + at * t.def.sections[k]!.length).y + LAUBERHORN_BASE;
+    return t.sampleAt(t.starts[k]! + at * t.def.sections[k]!.length).y + base;
   };
-  for (const [name, at, real] of [['Start Lauberhornschulter', 0, 2315], ['Russisprung', 0.3, 2180], ['Panoramakurve', 0, 2000], ['Hundschopf', 0.3, 1975], ['Minsch-Kante', 0.6, 1915], ['Canadian Corner', 0.35, 1890], ['Alpweg', 0.2, 1860], ['Wasserstation (Tunnel)', 0.5, 1770], ['Hanneggschuss', 0.07, 1590]] as const) {
+  for (const [name, at, real] of PLACES[n]!) {
     assert.ok(Math.abs(alt(name, at) - real) < 14, `${name}: ${alt(name, at).toFixed(0)} statt ${real} m`);
   }
   const zu = t.samples.filter((p) => Math.abs(p.curv) > 1 / 30);
   assert.equal(zu.length, 0, 'no bend tighter than 30 m');
 });
 
-test('lauberhorn: the piste is groomed – never uphill, only long rolls away from the jumps', () => {
-  const track = new Track(LAUBERHORN);
-  const jumps = LAUBERHORN.sections.flatMap((s, k) => (s.jump ? [track.starts[k]! + s.jump.at * s.length] : []));
+for (const def of COURSES) test(`${def.id}: the piste is groomed – never uphill, only long rolls away from the jumps`, () => {
+  const track = new Track(def);
+  const jumps = def.sections.flatMap((s, k) => (s.jump ? [track.starts[k]! + s.jump.at * s.length] : []));
   for (let s = 20; s < track.finish; s += 4) {
     const bend = Math.abs(track.sampleAt(s + 6).grad - track.sampleAt(s - 6).grad) / 12;
     assert.ok(track.sampleAt(s).grad > 0, `uphill at ${s} m`);

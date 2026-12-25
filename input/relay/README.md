@@ -1,8 +1,8 @@
 # Relay für «Handy als Controller»
 
-Kleines Go-Programm, das die Bewegung vom Handy an das Spiel auf dem grossen Bildschirm weiterreicht. Es speichert nichts,
-Räume gibt es nur im Arbeitsspeicher. **Noch nirgends gehostet:** `input/pad/relay.json` enthält eine leere Adresse, deshalb
-fehlt der Menüpunkt «Mit dem Handy steuern» auf GitHub Pages und in der Bridge.
+Kleines Go-Programm, das die Bewegung vom Handy (oder von bis zu 24 Handys) an das Spiel auf dem grossen Bildschirm weiterreicht. Es speichert nichts,
+Räume gibt es nur im Arbeitsspeicher. **Läuft seit 2026-12-25 bei Google Cloud Run in Zürich**, die Adresse steht in `input/pad/relay.json`
+(leere Adresse = kein Menüpunkt «Mit dem Handy steuern»).
 
 ```
 ./project relay serve   # Spiele + Relay auf http://localhost:8070/tennis/static/ski/
@@ -22,17 +22,22 @@ Hosting: Google Cloud Run, Region Zürich.
    ```
 3. Die ausgegebene Adresse mit `wss://` statt `https://` in `input/pad/relay.json` eintragen.
 
+Aktualisieren nach einer Änderung am Relay: in der Cloud Shell `git pull` und das Skript noch einmal starten. Adresse und Budget bleiben.
+
 Ein echtes Handy kann `localhost` nicht nutzen: Browser geben Bewegungssensoren nur über HTTPS frei.
 
 | Adresse | Wer | Zweck |
 |---|---|---|
-| `/api/room` | Bildschirm | öffnet einen Raum, Antwort `{"type":"room","code","key","pad"}`; mit `?code=&key=` zurück in den eigenen Raum |
-| `/api/pad?code=K7Q2` | Handy | tritt bei; `&take=1` löst ein anderes Handy ab |
+| `/api/room` | Bildschirm | öffnet einen Raum, Antwort `{"type":"room","code","key","pad"}`; mit `?code=&key=` zurück in den eigenen Raum; `?max=20` öffnet einen Raum für viele Handys |
+| `/api/pad?code=K7Q2` | Handy | tritt bei; `&take=1` löst ein anderes Handy ab; mit vielen Handys bringt `&id=3&pad=<key>` nach einem Abbruch den eigenen Platz zurück |
 | `/health` | Hosting | `ok` |
 
 - Bewegung läuft als `MotionFrame` ([protocol.md](../../docs/protocol.md)). Staut sich etwas, zählt nur das Neueste.
-- Weitere Nachrichten: `tap`, `calibrate`, `buzz` (Vibration), `ping`/`pong` (Latenz), `pad`/`screen` (Gegenseite da oder weg).
-- Schluss-Codes: 4404 kein Raum, 4409 besetzt, 4410 abgelöst, 4429 zu viele Nachrichten.
-- Grenzen: 1 Bildschirm und 1 Handy pro Raum, 200 Räume, 150 Nachrichten/s, 1 KB pro Nachricht, Ende nach 30 min ohne Nachricht
-  oder 2 min ohne Bildschirm. Fremde Webseiten werden abgelehnt (`ORIGINS`, Standard `stefaneicher.github.io`).
+- Raum für viele Handys: Jedes bekommt eine Nummer (`{"type":"screen","on","id","key"}`). Seine Nachrichten kommen mit `"from":3` beim Bildschirm an, der Bildschirm schreibt mit `{"to":3,"type":…}` zurück, `0` heisst an alle. Bei Stau zählt pro Handy nur das Neueste.
+- Weitere Nachrichten: `game` (welches Spiel, bestimmt Haltung und Texte auf dem Handy), `tap`, `calibrate`, `buzz` (Vibration), `ping`/`pong` (Latenz), `pad`/`screen` (Gegenseite da oder weg).
+- Schluss-Codes: 4404 kein Raum, 4403 alle Plätze belegt, 4409 besetzt, 4410 abgelöst, 4429 zu viele Nachrichten.
+- Grenzen: 1 Bildschirm und 1 Handy pro Raum (mit `max` bis 24), 200 Räume, 150 Nachrichten/s, 1 KB pro Nachricht, Ende nach 30 min ohne Nachricht
+  oder 2 min ohne Bildschirm. Fremde Webseiten werden abgelehnt (`ORIGINS`, Standard `stefaneicher.github.io` und der eigene Rechner für die Bridge).
+- Der Dienst ist absichtlich ohne Anmeldung erreichbar, sonst müsste sich jedes Handy anmelden. Schutz im Raum: ein zufälliger Code zum Beitreten, dazu ein
+  geheimer Schlüssel für die Rückkehr. Die Herkunftsprüfung hält fremde Webseiten ab, keine eigenen Programme; Raumzahl und eine einzige Instanz begrenzen die Kosten.
 - Es darf nur **eine** Instanz laufen, weil die Räume im Arbeitsspeicher liegen.

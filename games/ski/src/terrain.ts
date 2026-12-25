@@ -13,7 +13,7 @@ export interface Landmarks {
   /** x, z, width, depth, angle. */
   houses: [number, number, number, number, number][];
   rails: [number, number][][];
-  lifts: { name: string; line: [number, number][] }[];
+  lifts: { name: string; line: [number, number][]; cabins?: boolean }[];
 }
 
 const smooth = (a: number, b: number, v: number): number => {

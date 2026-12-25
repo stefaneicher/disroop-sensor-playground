@@ -151,7 +151,7 @@ export class World {
   constructor(track: Track, assets: SkiAssets, env: THREE.Texture) {
     this.track = track;
     this.assets = assets;
-    this.real = track.def.line ? assets.terrain.lauberhorn : null;
+    this.real = track.def.line ? assets.terrain[track.def.id] : null;
     this.fogEnd = this.real ? FOG_END_REAL : FOG_END;
     const sc = this.scene;
     const air = this.real ? CLEAR_AIR : FOG;
@@ -388,9 +388,9 @@ export class World {
     this.buildHillCrowd(t);
     const k = this.track.def.sections.findIndex((s) => s.props?.some((p) => p.kind === 'tunnel'));
     const under = k < 0 ? null : this.track.sampleAt(this.track.starts[k]! + 0.4 * this.track.def.sections[k]!.length);
-    const { bed, line } = railway(t, this.track, under && { x: under.x, z: under.z, y: under.y + 7.35 });
-    this.cullable(bed);
-    if (line.length > 1) {
+    if (t.landmarks.rails.length) {
+      const { bed, line } = railway(t, this.track, under && { x: under.x, z: under.z, y: under.y + 7.35 });
+      this.cullable(bed);
       for (const phase of [0.3, 0.72]) {
         const mesh = this.trainCars();
         this.scene.add(mesh);
@@ -407,7 +407,7 @@ export class World {
         return new THREE.Vector3(x, t.height(x, z), z);
       });
       if (feet[0]!.y > feet[n]!.y) feet.reverse();
-      this.addLift(feet, Math.atan2(b[0] - a[0], b[1] - a[1]), Math.round(len / 22), 4 / (2 * len));
+      this.addLift(feet, Math.atan2(b[0] - a[0], b[1] - a[1]), Math.round(len / (l.cabins ? 60 : 22)), 4 / (2 * len), l.cabins ? CABIN : CHAIR);
     }
   }
 
@@ -792,7 +792,7 @@ export class World {
     // flags and an advertising board along the net
     const flagPole = new THREE.CylinderGeometry(0.04, 0.04, 5, 5).translate(0, 2.5, 0);
     const swiss = this.track.def.id === 'lauberhorn';
-    const flagTex = textCanvas(swiss ? '✚' : 'A', 96, 64, swiss ? '#d52b1e' : '#d62828', '#fff', swiss ? 52 : 44);
+    const flagTex = swiss ? textCanvas('✚', 96, 64, '#d52b1e', '#fff', 52) : austria();
     for (let i = 0; i < 4; i++) {
       const s = s0 - span / 2 + (i + 0.5) * (span / 4);
       const p = tr.sampleAt(Math.max(0, Math.min(tr.length - 2, s)));
@@ -935,7 +935,7 @@ export class World {
   }
 
   /** Pylons at `feet` (lower station first), cable and `n` moving chairs. `yaw`: direction of the line. */
-  private addLift(feet: THREE.Vector3[], yaw: number, n: number, speed: number): void {
+  private addLift(feet: THREE.Vector3[], yaw: number, n: number, speed: number, seat = CHAIR): void {
     const steel = mat(0x8b95a1, 0.5);
     const H = 11;
     const up = new THREE.Vector3(0, 1, 0);
@@ -957,7 +957,7 @@ export class World {
       this.scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(cable.map((c) => c.clone().add(off))), new THREE.LineBasicMaterial({ color: 0x23282f })));
     }
     // chairs travel up on one side and down on the other
-    const chairs = new THREE.InstancedMesh(CHAIR, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0.2 }), n);
+    const chairs = new THREE.InstancedMesh(seat, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0.2 }), n);
     chairs.castShadow = true;
     chairs.frustumCulled = false;
     this.scene.add(chairs);
@@ -1259,6 +1259,23 @@ const CHAIR = (() => {
   ];
   return mergeColoured(parts).translate(0, 1.6, 0);
 })();
+
+function austria(): THREE.CanvasTexture {
+  const [c, g] = canvas(96, 64);
+  g.fillStyle = '#d62828';
+  g.fillRect(0, 0, 96, 64);
+  g.fillStyle = '#fff';
+  g.fillRect(0, 21, 96, 22);
+  return tex(c);
+}
+
+/** Red gondola cabin with a dark window band. */
+const CABIN = mergeColoured([
+  [new THREE.CylinderGeometry(0.05, 0.05, 1.3, 6).translate(0, -0.65, 0), 0x9aa3ad],
+  [new THREE.BoxGeometry(2, 0.7, 2.2).translate(0, -3.1, 0), 0xc8141e],
+  [new THREE.BoxGeometry(1.96, 0.95, 2.16).translate(0, -2.3, 0), 0x1a2430],
+  [new THREE.BoxGeometry(2, 0.35, 2.2).translate(0, -1.6, 0), 0xc8141e],
+]).translate(0, 1.6, 0);
 
 /** Spectator geometry for two instanced meshes: 'jacket' (white, tinted per instance) and 'rest' (vertex coloured). */
 const SPECTATOR = (() => {
