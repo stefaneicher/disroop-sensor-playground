@@ -30,8 +30,8 @@
 #thingy-header .full.on{color:#a3e635}
 body.has-thingy-header #stage{top:var(--hdr-h)}
 @media (max-width:1100px){#thingy-header .name,#thingy-header .badge.cam,#thingy-header .tomenu span{display:none}}
-/* schmales Fenster: während des Spiels zählt der Spielstand, die Navigation steht im Menü */
-@media (max-width:1000px){#thingy-header.playing nav{display:none}}
+/* Navigation und Spielstand haben erst ab 1400 px nebeneinander Platz: im Menü die Navigation, im Spiel der Spielstand */
+@media (max-width:1400px){#thingy-header.playing nav,#thingy-header:not(.playing) .mid{display:none}#thingy-header:not(.playing) .st{grid-column:3}}
 /* auf dem Handy ist kein Platz dafür, dort schaltet Start selbst um */
 @media (max-width:760px),(orientation:landscape) and (max-height:520px){#thingy-header .full{display:none}}
 /* Handy: im Menü die Navigation, während des Spiels an derselben Stelle der Spielstand */

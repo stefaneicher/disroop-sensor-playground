@@ -60,3 +60,25 @@ button { min-height: 44px; }
   #menu .card { padding: 14px 28px; gap: 7px; }
   #menu .card > img { display: none; }
 }
+
+/* stand: people join at the edges while the show run or a result is in the middle */
+#stand { position: absolute; inset: 0; display: flex; justify-content: space-between; pointer-events: none; }
+body.stand:not([data-mode="menu"]):not([data-mode="done"]) #stand { display: none; }
+#stand section { width: min(380px, 30vw); padding: clamp(12px, 2vw, 28px); background: rgba(11, 18, 32, .88); overflow-y: auto; }
+#stand h1 { margin: 0 0 6px; font-size: clamp(2rem, 4vw, 3.4rem); line-height: 1; }
+#stand h2 { margin: 0 0 8px; font-size: clamp(1.1rem, 1.7vw, 1.6rem); overflow-wrap: anywhere; }
+#stand p { margin: 0 0 12px; font-size: clamp(.95rem, 1.3vw, 1.25rem); }
+#stand p:empty { display: none; }
+#s-qr svg { display: block; width: 100%; border-radius: 14px; background: #fff; }
+#stand .code { margin-top: 12px; }
+#stand .code b { font: 800 1.6em ui-monospace, Consolas, monospace; letter-spacing: .12em; color: var(--lime); }
+#s-state { color: #fcd34d; }
+#s-clock { color: var(--lime); font-weight: 800; }
+#stand ol { margin: 0 0 22px; padding-left: 1.5em; font-size: clamp(.95rem, 1.4vw, 1.3rem); }
+#stand li > span { float: right; font-variant-numeric: tabular-nums; color: #cbd5e1; }
+#stand b { color: #fff; }
+body.stand .speedo, body.stand .hint, body.stand .keys { display: none; }
+body.stand[data-mode="run"] .speedo { display: block; }
+body.stand #done { background: none; backdrop-filter: none; }
+body.stand #done .card { width: min(380px, 34vw); }
+body.stand #done button { display: none; }

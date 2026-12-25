@@ -143,6 +143,46 @@ async function skicross() {
   await game.send('Page.navigate', { url: 'about:blank' });
 }
 
+/** Ski stand: a queue of phones, one race after the other, best times of the day. */
+async function stand() {
+  const ski = await open(`${base}ski/index.html?stand=1&nohint&q=0.5`, 640, 360, false);
+  check(await ski.until(`/^[A-Z2-9]{4}$/.test(document.getElementById('s-code')?.textContent)`, 60000), 'Ski-Stand öffnet einen Raum');
+  const code = await ski.js(`document.getElementById('s-code').textContent`);
+  const phones = [];
+  for (const name of ['Anna', 'Beat']) {
+    const ws = new WebSocket(`ws://localhost:${PORT}/api/pad?code=${code}`);
+    ws.you = '';
+    ws.onmessage = (e) => { const m = JSON.parse(e.data); if (m.type === 'you') ws.you = m.big; };
+    await new Promise((r) => { ws.onopen = r; });
+    ws.send(JSON.stringify({ type: 'hello', name }));
+    await ski.until(`window.ski.stand().waiting.some((g) => g.name === '${name}')`);
+    phones.push(ws);
+  }
+  const [anna, beat] = phones;
+  await sleep(200);
+  check(/Du bist dran/.test(anna.you) && /Noch 1/.test(beat.you), 'Warteschlange auf den Handys', `${anna.you} / ${beat.you}`);
+  await ski.shot('ski-stand');
+  beat.send('{"type":"tap"}');
+  await sleep(200);
+  check(await ski.js(`window.ski.stand().racer === null`), 'vordrängen geht nicht');
+  anna.send('{"type":"tap"}');
+  check(await ski.until(`window.ski.stand().racer?.name === 'Anna'`), 'wer dran ist, startet');
+  await ski.js(`window.ski.skip(4)`);
+  anna.send('{"s":0.8,"k":0}');
+  check(await ski.until(`window.ski.input().steer > 0.7 && window.ski.game().mode === 'run'`), 'das Handy lenkt');
+  anna.send('{"s":0,"k":1}');
+  await ski.js(`window.ski.teleport(window.ski.length() - 60)`);
+  await ski.until(`window.ski.stand().steer?.tuck === 1`);
+  check(await ski.js(`(() => { for (let i = 0; i < 30 && window.ski.game().mode === 'run'; i++) window.ski.skip(1); return window.ski.game().mode === 'done'; })()`), 'Fahrt endet im Ziel');
+  check(await ski.until(`document.querySelector('#s-day b')?.textContent === 'Anna'`), 'Tagesrangliste');
+  await ski.shot('ski-stand-ziel');
+  await ski.js(`window.ski.skip(13)`);
+  await sleep(200);
+  check(/Du bist dran/.test(beat.you), 'danach ist die nächste Person dran', beat.you);
+  for (const ws of phones) ws.close();
+  await ski.send('Page.navigate', { url: 'about:blank' });
+}
+
 try {
   for (let i = 0; i < 50 && !(await fetch(`http://localhost:${PORT}/health`).then((r) => r.ok, () => false)); i++) await sleep(100);
   const ski = await open(`${base}ski/index.html?nohint&q=0.5`, 640, 360, false);
@@ -212,6 +252,7 @@ try {
   await ski.send('Page.navigate', { url: 'about:blank' });
   await tennis();
   await skicross();
+  await stand();
   if (errors.length) check(false, 'keine JS-Fehler', [...new Set(errors)].join(' | '));
 } finally {
   await browser.close();

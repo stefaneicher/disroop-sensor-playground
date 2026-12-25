@@ -1,6 +1,6 @@
 # Projektstatus
 
-Stand: **2026-12-25**, Version [v0.5.0](https://github.com/stefaneicher/disroop-sensor-playground/releases/tag/v0.5.0). Kurzer Überblick über das ganze Projekt. Die Einzelheiten stehen in [TODO.md](TODO.md) (Aufgaben), [IDEEN.md](IDEEN.md) (Ideen) und [JOURNAL.md](JOURNAL.md) (Verlauf).
+Stand: **2026-12-26**, Version [v0.5.0](https://github.com/stefaneicher/disroop-sensor-playground/releases/tag/v0.5.0). Kurzer Überblick über das ganze Projekt. Die Einzelheiten stehen in [TODO.md](TODO.md) (Aufgaben), [IDEEN.md](IDEEN.md) (Ideen) und [JOURNAL.md](JOURNAL.md) (Verlauf).
 
 ## Läuft gerade
 
@@ -20,7 +20,7 @@ Von oben nach unten in empfohlener Reihenfolge.
 | 2 | Relay neu ausrollen, damit Skicross Räume mit vielen Handys bekommt | Handy | Stefan |
 | 3 | Tennis und Ski mit dem echten Thingy spielen, Schwellen anpassen, Ausrichtung im Dashboard prüfen | Thingy | beide |
 | 4 | Android-App v0.5.0 auf einem echten Handy prüfen, vor allem den Wechsel zwischen den Ansichten | Android | Stefan |
-| 5 | **Stand-Modus** für Ski und Tennis: Rangliste, Tennis 1:1 mit zwei Handys (Skicross läuft schon ohne Bedienung) | Spiele | Claude |
+| 5 | **Stand-Modus** für Tennis: 1:1 mit zwei Handys | Spiele | Claude |
 | 6 | **Flutlicht-Kick** als realistisches Fussballspiel | Spiele | Claude |
 | 7 | Motion One: Gehäuse drucken, danach bei JLCPCB hochladen und das verbindliche Total ansehen | Motion One | Stefan |
 | 8 | Sensoransicht der App auf HTML umstellen, gleiche Kopfzeile überall | Android | Claude |
@@ -32,6 +32,7 @@ Von oben nach unten in empfohlener Reihenfolge.
 - **Handy als Controller:** QR-Code scannen und spielen, Relay bei Google Cloud in Zürich
 - **Ski:** Lauberhorn und Streif mit echtem Gelände, Fahrer mit richtiger Hocke
 - **Skicross:** bis zu 20 Handys auf einem Bildschirm, Warteraum, Rennen und Rangliste laufen von selbst
+- **Stand-Modus für Ski:** Warteschlange, Tagesrangliste, läuft ohne Bedienung
 - **Tennis:** neue Figur, Schläger trifft den Ball, Spiel bei Tageslicht, Testmodus zeigt die Bewegung live
 - **Thingy:52:** Windows-Programm mit Dashboard, Android-App, Simulator
 - **Motion One, digital:** Schaltplan auf einer Seite, Leiterplatte, Firmware mit Tests, Gehäuse, Preise geprüft

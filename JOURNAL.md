@@ -1,5 +1,11 @@
 # Journal
 
+## 2026-12-26 – Stand-Modus für Ski, Motion One ohne eckiges Loch
+
+- Ski hat einen Stand-Modus (Menü oder `?stand=1`): ein QR-Code für alle, Warteschlange auf den Handys, Tagesrangliste, keine Bedienung nötig. Wer nicht tippt, rückt ans Ende. Mit zwei simulierten Handys geprüft, braucht wie Skicross das neue Relay.
+- Kopfzeile: Unter 1400 px Breite zeigt das Spiel nur noch den Spielstand und das Menü nur die Navigation. Mit Skicross als viertem Eintrag hatten sie sich überdeckt. Die Prüfung deckt jetzt auch die Desktop-Breite ab.
+- Motion One: Die Oberschale hat keinen Servicedurchbruch mehr (Entscheid Stefan). Alle digitalen Prüfungen wiederholt.
+
 ## 2026-12-25 – Skicross mit bis zu 20 Handys
 
 - Neues Spiel `games/skicross`: Warteraum mit QR-Code und Spitznamen, gemeinsames Rennen, Rangliste des Tages. Es läuft ohne Bedienung weiter, damit ist es zugleich der erste Teil des Stand-Modus.

@@ -18,6 +18,7 @@ import { Spray } from './spray.ts';
 import { SkiSfx } from './sfx.ts';
 import { Track, type CourseDef } from './track.ts';
 import { loadAssets } from './assets.ts';
+import { Stand } from './stand.ts';
 import { SUN, World } from './world.ts';
 
 type Mode = 'menu' | 'cal' | 'ready' | 'run' | 'done' | 'demo' | 'test';
@@ -224,7 +225,8 @@ function press(): void {
 const link = new MotionLink(onFrame);
 showFps(() => `${Math.round(scale * 100)} %`);
 link.start();
-void phoneMenu(new URL('../', document.baseURI), link, 'ski', {
+let stand: Stand | null = null; // ?stand: many phones, one after the other
+if (!params.has('stand')) void phoneMenu(new URL('../', document.baseURI), link, 'ski', {
   calibrate: () => {
     lastShock = 0; // the phone has its own clock
     calibrate(mode === 'cal');
@@ -257,6 +259,10 @@ function readInput(dt: number): SkiInput {
     limitState = checkSkiLimits(rel);
     if (alarmGate.fire(limitState.level, performance.now())) sfx.alarm();
   } else limitState = null;
+  if (stand?.steer) {
+    if (Math.abs(stand.steer.steer) > Math.abs(steer)) steer = stand.steer.steer;
+    tuck = Math.max(tuck, stand.steer.tuck);
+  }
   tuckSmooth += (tuck - tuckSmooth) * Math.min(1, dt * 8);
   const jump = jumpPulse || keys.has(' ');
   jumpPulse = false;
@@ -272,7 +278,8 @@ window.addEventListener('keydown', (e) => {
     tvAnchor = -1;
   } else if (e.key === 'k' || e.key === 'K') {
     if (ctrl.latest) calibrate();
-  } else if (e.key === 'Escape') setMode(mode === 'menu' ? 'run' : 'menu');
+  } else if (stand && (e.key === 'Escape' || (e.key === 'Enter' && mode === 'done'))) stand.next();
+  else if (e.key === 'Escape') setMode(mode === 'menu' ? 'run' : 'menu');
   else if (e.key === 'Enter') {
     if (mode === 'menu' || mode === 'done') startRun();
     else if (mode === 'cal') calibrate(true);
@@ -304,7 +311,8 @@ window.addEventListener('pointerdown', (e) => {
 
 function setMode(m: Mode): void {
   mode = m;
-  $('menu').hidden = m !== 'menu';
+  document.body.dataset.mode = m;
+  $('menu').hidden = m !== 'menu' || !!stand;
   $('cal').hidden = m !== 'cal';
   $('done').hidden = m !== 'done';
   $('test').hidden = m !== 'test';
@@ -470,6 +478,7 @@ function finishRun(): void {
   sfx.cheer(1.2);
   world.cheerAll();
   setMode('done');
+  stand?.finished(total);
 }
 
 // ---- simulation step ------------------------------------------------------------------
@@ -482,6 +491,7 @@ function handleEvents(events: ReturnType<typeof stepSkier>): void {
     } else if (e.type === 'land') sfx.land(e.impact);
     else if (e.type === 'crash') {
       sfx.crash();
+      stand?.buzz(180);
       link.beep('miss');
       say('Sturz!', 1500);
     } else if (e.type === 'net') {
@@ -497,6 +507,7 @@ function handleEvents(events: ReturnType<typeof stepSkier>): void {
 }
 
 function step(dt: number): void {
+  stand?.step(dt);
   let input: SkiInput;
   if (mode === 'demo' || mode === 'menu') input = autopilot(phys, sk, 1);
   else input = readInput(dt);
@@ -697,6 +708,11 @@ if (params.has('nohint')) $('hint').remove();
 else if (TOUCH) $('hint').textContent = 'Links/rechts halten = lenken · Mitte halten = Hocke · Mitte tippen = Sprung';
 
 loadCourse(courseIdx);
+if (params.has('stand') && !TOUCH) {
+  stand = new Stand(new URL('../', document.baseURI), def.id, def.title, { start: startRun, jump: () => { if (mode === 'run') jumpPulse = true; }, menu: () => setMode('menu') }, fmt);
+}
+$('m-stand').hidden = TOUCH;
+$('m-stand').onclick = () => { location.search = `?stand=1&course=${def.id}`; };
 setMode(mode);
 if (demo) showSection(track.sectionAt(sk.s));
 requestAnimationFrame(frame);
@@ -717,6 +733,7 @@ window.ski = {
     sk.y = track.sampleAt(s).y;
     while (sk.nextGate < phys.gates.length && phys.gates[sk.nextGate]!.s < s) sk.nextGate++;
   },
+  length: () => track.length,
   course: (i: number) => loadCourse(i),
   cam: (m: CamMode) => (camMode = m),
   cheer: () => world.cheerAll(),
@@ -725,5 +742,8 @@ window.ski = {
   look: (x: number, y: number, z: number) => (lookFrom = new THREE.Vector3(x, y, z)),
   stats: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, scale }),
   link,
+  stand: () => stand && { waiting: stand.queue.waiting, racer: stand.queue.racer, steer: stand.steer },
+  /** Test hook: advances the game without drawing. */
+  skip: (seconds: number) => { for (let i = 0; i < seconds * 60; i++) { simTime += DT; step(DT); } },
 };
 void newSkier;

@@ -12,6 +12,10 @@ Abfahrt mit dem Thingy:52 als Lenker. Anleitung, Physik und Strecken: [docs/SKI.
 Steuerung aus [`input/`](../../input/README.md), Kopfzeile aus `console/`. Texturen, `style.css` und den Build (three.js, Smoke) teilt sich Ski mit [`games/tennis/`](../tennis/README.md):
 `./project tennis build` legt das Spiel unter `games/tennis/dist/ski/` ab, die Bridge liefert es unter `/ski/` aus.
 
+## Stand-Modus
+
+Für Messe und Vortrag: im Menü «Stand-Modus» wählen oder die Seite mit `?stand=1` öffnen (Piste mit `&course=streif`). Alle scannen denselben Code und fahren nacheinander. Das Handy zeigt, wer dran ist; wer 25 Sekunden nicht tippt, rückt ans Ende. Nach dem Ziel steht die Zeit in der Rangliste des Tages, dann ist die nächste Person dran. Esc bricht eine Fahrt ab. Das Relay muss Räume mit vielen Handys kennen.
+
 ## Herkunft der Bilder und Höhendaten (`static/assets/`)
 
 | Datei | Quelle | Lizenz |
