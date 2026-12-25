@@ -13,8 +13,9 @@ import { checkLimits } from './core/limits.ts';
 import { LimitMonitor } from './limitsui.ts';
 import { Arena, CAMERAS, CAMERA_LABEL, type CameraMode } from './scene.ts';
 import { TOUCH } from '../../../input/touch.ts';
+import { Duo } from './duo.ts';
 
-type Mode = 'menu' | 'calibrate' | 'test' | 'play' | 'demo';
+type Mode = 'menu' | 'calibrate' | 'test' | 'play' | 'demo' | 'duo';
 
 const params = new URLSearchParams(location.search);
 const demo = params.has('demo');
@@ -71,7 +72,8 @@ const limits = new LimitMonitor(stage, ctrl, () => sfx.alarm(), () => calibrateN
 const link = new MotionLink(onFrame);
 showFps();
 link.start();
-void phoneMenu(new URL('./', document.baseURI), link, 'tennis', {
+let duo: Duo | null = null; // ?duo: two people, two phones
+if (!params.has('duo')) void phoneMenu(new URL('./', document.baseURI), link, 'tennis', {
   calibrate: () => calibrateNow(mode === 'calibrate'),
   tap: (touch) => (touch && mode === 'play' ? keySwing() : press()),
 }, 'Hochkant halten wie einen Schlägergriff: schwingen schlägt, kippen läuft.');
@@ -93,7 +95,8 @@ function show(id: string, on: boolean): void {
 
 function setMode(m: Mode): void {
   mode = m;
-  show('menu', m === 'menu');
+  document.body.classList.toggle('split', m === 'duo');
+  show('menu', m === 'menu' && !duo);
   show('cal', m === 'calibrate');
   limits.open(m === 'test');
   document.body.classList.toggle('testing', m === 'test');
@@ -124,6 +127,8 @@ function cycleCamera(): void {
   $('m-cam-v').textContent = CAMERA_LABEL[arena.camera_mode];
 }
 
+$('m-duo').hidden = TOUCH;
+$('m-duo').addEventListener('click', () => { location.search = '?duo=1'; });
 $('m-start').addEventListener('click', startMatch);
 $('m-diff').addEventListener('click', () => {
   difficulty = DIFFICULTIES[(DIFFICULTIES.indexOf(difficulty) + 1) % DIFFICULTIES.length]!;
@@ -162,6 +167,14 @@ window.addEventListener('keydown', (e) => {
   sfx.unlock();
   if (e.repeat && e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
   keys.add(e.key);
+  if (duo) {
+    if (e.key === 'Escape') {
+      if (duo.club.playing) duo.finish(null);
+      else location.search = '';
+    }
+    else if (e.key === 'm' || e.key === 'M') sfx.muted = !sfx.muted;
+    return;
+  }
   if (e.key === ' ') {
     e.preventDefault();
     if (mode === 'menu') startMatch();
@@ -196,6 +209,7 @@ stage.addEventListener('pointerdown', (e) => {
 
 function onEvent(e: GameEvent, now: number): void {
   hud.event(e, now);
+  if (mode === 'duo') duo?.event(e);
   if (e.type === 'hit') {
     sfx.hit(Math.max(0, Math.min(1, (e.speedKmh - 50) / 110)));
     if (e.who === 'player' && mode === 'play') link.beep('hit');
@@ -214,14 +228,16 @@ function frame(now: number): void {
   const keySteer = (keys.has('ArrowRight') ? 1 : 0) - (keys.has('ArrowLeft') ? 1 : 0);
   const steer = Math.max(-1, Math.min(1, keySteer + (mode === 'play' ? ctrl.steer() : 0)));
   const swings = pilot ? pilot.swings(game, dt) : pendingSwings.splice(0);
+  duo?.step(dt);
+  const two = mode === 'duo' ? duo : null;
   if (mode !== 'calibrate' && mode !== 'test') {
-    for (const e of game.update(dt, { steer, swings, serve: serveRequest })) onEvent(e, now);
+    for (const e of game.update(dt, two ? { ...two.input('player'), rival: two.input('cpu') } : { steer, swings, serve: serveRequest })) onEvent(e, now);
   }
   serveRequest = false;
   if (pilot && game.phase === 'over') game = new Game({ difficulty, seed: Math.floor(Math.random() * 1e9) });
 
   limits.update(now, mode === 'play');
-  const b = badge();
+  const b = duo ? 'phone' : badge();
   hud.badge(b);
   hud.camera(CAMERA_LABEL[arena.camera_mode]);
   hud.roll(ctrl.latest ? ctrl.roll() : null);
@@ -238,7 +254,7 @@ function frame(now: number): void {
     b === 'live' ? 'Thingy verbunden (LIVE)' : b === 'phone' ? 'Handy verbunden' : b === 'sim' ? 'Simulator verbunden (SIM)' : TOUCH ? 'Tippen schlägt, am linken oder rechten Rand halten läuft' : 'Kein Thingy – Tastatur: Leertaste schlägt, ←/→ laufen';
   if ($('m-status').textContent !== status) $('m-status').textContent = status;
   if (game.phase === 'over' && mode === 'play') hud.update(game, now, TOUCH ? 'Tippen = neues Match' : 'Leertaste/Knopf = neues Match');
-  else hud.update(game, now, mode === 'demo' ? 'Demo' : 'Bereit');
+  else hud.update(game, now, mode === 'demo' ? 'Demo' : two ? '' : 'Bereit');
 
   arena.render(
     {
@@ -249,7 +265,8 @@ function frame(now: number): void {
       t: game.t,
       strokes: game.strokes,
       holder: game.phase === 'serve' && game.tossAge < 0 ? game.server : null,
-      racket: live() ? ctrl.racket() : null,
+      racket: two ? two.racket('player') : live() && !duo ? ctrl.racket() : null,
+      ...(two && { rival: { racket: two.racket('cpu') } }),
     },
     dt,
   );
@@ -257,7 +274,21 @@ function frame(now: number): void {
 }
 
 document.body.classList.toggle('demo', demo);
+if (params.has('duo') && !TOUCH) {
+  duo = new Duo(new URL('./', document.baseURI), {
+    time: () => game.t,
+    start: (names) => {
+      sfx.unlock();
+      game = new Game({ names, seed: Math.floor(Math.random() * 1e9), gamesPerSet: 2 });
+      setMode('duo');
+    },
+    stop: () => {
+      game = new Game({ difficulty, seed: Math.floor(Math.random() * 1e9) });
+      setMode('menu');
+    },
+  });
+}
 setMode(mode);
 if (params.has('nohint')) hintUntil = 0;
 requestAnimationFrame(frame);
-(window as unknown as { tennis: object }).tennis = { game: () => game, link, mode: () => mode, arena, input: () => ({ steer: ctrl.steer(), source: link.source }) };
+(window as unknown as { tennis: object }).tennis = { game: () => game, link, mode: () => mode, arena, input: () => ({ steer: ctrl.steer(), source: link.source }), duo: () => duo };

@@ -21,6 +21,8 @@ export class Hud {
     games: $('sc-games'),
     points: $('sc-points'),
     serve: $('sc-serve'),
+    me: $('sc-me'),
+    other: $('sc-other'),
     badge: $('badge'),
     cam: $('cam-label'),
     kmh: $('sw-kmh'),
@@ -68,7 +70,7 @@ export class Hud {
   }
 
   event(e: GameEvent, now: number): void {
-    if (e.type === 'whiff') this.say(`Daneben – ${TIMING[e.timing]}`, now, 900);
+    if (e.type === 'whiff' && e.who === 'player' && !this.names) this.say(`Daneben – ${TIMING[e.timing]}`, now, 900);
     if (e.type === 'hit' && e.who === 'player') {
       this.el.swing.classList.remove('empty');
       this.set(this.el.kmh, `${e.speedKmh} km/h`);
@@ -76,18 +78,30 @@ export class Hud {
       this.set(this.el.kind, `${STROKE[e.kind]}${e.serve ? ' (Aufschlag)' : ''}`);
       this.set(this.el.timing, e.timing ? TIMING[e.timing] : '–');
     }
+    if (this.names) {
+      const who = this.names;
+      if (e.type === 'whiff') this.say(`${who[e.who]}: daneben, ${TIMING[e.timing]}`, now, 900);
+      if (e.type === 'game') this.say(`Spiel ${who[e.winner]}`, now, 1800);
+      return;
+    }
     if (e.type === 'game') this.say(e.winner === 'player' ? 'Spiel gewonnen!' : 'Spiel CPU', now, 1800);
     if (e.type === 'set') this.say(e.winner === 'player' ? 'Satz gewonnen!' : 'Satz CPU', now, 2200);
   }
 
+  private names: Game['names'] = null;
+
   update(g: Game, now: number, idle: string): void {
     const s = g.score;
+    this.names = g.names;
+    this.set(this.el.me, g.names?.player ?? 'DU');
+    this.set(this.el.other, g.names?.cpu ?? 'CPU');
     this.set(this.el.sets, `${s.sets[0]} : ${s.sets[1]}`);
     this.set(this.el.games, `${s.games[0]} : ${s.games[1]}`);
     this.set(this.el.points, s.tiebreak ? `TB ${pointLabel(s)}` : pointLabel(s));
-    this.set(this.el.serve, g.server === 'player' ? 'Du' : 'CPU');
+    this.set(this.el.serve, g.names ? g.names[g.server] : g.server === 'player' ? 'Du' : 'CPU');
     let msg = g.message && (g.phase === 'point' || g.phase === 'over') ? g.message : '';
-    if (!msg && g.phase === 'serve') msg = g.server === 'player' ? `Dein Aufschlag – ${TOUCH && this.cache.get(this.el.badge) === 'TOUCH' ? 'tippen' : 'schwingen'}, wenn der Ball oben ist` : 'Aufschlag CPU';
+    if (!msg && g.phase === 'serve' && g.names) msg = `Aufschlag ${g.names[g.server]}: schwingen, wenn der Ball oben ist`;
+    else if (!msg && g.phase === 'serve') msg = g.server === 'player' ? `Dein Aufschlag – ${TOUCH && this.cache.get(this.el.badge) === 'TOUCH' ? 'tippen' : 'schwingen'}, wenn der Ball oben ist` : 'Aufschlag CPU';
     if (now < this.flashUntil) msg = this.flash;
     this.set(this.el.msg, msg || idle);
   }

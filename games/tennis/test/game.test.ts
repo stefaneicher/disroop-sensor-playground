@@ -151,3 +151,45 @@ test('autopilot against the cpu plays a whole match deterministically', () => {
   assert.deepEqual(again.g.score.sets, g.score.sets);
   assert.equal(again.ev.length, ev.length);
 });
+
+test('two people: both sides rally, serve and win under the same rules', () => {
+  const hits = { player: 0, cpu: 0 };
+  const serves = { player: 0, cpu: 0 };
+  const wins = { player: 0, cpu: 0 };
+  for (let seed = 1; seed <= 8; seed++) {
+    const g = new Game({ names: { player: 'Anna', cpu: 'Beat' }, seed, gamesPerSet: 2 });
+    const [a, b] = [new Autopilot(seed, 'player'), new Autopilot(seed + 50, 'cpu')];
+    const ev = run(g, 900, (_, gg) => gg.phase === 'over', (gg) => ({ ...idle, swings: a.swings(gg, FRAME), rival: { ...idle, swings: b.swings(gg, FRAME) } }));
+    for (const e of ev) {
+      if (e.type === 'hit') (e.serve ? serves : hits)[e.who]++;
+      if (e.type === 'point') wins[e.winner]++;
+    }
+    assert.equal(g.phase, 'over');
+    assert.match(g.message, /^(Anna|Beat) gewinnt!$/);
+  }
+  assert.ok(hits.player > 5 && hits.cpu > 5 && serves.player > 2 && serves.cpu > 2, JSON.stringify({ hits, serves }));
+  assert.ok(wins.player > 12 && wins.cpu > 12, JSON.stringify(wins));
+});
+
+test('two people: the far side plays the mirrored shot', () => {
+  const land = (who: 'player' | 'cpu') => {
+    const g = new Game({ names: { player: 'A', cpu: 'B' }, firstServer: who, seed: 1 });
+    run(g, 3, (e) => e.some((x) => x.type === 'toss'));
+    const at = g.t - g.tossAge + 0.6;
+    const ev = run(g, 4, (e) => e.some((x) => x.type === 'bounce'), (gg) => {
+      const swings = gg.t < at && gg.t + FRAME >= at ? [swingAt(at)] : [];
+      return who === 'player' ? { ...idle, swings } : { ...idle, rival: { ...idle, swings } };
+    });
+    const b = ev.find((e) => e.type === 'bounce');
+    assert.ok(b?.type === 'bounce');
+    return b.p;
+  };
+  const [near, far] = [land('player'), land('cpu')];
+  assert.ok(Math.abs(near[0] + far[0]) < 0.05 && Math.abs(near[2] + far[2]) < 0.05, JSON.stringify([near, far]));
+});
+
+test('two people: nobody plays for the one who does not swing', () => {
+  const g = new Game({ names: { player: 'A', cpu: 'B' }, firstServer: 'cpu', seed: 1 });
+  const ev = run(g, 12);
+  assert.ok(!ev.some((e) => e.type === 'hit'));
+});

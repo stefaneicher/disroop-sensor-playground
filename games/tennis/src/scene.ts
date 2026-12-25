@@ -26,6 +26,8 @@ export interface View {
   holder: 'player' | 'cpu' | null;
   /** Live racket rotation (three.js axes, relative to the neutral pose) or null for the animation. */
   racket: Quat | null;
+  /** Two people: the far player's racket; the picture is split, each looks from behind the own player. */
+  rival?: { racket: Quat | null };
 }
 
 const TRAIL = 14;
@@ -71,6 +73,9 @@ export class Arena {
   private readonly camLook = new THREE.Vector3(0, 1, -4);
   private readonly tmpQ = new THREE.Quaternion();
   private readonly tmpV = new THREE.Vector3();
+  private readonly camPos2 = new THREE.Vector3(0, 3.4, -18);
+  private readonly camLook2 = new THREE.Vector3(0, 1, 4);
+  private split = false;
   private time = 0;
   camera_mode: CameraMode = 'third';
   private readonly q: Quality;
@@ -156,8 +161,9 @@ export class Arena {
       const h = parent.clientHeight || window.innerHeight;
       r.setPixelRatio(Math.min(window.devicePixelRatio, q.maxDpr) * this.scale);
       r.setSize(w, h, false);
-      this.camera.aspect = w / h;
-      this.camera.fov = w / h < 1 ? 70 : 50;
+      const aspect = (this.split ? 0.5 : 1) * (w / h);
+      this.camera.aspect = aspect;
+      this.camera.fov = aspect < 1.1 ? 70 : 50;
       this.camera.updateProjectionMatrix();
     });
     new ResizeObserver(resize).observe(parent);
@@ -218,20 +224,21 @@ export class Arena {
   render(v: View, dt: number): void {
     this.time += dt;
     this.adapt(dt);
+    if (this.split !== !!v.rival) {
+      this.split = !!v.rival;
+      this.resize();
+    }
     this.me.root.position.set(v.player.x, 0, v.player.z);
     this.cpu.root.position.set(v.cpu.x, 0, v.cpu.z);
     this.tmpV.set(...v.ball);
     this.me.lookAt(this.tmpV);
     this.cpu.lookAt(this.tmpV);
-    if (v.racket) {
-      this.tmpQ.set(v.racket[1], v.racket[2], v.racket[3], v.racket[0]);
-      if (!this.me.live) this.me.live = this.tmpQ.clone();
-      else this.me.live.slerp(this.tmpQ, Math.min(1, dt * 30));
-    } else this.me.live = null;
+    this.follow(this.me, v.racket, dt);
+    this.follow(this.cpu, v.rival?.racket ?? null, dt);
     this.me.play(this.stroke(v.strokes.player, v.t));
     this.cpu.play(this.stroke(v.strokes.cpu, v.t));
     this.me.holding = v.holder === 'player' && !v.racket ? this.tmpV.clone() : null;
-    this.cpu.holding = v.holder === 'cpu' ? this.tmpV.clone() : null;
+    this.cpu.holding = v.holder === 'cpu' && !v.rival?.racket ? this.tmpV.clone() : null;
     this.me.update(dt);
     this.cpu.update(dt);
     this.stadium.update(this.time);
@@ -257,14 +264,51 @@ export class Arena {
     this.trailGeo.attributes.position!.needsUpdate = true;
 
     this.placeCamera(v, dt);
-    this.renderer.render(this.scene, this.camera);
+    const r = this.renderer;
+    if (!v.rival) {
+      r.render(this.scene, this.camera);
+      return;
+    }
+    const { x: w, y: h } = r.getSize(new THREE.Vector2());
+    const half = w / 2;
+    r.setScissorTest(true);
+    for (const side of [0, 1]) {
+      if (side) this.placeFar(v.cpu, dt);
+      r.setViewport(side * half, 0, half, h);
+      r.setScissor(side * half, 0, half, h);
+      r.shadowMap.autoUpdate = side === 0; // the shadows are the same in both halves
+      r.render(this.scene, this.camera);
+    }
+    r.shadowMap.autoUpdate = true;
+    r.setScissorTest(false);
+    r.setViewport(0, 0, w, h);
+  }
+
+  /** The racket follows the hand of the person. */
+  private follow(who: Humanoid, racket: Quat | null, dt: number): void {
+    if (!racket) {
+      who.live = null;
+      return;
+    }
+    this.tmpQ.set(racket[1], racket[2], racket[3], racket[0]);
+    if (!who.live) who.live = this.tmpQ.clone();
+    else who.live.slerp(this.tmpQ, Math.min(1, dt * 30));
+  }
+
+  /** Behind the far player, the mirrored view of the near one. */
+  private placeFar(p: { x: number; z: number }, dt: number): void {
+    const k = Math.min(1, dt * 4);
+    this.camPos2.lerp(new THREE.Vector3(p.x * 0.6, 3.8, p.z - 5.6), k);
+    this.camLook2.lerp(new THREE.Vector3(p.x * 0.3, 1.0, 4), k);
+    this.camera.position.copy(this.camPos2);
+    this.camera.lookAt(this.camLook2);
   }
 
   private placeCamera(v: View, dt: number): void {
     const p = v.player;
     const pos = new THREE.Vector3();
     const look = new THREE.Vector3();
-    if (this.camera_mode === 'third') {
+    if (this.camera_mode === 'third' || v.rival) {
       pos.set(p.x * 0.6, 3.8, p.z + 5.6);
       look.set(p.x * 0.3, 1.0, -4);
     } else if (this.camera_mode === 'first') {

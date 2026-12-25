@@ -17,14 +17,13 @@ Von oben nach unten in empfohlener Reihenfolge.
 | Nr. | Aufgabe | Bereich | Wer |
 |---|---|---|---|
 | 1 | Mit echtem iPhone und Android testen, Verzögerung beim Spielen prüfen (Ziel unter 50 ms) | Handy | Stefan |
-| 2 | Relay neu ausrollen, damit Skicross Räume mit vielen Handys bekommt | Handy | Stefan |
+| 2 | Relay neu ausrollen, damit Skicross, Ski-Stand und Tennis zu zweit Räume mit mehreren Handys bekommen | Handy | Stefan |
 | 3 | Tennis und Ski mit dem echten Thingy spielen, Schwellen anpassen, Ausrichtung im Dashboard prüfen | Thingy | beide |
 | 4 | Android-App v0.5.0 auf einem echten Handy prüfen, vor allem den Wechsel zwischen den Ansichten | Android | Stefan |
-| 5 | **Stand-Modus** für Tennis: 1:1 mit zwei Handys | Spiele | Claude |
-| 6 | **Flutlicht-Kick** als realistisches Fussballspiel | Spiele | Claude |
-| 7 | Motion One: Gehäuse drucken, danach bei JLCPCB hochladen und das verbindliche Total ansehen | Motion One | Stefan |
-| 8 | Sensoransicht der App auf HTML umstellen, gleiche Kopfzeile überall | Android | Claude |
-| 9 | Motion One: Lücken aus dem Medizin-Gedankenspiel (Watchdog, Funk-Sicherheit, Version) | Motion One | beide |
+| 5 | **Flutlicht-Kick** als realistisches Fussballspiel | Spiele | Claude |
+| 6 | Motion One: Gehäuse drucken, danach bei JLCPCB hochladen und das verbindliche Total ansehen | Motion One | Stefan |
+| 7 | Sensoransicht der App auf HTML umstellen, gleiche Kopfzeile überall | Android | Claude |
+| 8 | Motion One: Lücken aus dem Medizin-Gedankenspiel (Watchdog, Funk-Sicherheit, Version) | Motion One | beide |
 
 ## Umgesetzt
 
@@ -32,7 +31,7 @@ Von oben nach unten in empfohlener Reihenfolge.
 - **Handy als Controller:** QR-Code scannen und spielen, Relay bei Google Cloud in Zürich
 - **Ski:** Lauberhorn und Streif mit echtem Gelände, Fahrer mit richtiger Hocke
 - **Skicross:** bis zu 20 Handys auf einem Bildschirm, Warteraum, Rennen und Rangliste laufen von selbst
-- **Stand-Modus für Ski:** Warteschlange, Tagesrangliste, läuft ohne Bedienung
+- **Stand-Modus:** Ski mit Warteschlange und Tagesrangliste, Tennis zu zweit auf geteiltem Bildschirm, beides ohne Bedienung
 - **Tennis:** neue Figur, Schläger trifft den Ball, Spiel bei Tageslicht, Testmodus zeigt die Bewegung live
 - **Thingy:52:** Windows-Programm mit Dashboard, Android-App, Simulator
 - **Motion One, digital:** Schaltplan auf einer Seite, Leiterplatte, Firmware mit Tests, Gehäuse, Preise geprüft

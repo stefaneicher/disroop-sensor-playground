@@ -26,7 +26,7 @@ export async function loadRelay(root: URL): Promise<RelayConfig | null> {
 }
 
 /** How the pad page looks and is held. */
-export type PadGame = 'ski' | 'tennis' | 'skicross';
+export type PadGame = 'ski' | 'tennis' | 'skicross' | 'duo';
 
 /** Messages of the pad besides motion frames. */
 export type PadMessage =

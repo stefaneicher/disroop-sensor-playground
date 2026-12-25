@@ -51,7 +51,7 @@ Stand 2026-12-25: Ski und Tennis laufen mit simulierten Handys (`./project relay
 - [ ] (Ski) Achsen-Mapping und Kalibrierprofil fürs Handy, live mit iPhone und Android testen.
 - [x] (Tennis, 2026-12-25) 60 Hz reichen: Tempo auf 6 %, Treffpunkt auf 12 ms genau (Test in `input/test/controller.test.ts`). Mit echtem Handy noch zu bestätigen.
 - [ ] (Latenz) Latenz Handy → Bildschirm über das echte Netz messen, Ziel unter 50 ms. Anzeige im Ski-Menü ist da, lokal unter 1 ms.
-- [ ] (Stand) Stand-Modus: Skicross und Ski laufen ohne Bedienung mit Warteschlange und Tagesrangliste (2026-12-26). Offen: Tennis 1:1 mit zwei Handys.
+- [x] (Stand) Stand-Modus: Skicross, Ski und Tennis zu zweit laufen ohne Bedienung (2026-12-26). Offen: Test mit echten Handys.
 - [x] (Skicross) Mehrspieler-Skicross bis 20 Handys: Warteraum, Rennen, Strecke, Rangliste (2026-12-25). Offen: Test mit echten Handys, Relay neu ausrollen, optional Turnier.
 - [x] (Ski, 2026-12-24: 0,62 Mio., Smoke prüft das Ziel) Im Ziel am Lauberhorn 2,47 Mio. Dreiecke pro Bild (Budget 0,9 Mio.): Zuschauer in der Ferne vereinfachen, sonst ruckelt es auf Handys. Der Smoke prüft nur zwei Stellen, das Ziel aufnehmen.
 - [ ] (Umbau, zurückgestellt: vorerst reicht GitHub Pages) Eigene Domain für Pages, dann Repo in `disroop-playground` umbenennen (Checkliste in `docs/KONZEPT_PLAYGROUND.md`).

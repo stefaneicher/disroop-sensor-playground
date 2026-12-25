@@ -183,6 +183,46 @@ async function stand() {
   await ski.send('Page.navigate', { url: 'about:blank' });
 }
 
+/** Tennis for two: two phones, split picture, both can serve and swing. */
+async function duo() {
+  const game = await open(`${base}index.html?duo=1&nohint`, 640, 360, false);
+  check(await game.until(`/^[A-Z2-9]{4}$/.test(document.getElementById('u-code')?.textContent)`, 60000), 'Tennis zu zweit öffnet einen Raum');
+  const code = await game.js(`document.getElementById('u-code').textContent`);
+  const pads = [];
+  for (const name of ['Anna', 'Beat']) {
+    const pad = await open(`${base}pad/#${code}-duo`, 360, 740, true, 0);
+    await pad.until(`document.getElementById('code').value === '${code}' && !document.getElementById('nick').hidden`);
+    await pad.js(RACKET);
+    await pad.js(`document.getElementById('name').value = '${name}'; document.getElementById('start').click()`);
+    check(await game.until(`window.tennis.duo().club.list.some((m) => m.name === '${name}')`), `${name} ist dabei`);
+    await pad.until(`document.getElementById('state').textContent === 'Neutral gestellt'`);
+    pads.push(pad);
+  }
+  await game.shot('tennis-zu-zweit');
+  const tap = async (pad) => {
+    await pad.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 180, y: 300 }] });
+    await pad.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  };
+  await tap(pads[0]);
+  check(await pads[0].until(`document.getElementById('big').textContent === 'Bereit!'`), 'erste Person bereit');
+  await tap(pads[1]);
+  check(await game.until(`window.tennis.mode() === 'duo' && window.tennis.game().names.cpu === 'Beat'`), 'beide bereit: das Match beginnt');
+  check(await pads[1].until(`/Rechte/.test(document.getElementById('big').textContent)`), 'jede Person kennt ihre Bildhälfte');
+  for (const [i, who] of [[0, 'player'], [1, 'cpu']]) {
+    await pads[i].js(`window.hold.swing = { at: performance.now(), peak: 900 }`);
+    // the ball is not there: the racket swings through the air, or the serve counts as badly timed
+    check(await game.until(`window.tennis.duo().hand('${who}').count === 1`), `Schwung kommt auf der richtigen Seite an: ${who}`);
+  }
+  await pads[1].js(`window.hold.roll = 30`);
+  check(await game.until(`window.tennis.duo().hand('cpu').ctrl.steer() > 0.9 && Math.abs(window.tennis.duo().hand('player').ctrl.steer()) < 0.1`), 'kippen bewegt nur die eigene Figur');
+  await game.shot('tennis-geteilt');
+  await pads[1].send('Page.navigate', { url: 'about:blank' });
+  await sleep(500);
+  await game.js(`window.tennis.duo().step(11)`); // software graphics: the clock of the game crawls
+  check(await game.js(`window.tennis.mode() === 'menu' && window.tennis.duo().club.list.length === 1`), 'Handy weg: nach kurzer Frist ist der Platz frei');
+  await game.send('Page.navigate', { url: 'about:blank' });
+}
+
 try {
   for (let i = 0; i < 50 && !(await fetch(`http://localhost:${PORT}/health`).then((r) => r.ok, () => false)); i++) await sleep(100);
   const ski = await open(`${base}ski/index.html?nohint&q=0.5`, 640, 360, false);
@@ -253,6 +293,7 @@ try {
   await tennis();
   await skicross();
   await stand();
+  await duo();
   if (errors.length) check(false, 'keine JS-Fehler', [...new Set(errors)].join(' | '));
 } finally {
   await browser.close();

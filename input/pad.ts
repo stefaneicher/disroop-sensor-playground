@@ -22,6 +22,10 @@ const GAMES: Record<PadGame, { hold: string; big: string; small: string; tilt: s
     hold: 'Halte das Handy hochkant wie einen Schlägergriff, die Oberkante zeigt zum Bildschirm. Halte es gut fest.', big: 'Schwingen = Schlag', small: 'Tippen = Start und Ball hochwerfen',
     tilt: 'Kippen = laufen', noSensor: 'Ohne Bewegungssensor: Mitte tippen schlägt, links und rechts drücken läuft.', lock: 'portrait',
   },
+  duo: {
+    hold: 'Halte das Handy hochkant wie einen Schlägergriff, die Oberkante zeigt zum Bildschirm. Halte es gut fest.', big: 'Gleich geht es los', small: 'Schwingen = Schlag, tippen = Ball hochwerfen',
+    tilt: 'Kippen = laufen', noSensor: 'Ohne Bewegungssensor: Mitte tippen schlägt, links und rechts drücken läuft.', lock: 'portrait',
+  },
   skicross: {
     hold: 'Halte das Handy quer, wie einen Lenker.', big: 'Bereit? Tippen!', small: 'Im Rennen: halten = Hocke, tippen = Sprung',
     tilt: 'Kippen = lenken · nach vorne neigen = Hocke', noSensor: 'Ohne Bewegungssensor: links und rechts drücken zum Lenken.', lock: 'landscape',
@@ -48,6 +52,8 @@ const ctrl = new MotionController();
 const tilt = new TiltSteer();
 let tiltAt = 0;
 const party = (): boolean => game === 'skicross';
+/** Several people share the screen: each has a nickname and gets its own place back. */
+const named = (): boolean => party() || game === 'duo';
 
 const nick = (): string => $<HTMLInputElement>('name').value.trim();
 const code = (): string => $<HTMLInputElement>('code').value.trim().toUpperCase();
@@ -66,7 +72,7 @@ function setGame(name: string | undefined): void {
   $('small').textContent = g.small;
   $('tilt').textContent = g.tilt;
   document.body.dataset.game = game;
-  $('nick').hidden = !party();
+  $('nick').hidden = !named();
 }
 
 /** Only works in full screen; iPhones never do it. */
@@ -114,7 +120,7 @@ function storage(): Storage | null {
 // ---- sensors ----------------------------------------------------------------------
 
 function angleNow(): number {
-  if (game === 'tennis') return 0; // the axes belong to the phone itself, however the page is turned
+  if (game === 'tennis' || game === 'duo') return 0; // the axes belong to the phone itself, however the page is turned
   return screen.orientation?.angle ?? ((window as { orientation?: number }).orientation ?? 0);
 }
 
@@ -167,7 +173,7 @@ setInterval(() => {
 
 function connect(): void {
   if (!config) return;
-  const mineAgain = party() && place.id && place.room === code() ? `&id=${place.id}&pad=${place.key}` : '';
+  const mineAgain = named() && place.id && place.room === code() ? `&id=${place.id}&pad=${place.key}` : '';
   const mine = new WebSocket(`${config.url}/api/pad?code=${encodeURIComponent(code())}${take ? '&take=1' : ''}${mineAgain}`);
   ws = mine;
   mine.onmessage = (e) => {
@@ -259,7 +265,7 @@ async function start(): Promise<void> {
     $('why').textContent = 'Bitte den Code vom Bildschirm eingeben (4 Zeichen).';
     return;
   }
-  if (party()) {
+  if (named()) {
     try {
       localStorage.setItem('nick', nick());
     } catch { /* private mode */ }

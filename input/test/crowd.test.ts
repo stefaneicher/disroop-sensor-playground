@@ -61,3 +61,13 @@ test('steering: dead zone, full lock, tuck', () => {
   assert.equal(tuckFromPitch(0), 0);
   assert.equal(tuckFromPitch(-30), 1);
 });
+
+test('ganze Bewegungen, Neutralstellung und Laufzeit behalten die Nummer des Handys', () => {
+  const f = { t: 1, q: [1, 0, 0, 0], gyro: [0, 0, 0], accel: [0, 0, 1], button: false };
+  const m = parseCrowd(JSON.stringify({ ...f, from: 2 }));
+  assert.ok(m?.type === 'frame' && m.from === 2 && m.frame.accel[2] === 1);
+  assert.equal(parseCrowd(JSON.stringify(f)), null);
+  assert.equal(parseCrowd(JSON.stringify({ type: 'calibrate', frame: f, from: 1 }))?.type, 'calibrate');
+  assert.equal(parseCrowd('{"type":"calibrate","frame":{"q":1},"from":1}'), null);
+  assert.deepEqual(parseCrowd('{"type":"pong","n":4,"from":1}'), { type: 'pong', from: 1, n: 4 });
+});

@@ -124,3 +124,26 @@ body.testing .swing, body.testing .msg, body.testing .hint, body.testing .keys {
   .tm-rows { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
   .tm-row { font-size: .72rem; margin: 1px 0; }
 }
+
+/* two people, two phones: people join at the edges, the match itself is a split picture */
+#duo { position: absolute; inset: 0; display: flex; justify-content: space-between; pointer-events: none; }
+#duo[hidden] { display: none; }
+#duo section { width: min(380px, 30vw); padding: clamp(12px, 2vw, 28px); background: rgba(11, 18, 32, .88); overflow-y: auto; pointer-events: auto; }
+#duo h1 { margin: 0 0 6px; font-size: clamp(1.6rem, 3vw, 2.6rem); line-height: 1.05; }
+#duo h2 { margin: 0 0 8px; font-size: clamp(1.1rem, 1.7vw, 1.6rem); }
+#duo p { margin: 0 0 12px; font-size: clamp(.95rem, 1.3vw, 1.25rem); }
+#duo p:empty { display: none; }
+#u-qr svg { display: block; width: 100%; border-radius: 14px; background: #fff; }
+#duo .code { margin-top: 12px; }
+#duo .code b { font: 800 1.6em ui-monospace, Consolas, monospace; letter-spacing: .12em; color: var(--lime); }
+#u-state { color: #fcd34d; }
+#duo ol { list-style: none; margin: 0 0 22px; padding: 0; font-size: clamp(1rem, 1.5vw, 1.4rem); }
+#duo li { display: flex; align-items: center; gap: 10px; padding: 4px 0; }
+#duo li b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+#duo li i { width: .8em; height: .8em; border-radius: 50%; }
+#duo li span { color: var(--lime); }
+#duo b { color: #fff; }
+#duo .code b { color: var(--lime); }
+body.duo .swing, body.duo .keys, body.duo .hint, body.duo #thingy-header .badge { display: none; }
+body.split #hud::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 4px; margin-left: -2px; background: #0b1220; }
+body.duo .msg:empty { display: none; }

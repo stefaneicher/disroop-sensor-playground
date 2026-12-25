@@ -18,3 +18,7 @@ und Architektur: [docs/TENNIS.md](../../docs/TENNIS.md).
 | `static/` | `index.html` (Importmap), `style.css`, Logo |
 | `test/` | `node --test` Unit-Tests (`.ts` direkt per Type-Stripping) |
 | `dev/` | `build.js` (Build für Tennis, Ski, Kopfzeile und Handy-Seite), `smoke.js` (headless Chromium, Screenshot), `motion-rate.js`, `stats.ts` |
+## Zu zweit
+
+Im Menü «Zu zweit mit zwei Handys» wählen oder die Seite mit `?duo=1` öffnen. Beide scannen denselben Code, geben einen Spitznamen ein und tippen: bereit. Der Bildschirm ist geteilt, jede Person sieht den Platz von hinter der eigenen Figur. Gespielt wird ein kurzer Satz auf zwei Spiele. Bis zu sechs Handys können sich anmelden: Wer gewinnt, bleibt auf dem Platz, die nächste Person kommt dazu. Bricht eine Verbindung ab, wartet das Match zehn Sekunden. Das Relay muss Räume mit vielen Handys kennen.
+

@@ -1,7 +1,8 @@
 # Journal
 
-## 2026-12-26 – Stand-Modus für Ski, Motion One ohne eckiges Loch
+## 2026-12-26 – Stand-Modus für Ski und Tennis, Motion One ohne eckiges Loch
 
+- Tennis zu zweit: zwei Handys, geteilter Bildschirm, Warteschlange (wer gewinnt, bleibt). Beide Seiten spielen nach denselben Regeln; in 120 Partien zwischen gleich starken Automaten gingen die Punkte 52 zu 48 aus.
 - Ski hat einen Stand-Modus (Menü oder `?stand=1`): ein QR-Code für alle, Warteschlange auf den Handys, Tagesrangliste, keine Bedienung nötig. Wer nicht tippt, rückt ans Ende. Mit zwei simulierten Handys geprüft, braucht wie Skicross das neue Relay.
 - Kopfzeile: Unter 1400 px Breite zeigt das Spiel nur noch den Spielstand und das Menü nur die Navigation. Mit Skicross als viertem Eintrag hatten sie sich überdeckt. Die Prüfung deckt jetzt auch die Desktop-Breite ab.
 - Motion One: Die Oberschale hat keinen Servicedurchbruch mehr (Entscheid Stefan). Alle digitalen Prüfungen wiederholt.
