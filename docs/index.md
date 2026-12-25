@@ -18,4 +18,4 @@ Von oben nach unten lesen, bei der Tiefe aufhören, die du brauchst.
 
 **Konzepte:** [Playground](KONZEPT_PLAYGROUND.md) · [Handy-Controller](KONZEPT_HANDY_CONTROLLER.md) · [Systemlandschaft](KONZEPT_LANDSCHAFT.md) · [Kinder-Spielplatz](KONZEPT_KINDER_SPIELPLATZ.md)
 
-**Stand:** [offene Aufgaben](../TODO.md) · [Ideen](../IDEEN.md) · [Journal](../JOURNAL.md) · [Review 2026-12-24](REVIEW_2026-12-24.md) · [Archiv](archiv/README.md)
+**Stand:** [Projektstatus](../STATUS.md) · [offene Aufgaben](../TODO.md) · [Ideen](../IDEEN.md) · [Journal](../JOURNAL.md) · [Review 2026-12-24](REVIEW_2026-12-24.md) · [Archiv](archiv/README.md)

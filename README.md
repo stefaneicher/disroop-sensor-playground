@@ -9,6 +9,7 @@
 | spielen | [Playground öffnen](https://stefaneicher.github.io/disroop-sensor-playground/) |
 | verstehen, worum es geht | [Projekt von oben nach unten](https://stefaneicher.github.io/disroop-sensor-playground/projekt.html) |
 | Mission, Anforderungen, Nachweise nachlesen | [docs/MISSION.md](docs/MISSION.md) |
+| sehen, was fertig ist und was kommt | [Projektstatus](STATUS.md) |
 | mitbauen | [Quickstart](#quickstart), dann [Entwicklung](docs/DEVELOPMENT.md) |
 
 ## In einer Minute spielen
