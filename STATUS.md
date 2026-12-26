@@ -1,6 +1,6 @@
 # Projektstatus
 
-Stand: **2026-12-26**, Version [v0.5.0](https://github.com/stefaneicher/disroop-sensor-playground/releases/tag/v0.5.0). Kurzer Überblick über das ganze Projekt. Die Einzelheiten stehen in [TODO.md](TODO.md) (Aufgaben), [IDEEN.md](IDEEN.md) (Ideen) und [JOURNAL.md](JOURNAL.md) (Verlauf).
+Stand: **2026-12-26**, Version [v0.6.0](https://github.com/stefaneicher/disroop-sensor-playground/releases/tag/v0.6.0). Kurzer Überblick über das ganze Projekt. Die Einzelheiten stehen in [TODO.md](TODO.md) (Aufgaben), [IDEEN.md](IDEEN.md) (Ideen) und [JOURNAL.md](JOURNAL.md) (Verlauf).
 
 ## Läuft gerade
 
@@ -19,7 +19,7 @@ Von oben nach unten in empfohlener Reihenfolge.
 | 1 | Mit echtem iPhone und Android testen, Verzögerung beim Spielen prüfen (Ziel unter 50 ms) | Handy | Stefan |
 | 2 | Relay neu ausrollen, damit Skicross, Ski-Stand und Tennis zu zweit Räume mit mehreren Handys bekommen | Handy | Stefan |
 | 3 | Tennis und Ski mit dem echten Thingy spielen, Schwellen anpassen, Ausrichtung im Dashboard prüfen | Thingy | beide |
-| 4 | Android-App v0.5.0 auf einem echten Handy prüfen, vor allem den Wechsel zwischen den Ansichten | Android | Stefan |
+| 4 | Android-App v0.6.0 auf einem echten Handy prüfen, vor allem den Wechsel zwischen den Ansichten | Android | Stefan |
 | 5 | Motion One: Gehäuse drucken, danach bei JLCPCB hochladen und das verbindliche Total ansehen | Motion One | Stefan |
 | 6 | Sensoransicht der App auf HTML umstellen, gleiche Kopfzeile überall | Android | Claude |
 | 7 | Motion One: Lücken aus dem Medizin-Gedankenspiel (Watchdog, Funk-Sicherheit, Version) | Motion One | beide |

@@ -1,6 +1,6 @@
 # Journal
 
-## 2026-12-26 – Flutlicht-Kick als realistisches Fussballspiel
+## 2026-12-26 – Flutlicht-Kick als realistisches Fussballspiel, v0.6.0
 
 - Neues Spiel `games/fussball`: sieben gegen sieben, Fernsehkamera, Stadion mit Publikum, Wiederholung in Zeitlupe, Einzelspiel und Saison mit Cupfinal.
 - Gebaut mit three.js und eigenen Figuren statt mit Godot und Mixamo. So läuft es auf der Webseite, im Windows-Programm und in der App ohne eigenes Programm.

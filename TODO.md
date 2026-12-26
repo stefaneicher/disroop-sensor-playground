@@ -17,6 +17,7 @@ Konkrete, offene Aufgaben für das ganze Repo. Ideen ohne Entscheid stehen in [`
 - [x] (Ski, 2026-12-24) Fels am Hundschopf verdeckt die Verfolgerkamera, Tanne verdeckt die TV-Kamera bei Langentrejen (gefunden 2026-12-24).
 - [x] (Release, 2026-12-25) Version v0.4.0 mit exe und apk.
 - [x] (Release, 2026-12-25) Version v0.5.0 mit exe und apk.
+- [x] (Release, 2026-12-26) Version v0.6.0 mit exe und apk.
 - [x] (Ski, 2026-12-25) Lauberhorn mit echtem Gelände, Pistenbreiten und Bergen in der richtigen Richtung.
 - [x] (Ski, 2026-12-25) Streif ebenso aus offenen Geodaten (Land Tirol, Generator `games/ski/dev/terrain-streif.mjs`).
 
