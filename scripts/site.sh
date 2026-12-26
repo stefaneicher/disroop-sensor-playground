@@ -9,6 +9,7 @@ OUT="${1:-build/site}"
 rm -rf "$OUT"
 mkdir -p "$OUT"/{tennis,devices/motion-one/media,docs,console,games}
 cp console/index.html console/projekt.html "$OUT/"
+cp console/seite.css "$OUT/console/"
 mkdir -p "$OUT/docs/img"
 cp docs/DATEI_AUDIT.html docs/sensoren.html "$OUT/docs/"
 cp docs/img/dashboard.png "$OUT/docs/img/"
@@ -26,4 +27,5 @@ cp -r games/kids-* "$OUT/games/"
 touch "$OUT/.nojekyll"
 
 node scripts/check-links.mjs "$OUT"
+node scripts/check-kopf.mjs "$OUT"
 echo "Seite: $OUT ($(find "$OUT" -type f | wc -l) Dateien)"

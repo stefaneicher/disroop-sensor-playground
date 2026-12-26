@@ -26,7 +26,7 @@ Von oben nach unten in empfohlener Reihenfolge.
 
 ## Umgesetzt
 
-- **Webseite:** eine Seite von oben nach unten (Spiele, Mission, Steuerung, Bausteine), Motion One mit 3D-Modell und Schaltplan, Vollbild
+- **Webseite:** eine Seite von oben nach unten (Spiele, Mission, Steuerung, Bausteine), Motion One mit 3D-Modell im Vollbild und verlinkten Belegen, Sensoren, überall dieselbe Kopfzeile
 - **Handy als Controller:** QR-Code scannen und spielen, Relay bei Google Cloud in Zürich
 - **Ski:** Lauberhorn und Streif mit echtem Gelände, Fahrer mit richtiger Hocke
 - **Skicross:** bis zu 20 Handys auf einem Bildschirm, Warteraum, Rennen und Rangliste laufen von selbst

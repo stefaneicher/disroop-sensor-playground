@@ -5,17 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Motion One · eigener Controller</title>
 <meta name="description" content="Motion One zum Drehen und Auseinanderziehen: Gehäuse, Leiterplatte, Schaltung und Simulationen eines von KI entworfenen Bewegungs-Controllers.">
+<link rel="stylesheet" href="../../../../console/seite.css">
 <style>
-:root{color-scheme:dark;--bg:#111827;--deep:#0b1120;--card:#1f2937;--line:#374151;--lime:#a3e635;--teal:#4fc3bf;--txt:#f9fafb;--mut:#aab5c2;--warn:#fbbf24}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--txt);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.55}
-a{color:var(--lime)}p{margin:0}
-:focus-visible{outline:3px solid var(--lime);outline-offset:3px}
-.wrap{max-width:1120px;margin-inline:auto;padding-inline:24px}
-header{display:flex;justify-content:space-between;align-items:center;gap:10px 16px;flex-wrap:wrap;padding-block:22px}
-header .marke{font-weight:700;color:var(--txt);text-decoration:none}
-header nav{display:flex;gap:8px 20px;font-size:.92rem;flex-wrap:wrap}
-header nav a{color:var(--mut);text-decoration:none}header nav a:hover,header nav a[aria-current]{color:var(--txt)}
+:root{--lime:#a3e635;--teal:#4fc3bf;--warn:#fbbf24}
+p{margin:0}
 h1{font-size:clamp(2.2rem,6vw,3.8rem);line-height:1.05;letter-spacing:-.03em;margin:12px 0 12px}
 h2{font-size:clamp(1.5rem,3.4vw,2.1rem);line-height:1.15;letter-spacing:-.02em;margin:0 0 10px;text-wrap:balance}
 h3{margin:0;font-size:1.05rem}
@@ -26,20 +19,35 @@ button{font:inherit;cursor:pointer}
 .schalter button{background:var(--card);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:9px 14px;min-height:42px}
 .schalter button[aria-pressed=true]{border-color:var(--lime);background:#26331a}
 /* model */
-.buehne{position:relative;margin-top:22px;border-radius:20px;overflow:hidden;background:radial-gradient(ellipse at 50% 35%,#33425a,#131c2d 72%);height:min(64vh,560px)}
-.buehne canvas{display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab}.buehne canvas:active{cursor:grabbing}
+.buehne{position:relative;margin-top:22px;border-radius:20px;overflow:hidden;background:radial-gradient(ellipse at 50% 35%,#33425a,#131c2d 72%);height:min(78vh,700px)}
+.buehne canvas{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab}.buehne canvas:active{cursor:grabbing}
+.voll{position:absolute;top:12px;right:12px;z-index:1;width:44px;height:44px;display:grid;place-items:center;padding:0;border-radius:10px;border:1px solid var(--line);background:#111827cc;color:var(--txt)}.voll:hover{border-color:var(--lime);color:var(--lime)}
+.voll[hidden]{display:none}.voll svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.voll .zu{display:none}
+.buehne.gross{position:fixed;inset:0;z-index:50;height:auto;margin:0;border-radius:0}.gross canvas{touch-action:none}
+.gross .voll .an{display:none}.gross .voll .zu{display:block}
 .buehne img{width:100%;height:100%;object-fit:contain}
-.pult{display:flex;gap:14px 26px;align-items:center;flex-wrap:wrap;margin-top:14px}
-.pult label{display:flex;gap:12px;align-items:center;flex:1 1 300px;font-weight:600}
-.pult input{flex:1;accent-color:var(--lime);height:30px}
-.teile{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:2px 26px;margin-top:16px}
-.teile button{display:flex;gap:10px;align-items:baseline;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);color:var(--txt);padding:11px 2px}
-.teile i{width:12px;height:12px;border-radius:3px;flex:none;align-self:center}
-.teile small{display:none;color:var(--mut);font-size:.9rem}
-.teile button[aria-pressed=true]{color:var(--lime)}
-.teiltext{min-height:3.2em;margin-top:12px;color:var(--mut)}
+/* Bedienung liegt in der Ansicht; neben den Knöpfen lässt sich das Modell weiter greifen */
+.unten{position:absolute;z-index:1;inset:auto 0 0;padding:26px 20px 16px;pointer-events:none;background:linear-gradient(#0b112000,#0b1120d9 45%)}
+.pult{display:flex;gap:10px 22px;align-items:center;flex-wrap:wrap;margin-top:10px}.pult[hidden]{display:none}.pult>*{pointer-events:auto}
+.pult label{display:flex;gap:12px;align-items:center;flex:1 1 260px;font-weight:600}
+.pult input{flex:1;min-width:0;accent-color:var(--lime);height:30px}
+.teile{position:absolute;z-index:1;top:14px;left:14px;display:flex;flex-direction:column;gap:2px;align-items:flex-start}
+.teile button{display:flex;gap:10px;align-items:center;text-align:left;background:none;border:1px solid transparent;border-radius:10px;color:var(--txt);padding:7px 12px;min-height:40px;white-space:nowrap}
+.teile button:hover{background:#111827a6}
+.teile i{width:12px;height:12px;border-radius:3px;flex:none}
+.teile button[aria-pressed=true]{color:var(--lime);background:#111827cc;border-color:var(--lime)}
+.teiltext{color:#cbd3dd;max-width:75ch}
+.gross .unten{padding-bottom:calc(16px + env(safe-area-inset-bottom))}.gross .teile{top:calc(14px + env(safe-area-inset-top));left:calc(14px + env(safe-area-inset-left))}
+@media(max-width:700px){.teile,.gross .teile{left:0;right:68px;flex-direction:row;gap:8px;overflow-x:auto;padding:0 14px 6px;scrollbar-width:none}.teile button{background:#111827cc;border-color:var(--line);min-height:44px}
+.unten{padding-inline:14px}.teiltext{font-size:.92rem}.pult .schalter{flex-wrap:nowrap;width:100%}.pult .schalter button{flex:1 1 auto;padding-inline:8px}}
+@media(max-height:480px){.teile button{min-height:32px;padding-block:3px;font-size:.88rem}.unten{padding-top:12px}.teiltext{font-size:.85rem}.pult{margin-top:4px}}
 /* steps */
-.weg{list-style:none;margin:22px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:26px 34px}
+.weg{list-style:none;margin:22px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.weg li{position:relative;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 22px;transition:border-color .15s}
+.weg li:hover{border-color:var(--lime)}
+.weg .beleg{display:flex;gap:4px 18px;flex-wrap:wrap;margin-top:auto;padding-top:14px}
+.weg .beleg a{position:relative;z-index:1;font-weight:600;padding:4px 0}.weg .beleg .haupt{position:static}.weg .haupt::after{content:"";position:absolute;inset:0;border-radius:16px}
+.weg .haupt:focus-visible{outline:0}.weg .haupt:focus-visible::after{outline:3px solid var(--lime);outline-offset:3px}
 .weg b{display:block;font-size:2.1rem;line-height:1.1;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 .weg h3{margin-top:4px}.weg p{color:var(--mut);margin-top:4px;font-size:.97rem}
 .weg .offen b{color:var(--warn)}
@@ -47,7 +55,6 @@ button{font:inherit;cursor:pointer}
 .plan{display:block;overflow-x:auto;margin-top:20px;border-radius:18px;background:#fff}
 .plan img{display:block;width:100%;min-width:900px;height:auto}
 .leg{color:var(--mut);font-size:.92rem;margin-top:10px}
-.gh{display:inline-flex;align-items:center}.gh svg{width:18px;height:18px}
 /* board */
 .platine{position:relative;margin-top:18px;overflow-x:auto;background:var(--deep);border-radius:18px;padding:18px}
 .platine>div{position:relative;min-width:720px}
@@ -70,35 +77,37 @@ details{border-top:1px solid var(--line)}details:last-of-type{border-bottom:1px 
 summary{cursor:pointer;padding:14px 0;font-weight:650}
 .tab{overflow-x:auto;margin-bottom:18px}table{width:100%;min-width:680px;border-collapse:collapse;font-size:.95rem}th,td{text-align:left;vertical-align:top;padding:10px 12px 10px 0;border-bottom:1px solid var(--line)}th{color:var(--mut)}
 .links{margin:0 0 18px;padding-left:18px}.links li{margin:5px 0}
-footer{border-top:1px solid var(--line);padding-block:24px 40px;color:var(--mut);font-size:.9rem;margin-top:20px}
-@media(max-width:560px){.buehne{height:52vh}.sim{padding:16px 14px}}
+@media(max-width:560px){.buehne{height:72vh}.sim{padding:16px 14px}}
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="gh" viewBox="0 0 16 16"><path fill="currentColor" d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></symbol></svg>
-<header class="wrap"><a class="marke" href="../../../../">disroop Playground</a><nav aria-label="Seiten"><a href="../../../../">Startseite</a><a href="./" aria-current="page">Motion One</a><a class="gh" href="https://github.com/stefaneicher/disroop-sensor-playground/tree/main/hardware/motion-one" aria-label="Quellcode auf GitHub"><svg aria-hidden="true"><use href="#gh"/></svg></a></nav></header>
+<header class="wrap kopf"><a class="marke" href="../../../../">disroop Playground</a><nav aria-label="Seiten"><a href="../../../../">Start</a><a href="../../../../devices/motion-one/media/presentation/" aria-current="page">Motion One</a><a href="../../../../docs/sensoren.html">Sensoren</a><a class="gh" href="https://github.com/stefaneicher/disroop-sensor-playground" aria-label="Quellcode auf GitHub"><svg aria-hidden="true"><use href="#gh"/></svg></a></nav></header>
 <main>
 
 <div class="wrap">
 <h1>Motion One</h1>
 <p class="lead">Ein eigener Controller für die Hand, von KI entworfen: Schaltung, Leiterplatte, Firmware und Gehäuse. Modell, Platine und Kurven stammen aus den echten Konstruktionsdaten. Gebaut ist er noch nicht.</p>
-<div class="buehne" id="buehne"><img src="motion-one.webp" alt="Render des Gehäuses von Motion One" id="ersatz"></div>
+<div class="buehne" id="buehne"><button type="button" class="voll" id="voll" aria-label="Vollbild" title="Vollbild" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="an" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/><path class="zu" d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg></button><img src="motion-one.webp" alt="Render des Gehäuses von Motion One" id="ersatz">
+<div class="teile" id="teile"></div>
+<div class="unten" id="unten">
+<p class="teiltext" id="teiltext" aria-live="polite">Ziehen dreht das Modell, Mausrad oder zwei Finger zoomen. Wähle ein Teil, um es hervorzuheben.</p>
 <div class="pult"><label>Zu <input type="range" id="auf" min="0" max="100" value="0" aria-label="Auseinanderziehen"> Offen</label>
 <div class="schalter"><button type="button" id="durch" aria-pressed="false">Gehäuse durchsichtig</button><button type="button" id="dreh" aria-pressed="true">Dreht sich</button></div></div>
-<div class="teile" id="teile"></div>
-<p class="teiltext" id="teiltext" aria-live="polite">Ziehen dreht das Modell, Mausrad oder zwei Finger zoomen. Wähle ein Teil, um es hervorzuheben.</p>
+</div>
+</div>
 </div>
 
 <section class="wrap">
 <h2>Von der Anforderung zur Fertigungsdatei</h2>
-<p class="lead">Jeder Schritt hat ein Ergebnis, das sich nachprüfen lässt.</p>
+<p class="lead">Jeder Schritt hat ein Ergebnis, das sich nachprüfen lässt. Die Kachel öffnet den Beleg.</p>
 <ol class="weg">
-<li><b>43</b><h3>Anforderungen</h3><p>Zum Beispiel: Bewegung 100-mal pro Sekunde senden und mit einer Akkuladung mindestens 6 Stunden spielen.</p></li>
-<li><b>19</b><h3>Entscheide</h3><p>Funkmodul, Bewegungssensor, Lader, Gehäusematerial: jeder mit Alternativen und Begründung.</p></li>
-<li><b>60</b><h3>Bauteile auf vier Lagen</h3><p>Schaltplan und Leiterplatte stimmen überein, die elektrische Regelprüfung meldet keinen Fehler.</p></li>
-<li><b>69</b><h3>Firmware-Tests</h3><p>Sie laufen am PC, bei jeder Änderung automatisch. Getestet sind Funkprotokoll, Lageberechnung und Motorsteuerung.</p></li>
-<li><b>0</b><h3>Kollisionen im Gehäuse</h3><p>16 Teilepaare gegeneinander gerechnet. Die Wände sind mindestens 1,0 mm dick, an einer kurzen Stelle 0,78 mm.</p></li>
-<li class="offen"><b>offen</b><h3>Erstes Muster</h3><p>Drucken, bestücken, einschalten. Erst dann zeigt sich, ob die Rechnung stimmt.</p></li>
+<li><b>43</b><h3>Anforderungen</h3><p>Zum Beispiel: Bewegung 100-mal pro Sekunde senden und mit einer Akkuladung mindestens 6 Stunden spielen.</p><p class="beleg"><a class="haupt" href="https://github.com/stefaneicher/disroop-sensor-playground/blob/main/hardware/motion-one/management/REQUIREMENTS.md">Anforderungsliste</a></p></li>
+<li><b>19</b><h3>Entscheide</h3><p>Funkmodul, Bewegungssensor, Lader, Gehäusematerial: jeder mit Alternativen und Begründung.</p><p class="beleg"><a class="haupt" href="https://github.com/stefaneicher/disroop-sensor-playground/blob/main/hardware/motion-one/adr/README.md">Alle Entscheide</a></p></li>
+<li><b>60</b><h3>Bauteile auf vier Lagen</h3><p>Schaltplan und Leiterplatte stimmen überein, die elektrische Regelprüfung meldet keinen Fehler.</p><p class="beleg"><a class="haupt" href="https://github.com/stefaneicher/disroop-sensor-playground/blob/main/hardware/motion-one/manufacturing/pcba/CPL_motion-one_JLC.csv">Bestückungsliste</a><a href="https://github.com/stefaneicher/disroop-sensor-playground/blob/main/hardware/motion-one/electronics/exports/pruefbelege_schaltplan_r4/hierarchy-integration.json">Regelprüfung</a></p></li>
+<li><b>69</b><h3>Firmware-Tests</h3><p>Sie laufen am PC, bei jeder Änderung automatisch. Getestet sind Funkprotokoll, Lageberechnung und Motorsteuerung.</p><p class="beleg"><a class="haupt" href="https://github.com/stefaneicher/disroop-sensor-playground/blob/main/hardware/motion-one/logs/fw-pinmap/unit-tests.log">Testprotokoll</a><a href="https://github.com/stefaneicher/disroop-sensor-playground/blob/main/.github/workflows/ci.yml">Automatischer Ablauf</a></p></li>
+<li><b>0</b><h3>Kollisionen im Gehäuse</h3><p>16 Teilepaare gegeneinander gerechnet. Die Wände sind mindestens 1,0 mm dick, an einer kurzen Stelle 0,78 mm.</p><p class="beleg"><a class="haupt" href="https://github.com/stefaneicher/disroop-sensor-playground/blob/main/hardware/motion-one/mechanics/cad/collision_r5.json">Kollisionsprüfung</a><a href="https://github.com/stefaneicher/disroop-sensor-playground/blob/main/hardware/motion-one/management/handoffs/mechanical-engineer/2026-12-26-r5-ohne-servicedurchbruch.md">Wandstärken</a></p></li>
+<li class="offen"><b>offen</b><h3>Erstes Muster</h3><p>Drucken, bestücken, einschalten. Erst dann zeigt sich, ob die Rechnung stimmt.</p><p class="beleg"><a class="haupt" href="https://github.com/stefaneicher/disroop-sensor-playground/blob/main/hardware/motion-one/management/PROJECT_STATE.md#offene-integrationsgates">Offene Prüfungen</a></p></li>
 </ol>
 </section>
 
@@ -148,7 +157,7 @@ footer{border-top:1px solid var(--line);padding-block:24px 40px;color:var(--mut)
 </div>
 </section>
 </main>
-<footer class="wrap">© disroop Playground</footer>
+<footer class="wrap fuss"><span>© disroop Playground</span><a href="https://github.com/stefaneicher/disroop-sensor-playground/releases">Download</a><a class="gh" href="https://github.com/stefaneicher/disroop-sensor-playground"><svg aria-hidden="true"><use href="#gh"/></svg>GitHub</a></footer>
 
 <script type="module">
 const $ = (id) => document.getElementById(id);
@@ -284,7 +293,7 @@ async function modell() {
   let gier = -0.55, nick = 0.42;
   const c = renderer.domElement;
   c.setAttribute('role', 'img'); c.setAttribute('aria-label', '3D-Modell von Motion One, drehbar');
-  $('ersatz').remove(); $('buehne').append(c);
+  $('ersatz').remove(); $('buehne').prepend(c);
   const drehen = (an) => { selbst = an; $('dreh').setAttribute('aria-pressed', an); };
   drehen(selbst);
   let greif = null;
@@ -303,7 +312,30 @@ async function modell() {
   $('auf').oninput = (e) => { ziel = Number(e.target.value); };
   $('durch').onclick = () => { durch = !durch; $('durch').setAttribute('aria-pressed', durch); faerben(); };
   $('dreh').onclick = () => drehen(!selbst);
-  new ResizeObserver(() => { const b = $('buehne'); renderer.setSize(b.clientWidth, b.clientHeight, false); kamera.aspect = b.clientWidth / b.clientHeight; kamera.updateProjectionMatrix(); }).observe($('buehne'));
+  // Vollbild; wo der Browser es nicht anbietet (iPhone), füllt das Modell das Fenster
+  const rahmen = $('buehne'), knopf = $('voll');
+  const gross = (an) => {
+    rahmen.classList.toggle('gross', an); document.documentElement.style.overflow = an ? 'hidden' : '';
+    knopf.title = an ? 'Vollbild beenden' : 'Vollbild'; knopf.setAttribute('aria-label', knopf.title);
+  };
+  knopf.hidden = false;
+  knopf.onclick = async () => {
+    if (document.fullscreenElement) return document.exitFullscreen();
+    if (rahmen.classList.contains('gross')) return gross(false);
+    try { await rahmen.requestFullscreen(); } catch { gross(true); }
+  };
+  document.addEventListener('fullscreenchange', () => gross(document.fullscreenElement === rahmen));
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && !document.fullscreenElement) gross(false); });
+  // das Modell sitzt in der Fläche, die Teileliste und Regler frei lassen
+  const frei = { b: 1, h: 1 };
+  const einpassen = () => {
+    const b = $('buehne'), W = b.clientWidth, H = b.clientHeight, l = $('teile'), spalte = getComputedStyle(l).flexDirection === 'column';
+    const links = spalte ? l.offsetLeft + l.offsetWidth : 0, oben = spalte ? 0 : l.offsetTop + l.offsetHeight, unten = $('unten').offsetHeight;
+    frei.b = Math.max(0.3, (W - links) / W); frei.h = Math.max(0.3, (H - oben - unten) / H);
+    renderer.setSize(W, H, false); kamera.aspect = W / H;
+    kamera.setViewOffset(W, H, -links / 2, (unten - oben) / 2, W, H);
+  };
+  const waechter = new ResizeObserver(einpassen); for (const id of ['buehne', 'teile', 'unten']) waechter.observe($(id));
   let da = true, zuletzt = performance.now();
   new IntersectionObserver(([e]) => { da = e.isIntersecting; }).observe($('buehne'));
   function bild(jetzt) {
@@ -315,7 +347,7 @@ async function modell() {
     for (const { t, m } of netze) m.position.fromArray(t.explode).multiplyScalar(auf / 100);
     dreh.rotation.set(nick, gier, 0, 'XYZ');
     // immer ganz im Bild: Abstand aus Breite und Öffnung
-    const weit = Math.max(205 / kamera.aspect, 95 + auf * 0.75);
+    const weit = Math.max(205 / kamera.aspect / frei.b, (95 + auf * 0.75) / frei.h);
     kamera.position.set(0, auf * 0.1, weit / 2 / Math.tan((kamera.fov * Math.PI) / 360) / zoom + 45); kamera.lookAt(0, auf * 0.1, 0);
     renderer.render(szene, kamera);
   }

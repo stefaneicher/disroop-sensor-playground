@@ -1,5 +1,12 @@
 # Journal
 
+## 2026-12-26 – Webseite: eine Kopfzeile, Handy-Code direkt ab der Startseite
+
+- Startseite, Motion One und Sensoren haben dieselbe Kopf- und Fusszeile (`console/seite.css`). `scripts/check-kopf.mjs` prüft das bei jedem Bau der Webseite.
+- Startseite: Der Knopf «Mit dem Handy steuern» öffnet das Spiel gleich mit dem Code (`?handy=1`). Vorher war er erst im Spielmenü zu finden.
+- Motion One: Vollbild für das 3D-Modell, Regler und Teileliste liegen in der Ansicht. Die sechs Zahlen sind Kacheln mit Link auf den Beleg.
+- Sensoren-Seite im Aussehen der Startseite, ohne fremde CSS-Pakete aus dem Netz.
+
 ## 2026-12-26 – Flutlicht-Kick als realistisches Fussballspiel, v0.6.0
 
 - Neues Spiel `games/fussball`: sieben gegen sieben, Fernsehkamera, Stadion mit Publikum, Wiederholung in Zeitlupe, Einzelspiel und Saison mit Cupfinal.

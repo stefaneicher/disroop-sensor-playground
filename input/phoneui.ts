@@ -57,5 +57,6 @@ export async function phoneMenu(root: URL, link: MotionLink, game: PadGame, on: 
     link.phone = ui.room;
     change();
   };
+  if (new URLSearchParams(location.search).has('handy')) button.click(); // the start page links straight to the code
   return ui;
 }

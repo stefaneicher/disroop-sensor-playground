@@ -5,38 +5,32 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>disroop Playground – spielen mit echter Bewegung</title>
 <meta name="description" content="Tennis und Ski im Browser, gesteuert mit Handy, Sensor-Würfel, Tastatur oder Touch. Von KI-Agenten gebaut, vom Spiel bis zum Leiterplatten-Entwurf.">
+<link rel="stylesheet" href="console/seite.css">
 <style>
-:root{--bg:#111827;--deep:#0b1120;--card:#1f2937;--line:#374151;--a:#65a30d;--b:#a3e635;--c:#2aa5a1;--txt:#f9fafb;--mut:#a7b0be}
-*{box-sizing:border-box}
+:root{--a:#65a30d;--c:#2aa5a1}
 html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--txt);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.55}
-a{color:var(--b)}
-:focus-visible{outline:3px solid var(--b);outline-offset:3px}
-.wrap{max-width:1120px;margin-inline:auto;padding-inline:24px}
-header{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-top:22px;padding-bottom:22px}
-header b{font-size:1.05rem;letter-spacing:-.01em}
-header nav{display:flex;gap:20px;font-size:.92rem;flex-wrap:wrap}
-header nav a{color:var(--mut);text-decoration:none}
-header nav a:hover,header nav a[aria-current]{color:var(--txt)}
-h1{font-size:clamp(2.1rem,5.4vw,4rem);line-height:1.04;letter-spacing:-.035em;margin:20px 0 14px;max-width:15ch;font-weight:800;text-wrap:balance}
+h1{font-size:clamp(2.1rem,5.4vw,4rem);line-height:1.04;letter-spacing:-.035em;margin:20px 0 14px;max-width:26ch;font-weight:800;text-wrap:balance}
 h2{font-size:clamp(1.5rem,3vw,2.1rem);letter-spacing:-.02em;line-height:1.15;margin:0 0 10px;text-wrap:balance}
 h3{margin:0;font-size:1.12rem}
 p{margin:0}
-.lead{max-width:56ch;color:var(--mut);font-size:1.12rem}
+.lead{max-width:66ch;color:var(--mut);font-size:1.12rem}
 section{padding-top:72px}
 
 /* Konsole */
 .konsole{margin-top:34px;background:linear-gradient(#273344,#1b2534);border:1px solid #465366;border-radius:28px;padding:18px;box-shadow:inset 0 1px 0 #ffffff1c,0 40px 80px -40px #000}
-.schirm{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:var(--deep);border:1px solid #000}
+.schirm{position:relative;width:100%;aspect-ratio:16/9;max-height:max(330px,calc(100vh - 330px));border-radius:14px;overflow:hidden;background:var(--deep);border:1px solid #000}
 .schirm img,.schirm iframe{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:cover}
 .schirm .an{position:absolute;inset:auto 0 0 0;display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding:60px 22px 20px;background:linear-gradient(transparent,#0b1120e6)}
 .schirm .an strong{display:block;font-size:clamp(1.3rem,3vw,2rem);letter-spacing:-.02em;line-height:1.15}
 .schirm .an span{color:#d5dbe4;font-size:.95rem}
+.los{display:flex;gap:10px;flex-wrap:wrap;flex:none}.schirm .knopf.leise{background:#0b1120b3}
+/* am Handy selbst gibt es nichts zu scannen */
+#handy[hidden]{display:none}@media(pointer:coarse){#handy{display:none}}
 .knopf{display:inline-block;font:inherit;font-weight:700;color:#132003;background:var(--b);border:0;border-radius:12px;padding:12px 20px;cursor:pointer;text-decoration:none;white-space:nowrap}
 .knopf:hover{background:#bef264}
 .knopf.leise{background:transparent;color:var(--txt);box-shadow:inset 0 0 0 1px #5b6a7f}
 .knopf.leise:hover{background:#ffffff12}
-.schirm:fullscreen{border:0;border-radius:0;aspect-ratio:auto}
+.schirm:fullscreen{max-height:none;border:0;border-radius:0;aspect-ratio:auto}
 .pult{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:18px 6px 4px}
 .pult .led{width:10px;height:10px;border-radius:50%;background:#4b5563;margin-right:2px}
 .laeuft .led{background:var(--b);box-shadow:0 0 12px var(--b)}
@@ -93,8 +87,6 @@ section .nr{display:block;color:var(--b);font-weight:750;font-size:.95rem;margin
 .firmen p{max-width:58ch}
 .firmen .knopf{background:#132003;color:#f7fee7}
 .firmen .knopf:hover{background:#24380a}
-footer{padding-top:26px;padding-bottom:40px;color:var(--mut);font-size:.9rem;display:flex;gap:10px 24px;flex-wrap:wrap}
-footer span{margin-right:auto}
 @media(max-width:860px){.leiter{grid-template-columns:1fr 1fr}.mo,.zwei{grid-template-columns:1fr}.teil{grid-template-columns:1fr}}
 @media(max-width:560px){section{padding-top:56px}.leiter{grid-template-columns:1fr}.konsole{padding:10px;border-radius:18px}.schirm{aspect-ratio:4/3}.schirm .an{padding:50px 14px 14px;flex-direction:column;align-items:flex-start}.pult .led{display:none}.slots{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;width:100%}.spielwahl{padding:10px}.spielwahl small{display:block;line-height:1.3}.pult output{margin-left:0;width:100%}header{flex-wrap:wrap;gap:10px}header nav{gap:16px;font-size:.88rem}.mo{padding:20px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.weg li+li::after{animation:none;opacity:1;transform:translateX(16px)}.spielwahl{transition:none}}
@@ -102,17 +94,17 @@ footer span{margin-right:auto}
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="gh" viewBox="0 0 16 16"><path fill="currentColor" d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></symbol></svg>
-<header class="wrap"><b>disroop Playground</b><nav aria-label="Auf dieser Seite"><a href="#mission">Mission</a><a href="#controller">Steuern</a><a href="#bausteine">Bausteine</a><a href="devices/motion-one/media/presentation/">Motion One</a><a class="gh" href="https://github.com/stefaneicher/disroop-sensor-playground" aria-label="Quellcode auf GitHub"><svg aria-hidden="true"><use href="#gh"/></svg></a></nav></header>
+<header class="wrap kopf"><a class="marke" href="./">disroop Playground</a><nav aria-label="Seiten"><a href="./" aria-current="page">Start</a><a href="devices/motion-one/media/presentation/">Motion One</a><a href="docs/sensoren.html">Sensoren</a><a class="gh" href="https://github.com/stefaneicher/disroop-sensor-playground" aria-label="Quellcode auf GitHub"><svg aria-hidden="true"><use href="#gh"/></svg></a></nav></header>
 
 <main>
 <div class="wrap">
 <h1>Spielen mit echter Bewegung</h1>
-<p class="lead">Tennis und Skirennen direkt im Browser. Scanne den Code im Spielmenü, und dein Handy ist der Schläger oder der Lenker. Tastatur und Finger gehen auch.</p>
+<p class="lead">Tennis und Skirennen direkt im Browser. Am Computer blendet «Mit dem Handy steuern» einen Code ein: scannen, und dein Handy ist der Schläger oder der Lenker. Tastatur und Finger gehen auch.</p>
 
 <div class="konsole" id="konsole">
   <div class="schirm" id="schirm">
     <img id="bild" src="tennis/static/vorschau/ski.webp" alt="" width="953" height="536">
-    <div class="an" id="an"><div><strong id="titel">Ski</strong><span id="text"></span></div><a class="knopf" id="spielen" href="tennis/static/ski/">Spielen</a></div>
+    <div class="an" id="an"><div><strong id="titel">Ski</strong><span id="text"></span></div><div class="los"><a class="knopf" id="spielen" href="tennis/static/ski/">Spielen</a><a class="knopf leise" id="handy" href="tennis/static/ski/?handy=1">Mit dem Handy steuern</a></div></div>
   </div>
   <div class="pult">
     <i class="led" aria-hidden="true"></i>
@@ -142,7 +134,7 @@ footer span{margin-right:auto}
 <p class="lead">Die Spiele bleiben dieselben, du wählst, womit du spielst.</p>
 <ol class="leiter">
   <li><h3>Tastatur und Finger</h3><p>Seite öffnen und losspielen.</p><span class="stand">Läuft</span></li>
-  <li><h3>Handy per QR-Code</h3><p>Spiel am Computer öffnen, «Mit dem Handy steuern» wählen, Code scannen.</p><span class="stand">Online, neu</span></li>
+  <li><h3>Handy per QR-Code</h3><p>Am Computer beim Spiel «Mit dem Handy steuern» wählen und den Code scannen.</p><span class="stand">Online, neu</span></li>
   <li><h3><a href="sensoren/">Thingy:52</a></h3><p>Sensor-Würfel von Nordic Semiconductor, verbunden mit dem PC oder der Android-App.</p><span class="mehr" aria-hidden="true">Sensoren ansehen</span><span class="stand">Läuft</span></li>
   <li><h3><a href="devices/motion-one/media/presentation/">Motion One</a></h3><p>Unser eigener Controller, siehe unten.</p><span class="mehr" aria-hidden="true">Motion One ansehen</span><span class="stand plan">Digitaler Entwurf, noch nicht gebaut</span></li>
 </ol>
@@ -192,14 +184,14 @@ footer span{margin-right:auto}
 <div class="firmen" id="firmen"><div class="wrap"><div><h2>Von der Idee zum Gerät</h2><p>Der Playground zeigt, wie weit KI in der Entwicklung heute trägt: bis in Funk, Firmware und Hardware. Wenn du so etwas für dein Unternehmen suchst, sprich mit uns.</p></div><a class="knopf" href="https://disroop.ch">Zu disroop</a></div></div>
 </main>
 
-<footer class="wrap"><span>© disroop Playground</span><a href="docs/sensoren.html">Sensor-Katalog</a><a href="https://github.com/stefaneicher/disroop-sensor-playground/releases">Download</a><a class="gh" href="https://github.com/stefaneicher/disroop-sensor-playground"><svg aria-hidden="true"><use href="#gh"/></svg>GitHub</a></footer>
+<footer class="wrap fuss"><span>© disroop Playground</span><a href="https://github.com/stefaneicher/disroop-sensor-playground/releases">Download</a><a class="gh" href="https://github.com/stefaneicher/disroop-sensor-playground"><svg aria-hidden="true"><use href="#gh"/></svg>GitHub</a></footer>
 
 <script>
 const SPIELE = [
-  { id: 'ski', name: 'Ski', kurz: 'Lauberhorn und Streif', text: 'Kippen lenkt, Nase runter ist die Hocke, ein Ruck ist der Sprung.', url: 'tennis/static/ski/', demo: '?demo=1&nohint&at=1400' },
-  { id: 'skicross', name: 'Skicross', kurz: 'Bis 20 Handys', text: 'Alle scannen den Code und fahren zusammen auf einem Bildschirm. Allein geht es mit der Tastatur.', url: 'tennis/static/skicross/', demo: '?demo=1' },
-  { id: 'tennis', name: 'Tennis', kurz: 'Allein oder zu zweit', text: 'Ausholen und durchschwingen. Gegen den Computer oder zu zweit mit zwei Handys.', url: 'tennis/static/', demo: '?demo=1&nohint' },
-  { id: 'fussball', name: 'Fussball', kurz: 'Sieben gegen sieben', text: 'Kippen läuft, tippen passt, halten und loslassen schiesst. Eine Saison unter Flutlicht.', url: 'tennis/static/fussball/', demo: '?demo=1' },
+  { id: 'ski', name: 'Ski', kurz: 'Lauberhorn und Streif', text: 'Kippen lenkt, Nase runter ist die Hocke, ein Ruck ist der Sprung.', url: 'tennis/static/ski/', demo: '?demo=1&nohint&at=1400', handy: '?handy=1' },
+  { id: 'skicross', name: 'Skicross', kurz: 'Bis 20 Handys', text: 'Alle scannen den Code und fahren zusammen auf einem Bildschirm. Allein geht es mit der Tastatur.', url: 'tennis/static/skicross/', demo: '?demo=1', handy: '' },
+  { id: 'tennis', name: 'Tennis', kurz: 'Allein oder zu zweit', text: 'Ausholen und durchschwingen. Gegen den Computer oder zu zweit mit zwei Handys.', url: 'tennis/static/', demo: '?demo=1&nohint', handy: '?handy=1' },
+  { id: 'fussball', name: 'Fussball', kurz: 'Sieben gegen sieben', text: 'Kippen läuft, tippen passt, halten und loslassen schiesst. Eine Saison unter Flutlicht.', url: 'tennis/static/fussball/', demo: '?demo=1', handy: '?handy=1' },
   { id: 'sensoren', name: 'Sensoren', kurz: 'Dashboard zum Thingy:52', text: 'Temperatur, Luft, Lage und Bewegung auf einen Blick. Hier mit simulierten Werten.', url: 'sensoren/', demo: '', knopf: 'Öffnen', laeuft: 'Sensoren mit simulierten Werten' },
 ];
 const $ = (id) => document.getElementById(id);
@@ -214,6 +206,7 @@ function stopp() {
 function waehle(s) {
   stopp(); spiel = s;
   $('bild').src = `tennis/static/vorschau/${s.id}.webp`; $('titel').textContent = s.name; $('text').textContent = s.text; $('spielen').href = s.url; $('spielen').textContent = s.knopf ?? 'Spielen';
+  $('handy').hidden = s.handy === undefined; $('handy').href = s.url + (s.handy ?? '');
   for (const b of $('slots').children) b.setAttribute('aria-pressed', b.dataset.id === s.id);
 }
 for (const s of SPIELE) {

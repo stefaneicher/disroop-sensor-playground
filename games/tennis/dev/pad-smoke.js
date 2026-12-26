@@ -185,10 +185,9 @@ async function stand() {
 
 /** Football: tilt runs, tap passes, hold and let go shoots. */
 async function kick() {
-  const game = await open(`${base}fussball/?nohint&level=profi`, 640, 360, false);
+  const game = await open(`${base}fussball/?nohint&level=profi&handy=1`, 640, 360, false);
   check(await game.until(`!!window.fussball && !!document.getElementById('m-phone')`, 60000), 'Fussball zeigt den Menüpunkt');
-  await game.js(`document.getElementById('m-phone').click()`);
-  await game.until(`/^[A-Z2-9]{4}$/.test(document.getElementById('p-code').textContent)`);
+  check(await game.until(`!document.getElementById('phone').hidden && /^[A-Z2-9]{4}$/.test(document.getElementById('p-code').textContent)`), '?handy=1 zeigt den Code sofort (Link der Startseite)');
   const code = await game.js(`document.getElementById('p-code').textContent`);
   const pad = await open(`${base}pad/#${code}-kick`, 740, 360, true, 90);
   await pad.until(`document.getElementById('code').value === '${code}'`);
