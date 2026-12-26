@@ -5,7 +5,7 @@ FROM debian:trixie-slim
 ARG GO_VERSION=1.27.3
 ARG NODE_VERSION=26.13.0
 ARG ANDROID_CMDLINE_TOOLS=16111833
-ARG ANDROID_PLATFORM=android-36
+ARG ANDROID_PLATFORM=android-37.1
 ARG ANDROID_BUILD_TOOLS=36.1.0
 
 ENV DEBIAN_FRONTEND=noninteractive \
@@ -26,12 +26,15 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # gcc + libc6-dev: cgo for `go test -race`
 RUN apt-get update && apt-get install -y --no-install-recommends gcc libc6-dev && rm -rf /var/lib/apt/lists/* \
     && curl -fsSL https://go.dev/dl/go${GO_VERSION}.linux-amd64.tar.gz | tar -C /usr/local -xz \
-    && go install honnef.co/go/tools/cmd/staticcheck@latest
+    && go install honnef.co/go/tools/cmd/staticcheck@2026.2.2
 
 # --- Node (web dashboard tests) ---------------------------------------------
 RUN curl -fsSL https://nodejs.org/dist/v${NODE_VERSION}/node-v${NODE_VERSION}-linux-x64.tar.xz \
       | tar -xJ -C /opt && mv /opt/node-v${NODE_VERSION}-linux-x64 /opt/node
 ENV CHROME_BIN=/usr/bin/chromium
+
+# --- Unity (host tests of the Motion One firmware, same version as hardware/motion-one/docker/firmware) ---
+RUN git clone -q --depth 1 --branch v2.6.1 https://github.com/ThrowTheSwitch/Unity.git /opt/unity && rm -rf /opt/unity/.git
 
 # --- Android SDK (app) ------------------------------------------------------
 RUN mkdir -p $ANDROID_HOME/cmdline-tools \

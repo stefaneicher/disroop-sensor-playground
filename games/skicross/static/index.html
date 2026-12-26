@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Skicross · Disroop</title>
+  <link rel="icon" href="../disroop.png">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="skicross.css">
+  <script type="importmap">{"imports":{"three":"../vendor/three/three.module.js","three/addons/":"../vendor/three/addons/"}}</script>
+  <script type="module" src="../js/games/skicross/src/main.js"></script>
+  <link rel="stylesheet" href="../header.css">
+  <script src="../header.js"></script>
+</head>
+<body>
+  <main id="stage">
+    <div id="tags"></div>
+    <div id="hud">
+      <header class="top"><div class="score"><div class="main"><span class="who" id="h-sec">Startrampe</span><b class="points"><span id="h-speed">0</span> km/h</b></div></div></header>
+      <ol id="places" class="board" hidden></ol>
+      <div id="count" class="count"></div>
+    </div>
+    <div id="menu">
+      <section id="l-join">
+        <h1>Skicross</h1>
+        <p>Scanne den Code. Dein Handy wird zum Lenker.</p>
+        <div id="l-qr"></div>
+        <p class="code">Code <b id="l-code">…</b></p>
+      </section>
+      <section id="l-side">
+        <p id="l-state" role="status"></p>
+        <h2 id="l-count">Noch niemand da</h2>
+        <ul id="l-list"></ul>
+        <p id="l-clock" aria-live="polite"></p>
+        <button id="l-start" class="primary" disabled>Rennen starten</button>
+        <button id="l-local">Mit der Tastatur mitfahren</button>
+        <div id="l-day-box" hidden><h2>Heute vorne</h2><ol id="l-day" class="board"></ol></div>
+        <p class="muted small">Gelände: © swisstopo, © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap-Mitwirkende</a>. Die Strecke ist erfunden.</p>
+      </section>
+    </div>
+    <div id="result" hidden>
+      <section><h2>Zieleinlauf</h2><ol id="r-list" class="board"></ol></section>
+      <section id="r-day-box"><h2>Heute vorne</h2><ol id="r-day" class="board"></ol></section>
+      <footer><span id="r-clock"></span><button id="r-again" class="primary">Weiter</button></footer>
+    </div>
+  </main>
+</body>
+</html>

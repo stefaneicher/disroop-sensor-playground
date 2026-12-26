@@ -1,0 +1,45 @@
+{
+ "board_step": "electronics/kicad/motion-one/export/motion-one-board.step",
+ "board_step_sha256": "26b53eff95d113ad63d257800943f7758dc672bc9e4abd849c7e1ebe491143ca",
+ "step_solids": 40,
+ "step_solids_valid": 40,
+ "step_solids_nonpositive_volume": 0,
+ "methods": {
+  "per_solid_tol0.05": {
+   "bodies": 40,
+   "watertight": 40,
+   "triangles": 16720,
+   "not_watertight_idx": []
+  },
+  "per_solid_tol0.02": {
+   "bodies": 40,
+   "watertight": 40,
+   "triangles": 16720,
+   "not_watertight_idx": []
+  },
+  "per_solid_tol0.1": {
+   "bodies": 40,
+   "watertight": 40,
+   "triangles": 16720,
+   "not_watertight_idx": []
+  }
+ },
+ "stl_current": {
+  "sha256": "19681e13daa6c91bd9b8acf58c77918afebc0ed0093c21f10c2a74e83f69dd74",
+  "size": 836084,
+  "process_true_merge": {
+   "bodies": 72,
+   "watertight": 38,
+   "whole_watertight": false
+  },
+  "process_false_raw": {
+   "bodies": 16720,
+   "watertight": 0,
+   "whole_watertight": false
+  }
+ },
+ "merged_whole": {
+  "watertight": false,
+  "non_manifold_edges": 34
+ }
+}

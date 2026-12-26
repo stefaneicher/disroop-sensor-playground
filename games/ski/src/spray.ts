@@ -1,0 +1,80 @@
+/** Snow thrown up by the skis: one pool of points, for one racer or many. */
+import * as THREE from 'three';
+import { radialTexture } from '../../tennis/src/gfx/textures.ts';
+
+export interface SprayFrom {
+  x: number;
+  y: number;
+  z: number;
+  /** Direction of travel; 0 looks along -z. */
+  heading: number;
+  grad: number;
+  v: number;
+  lean: number;
+  psi: number;
+  air: boolean;
+}
+
+export class Spray {
+  readonly points: THREE.Points;
+  private readonly pos: Float32Array;
+  private readonly vel: Float32Array;
+  private readonly life: Float32Array;
+  private readonly age: Float32Array;
+  private head = 0;
+
+  constructor(n = 1600) {
+    this.pos = new Float32Array(n * 3).fill(-9999);
+    this.vel = new Float32Array(n * 3);
+    this.life = new Float32Array(n);
+    this.age = new Float32Array(n);
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(this.pos, 3));
+    g.setAttribute('age', new THREE.BufferAttribute(this.age, 1));
+    const m = new THREE.PointsMaterial({ map: radialTexture([[0, 0.8], [0.35, 0.4], [1, 0]]), color: 0xf4f8ff, size: 1, transparent: true, opacity: 0.3, depthWrite: false });
+    // powder: a fine jet at the edge that spreads into a thin cloud
+    m.onBeforeCompile = (s) => {
+      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float age;\nvarying float vAge;')
+        .replace('gl_PointSize = size;', 'vAge = age; gl_PointSize = size * (0.1 + 0.95 * age);');
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vAge;')
+        .replace('#include <map_particle_fragment>', '#include <map_particle_fragment>\ndiffuseColor.a *= (1.0 - vAge) * (1.6 - 1.1 * vAge);');
+    };
+    this.points = new THREE.Points(g, m);
+    this.points.frustumCulled = false;
+  }
+
+  /** `share`: part of the full amount, when many racers use the pool. */
+  emit(k: SprayFrom, dt: number, share = 1): void {
+    const carve = Math.abs(k.lean) * Math.min(1, k.v / 25) + Math.abs(k.psi);
+    const rate = k.air ? 0 : Math.min(1100, carve * k.v * 26 + k.v * 7) * share;
+    const n = Math.floor(rate * dt + Math.random());
+    const [sin, cos] = [Math.sin(k.heading), Math.cos(k.heading)];
+    const side = -Math.sign(k.lean || 1);
+    for (let i = 0; i < n; i++) {
+      const at = this.head;
+      this.head = (at + 1) % this.life.length;
+      const foot = (i % 2 ? 1 : -1) * 0.18 + side * 0.08;
+      const back = 0.5 + Math.random() * (0.6 + k.v * dt); // spread over the way of this frame, not in clumps
+      const out = (0.4 + Math.random() * (0.8 + carve * 6)) * side;
+      this.pos.set([k.x + cos * foot - sin * back, k.y + 0.04 + k.grad * back, k.z + sin * foot + cos * back], at * 3);
+      this.vel.set([cos * out + sin * k.v * 0.3 + (Math.random() - 0.5), 0.4 + Math.random() * (1.1 + carve * 3), sin * out - cos * k.v * 0.3 + (Math.random() - 0.5)], at * 3);
+      this.life[at] = 0.7 + Math.random() * 0.5;
+    }
+  }
+
+  update(dt: number): void {
+    const { pos, vel, life } = this;
+    for (let k = 0; k < life.length; k++) {
+      if (life[k]! <= 0) {
+        pos[k * 3 + 1] = -9999;
+        continue;
+      }
+      life[k] = life[k]! - dt;
+      this.age[k] = Math.max(0, Math.min(1, 1 - life[k]! / 1.2));
+      vel[k * 3 + 1] = vel[k * 3 + 1]! - 6 * dt;
+      for (let c = 0; c < 3; c++) pos[k * 3 + c] = pos[k * 3 + c]! + vel[k * 3 + c]! * dt;
+    }
+    this.points.geometry.getAttribute('position')!.needsUpdate = true;
+    this.points.geometry.getAttribute('age')!.needsUpdate = true;
+  }
+}

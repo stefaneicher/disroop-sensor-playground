@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Flutlicht-Kick · Disroop</title>
+  <link rel="icon" href="../disroop.png">
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="fussball.css">
+  <script type="importmap">{"imports":{"three":"../vendor/three/three.module.js","three/addons/":"../vendor/three/addons/"}}</script>
+  <script type="module" src="../js/games/fussball/src/main.js"></script>
+  <link rel="stylesheet" href="../header.css">
+  <script src="../header.js"></script>
+</head>
+<body>
+  <main id="stage">
+    <div id="hud">
+      <header class="top">
+        <div class="score" aria-live="polite">
+          <div class="main"><span class="who" id="h-home">BER</span><b class="points" id="h-score">0 : 0</b><span class="who" id="h-away">GLE</span></div>
+          <div class="sub"><span id="h-clock">0'</span> · <span id="h-half">1. Halbzeit</span></div>
+        </div>
+        <div class="badges"><span class="badge" id="badge">…</span></div>
+      </header>
+      <section class="swing me"><div class="row"><b id="me-name"></b><span id="me-num"></span></div><div class="bar"><i id="me-stamina"></i></div></section>
+      <canvas id="radar" width="204" height="132"></canvas>
+      <div id="replay" hidden>Wiederholung</div>
+      <div id="banner"><b></b><span></span></div>
+      <div id="power" hidden><i></i></div>
+      <div class="msg" id="msg"></div>
+      <footer class="keys">Pfeile laufen · Shift Sprint · Leertaste Pass oder Tackling · S halten Schuss oder Wechsel · M Ton · F Vollbild · Esc Menü</footer>
+    </div>
+    <div id="touch" hidden><div id="joy"><i></i></div><button id="t-pass">Pass</button><button id="t-shot">Schuss</button></div>
+    <div id="menu" class="overlay">
+      <div class="card">
+        <h1><b>Flutlicht-Kick</b></h1>
+        <p class="muted">Sieben gegen sieben in der Bergsee Arena.</p>
+        <button id="m-start" class="primary">Spiel gegen <span id="m-opp-v"></span></button>
+        <button id="m-season">Saison</button>
+        <button id="m-opp">Gegner wechseln</button>
+        <button id="m-level">Schwierigkeit: <b id="m-level-v"></b></button>
+      </div>
+    </div>
+    <div id="season" class="overlay" hidden>
+      <div class="card">
+        <h2>Saison</h2>
+        <p id="s-next"></p>
+        <table><thead><tr><th></th><th>Club</th><th>Sp</th><th>Tore</th><th>Pkt</th></tr></thead><tbody id="s-table"></tbody></table>
+        <button id="s-play" class="primary">Spielen</button>
+        <button id="s-new">Neue Saison</button>
+        <button id="s-back">Zurück</button>
+      </div>
+    </div>
+    <div id="end" class="overlay" hidden>
+      <div class="card">
+        <h2 id="e-title"></h2>
+        <p class="big"><b id="e-score"></b></p>
+        <p id="e-goals" class="small"></p>
+        <table id="e-stats"></table>
+        <button id="e-again" class="primary">Weiter</button>
+        <button id="e-menu">Menü</button>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{
+  "name": "disroop-sensor-playground-web",
+  "private": true,
+  "type": "module",
+  "description": "Disroop Sensor Playground dashboard (TypeScript, no bundler). Build: ./project web build",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.test.json"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "@types/three": "0.188.0",
+    "three": "0.188.0",
+    "typescript": "7.1.2"
+  }
+}

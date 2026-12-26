@@ -1,6 +1,6 @@
 # Tennis
 
-Tennis im Browser, der **Thingy:52 ist der Schläger**. Ein eigenes Programm im Repo (`tennis/`). Die Bridge liefert es unter
+Tennis im Browser, der **Thingy:52 ist der Schläger**. Ein eigenes Programm im Repo (`games/tennis/`). Die Bridge liefert es unter
 http://127.0.0.1:8052/tennis/ aus, die Bewegungsdaten kommen über den schnellen WebSocket `/api/motion` (100 Hz).
 Ohne Thingy spielst du mit der Tastatur, und der Simulator schwingt für Demos.
 
@@ -39,20 +39,39 @@ Nützliche URL-Parameter: `?demo=1` (Autopilot spielt), `?cam=first|tv`, `?diff=
 | Schlägerfläche geöffnet (Roll ≥ 28° gegenüber Kalibrierung) | Slice (Rückwärtsdrall, flacher und langsamer) |
 | Timing: früh / genau / spät | cross / Mitte / longline (Vorhand früh = links); ganz am Rand des Fensters geht's seitlich ins Aus |
 
+### Handy als Schläger
+
+Im Menü «Mit dem Handy steuern» wählen und den QR-Code scannen (läuft über das [Relay](../input/relay/README.md)).
+Das Handy hochkant wie einen Schlägergriff halten, Oberkante zum Bildschirm: schwingen schlägt, kippen läuft, tippen startet und wirft den Ball hoch.
+«Neutral stellen» kalibriert. Ohne Bewegungssensor schlägt ein Tipp in die Mitte. Bisher nur mit simuliertem Handy getestet.
+
+**Testmodus** (im Menü): Der Spieler auf dem Platz folgt dem Controller live. Die Anzeige nennt Neigung, erkannten Schlag und Tempo, unmögliche
+Drehungen werden rot.
+
 ### Tastatur und Maus (ohne Thingy)
 
 | Taste | Funktion |
 |---|---|
+| Handy: Tippen in der Mitte / am Rand halten | Schlag / laufen |
 | Leertaste / Klick | Schlag (Vorhand oder Rückhand je nach Ballseite), im Menü: Start |
 | ↑ / ↓ gedrückt halten | harter Schlag / Slice |
 | ← / → | seitlich laufen |
 | C | Kamera: 3rd-Person → 1st-Person → TV |
 | K | kalibrieren |
 | M | Ton aus/an |
-| Esc | Menü |
+| F | Vollbild ein und aus (auf dem Handy schaltet `Start` von selbst um) |
+| Esc | im Vollbild: Vollbild beenden, sonst Menü |
 
 Zählweise wie im Tennis: 15/30/40, Einstand, Vorteil, Spiel; ein Satz bis 6 (zwei Spiele Vorsprung, Tiebreak bei 6:6).
 Schwierigkeit `leicht`/`mittel`/`schwer` ändert Laufgeschwindigkeit, Reaktion, Reichweite und Fehlerquote der CPU.
+
+## Schlag und Ballkontakt
+
+- Das Spiel sagt den Treffpunkt voraus. Die Figur läuft so hin, dass der Ball seitlich vor dem Körper liegt, und holt früh aus.
+- Der Schläger wird aus dem Ball berechnet (`gfx/stroke.ts`): Im Kontakt liegt die Mitte der Saiten auf dem Ball, der Ball fliegt genau dort los. Vorhand, beidhändige Rückhand, Slice und Aufschlag haben eigene Wege. Bei tiefen Bällen geht die Figur in die Knie.
+- Der Schläger hat echte Masse (Länge ca. 70 cm, Kopf 26 × 34 cm, 16 × 19 Saiten), die Finger umschliessen den Griff (`gfx/racket.ts`, `gfx/hand.ts`).
+- Tippen oder Leertaste startet den Schwung sofort, der Kontakt folgt nach 0,12 s. Optimal ist der Tipp also kurz bevor der Ball da ist. Auch ohne Ball schwingt der Schläger.
+- Mit dem Thingy führt deine Bewegung den Arm, nur im Kontakt zieht das Spiel den Schläger auf den Ball.
 
 ## Sensor-Mapping
 
@@ -69,23 +88,24 @@ Thingy-Achsen: Z nach oben, für three.js wird `(w,x,y,z)` zu `(w,x,z,−y)`.
 ## Architektur
 
 ```
-Thingy ──BLE 100 Hz──▶ thingy.exe ──WebSocket /api/motion──▶ link.ts ──▶ core/controller.ts (Kalibrierung, Schwung, Taster)
+Thingy ──BLE 100 Hz──▶ thingy.exe ──WebSocket /api/motion──▶ input/link.ts ──▶ input/controller.ts (Kalibrierung, Schwung, Taster)
                                   ◀──POST /api/beep──────────           │
                                   ──GET /tennis/ (embed)──▶ Browser     ▼
                                                               core/game.ts (Physik, Regeln, CPU)  ──▶ scene.ts (three.js) + hud.ts + audio.ts
 ```
 
-- **`tennis/src/core/`**: reiner, deterministischer TypeScript-Spielkern ohne three.js (Unit-Tests in `tennis/test/`):
-  `quat` · `motion` (Frame-Parser) · `calibration` · `swing` (Schwungdetektor) · `controller` · `physics`
+- **`input/`**: gemeinsame Steuerung aller Spiele, siehe [input](../input/README.md): `link` (WebSocket mit Reconnect,
+  LIVE/SIM-Badge aus `/api/state`), `motion` (Frame-Parser), `quat`, `calibration`, `wizard`, `swing` (Schwungdetektor), `controller`.
+- **`games/tennis/src/core/`**: reiner, deterministischer TypeScript-Spielkern ohne three.js (Unit-Tests in `games/tennis/test/`):
+  `court` · `limits` · `physics`
   (Schwerkraft, Luftwiderstand, Magnus/Drall, Absprung, Netz, Bisektion für Zielschläge) · `scoring` · `cpu` · `game`
   (Zustandsmaschine Aufschlag → Rally → Punkt, Autopilot für Demo/Menü) · `rng`.
-- **`tennis/src/`**: Browser-Teil – `scene.ts` (Flutlicht-Platz, Schatten, ACES-Tonemapping, Ballspur, 3 Kameras,
-  devicePixelRatio ≤ 2), `hud.ts`, `audio.ts` (WebAudio: Schlag, Aufsprung, Netz, Publikum), `link.ts`
-  (WebSocket mit Reconnect, LIVE/SIM-Badge aus `/api/state`), `main.ts`.
-- **Kein Bundler:** `tsc` übersetzt nach `tennis/dist/js`, `three` (npm, Version fest) wird nach `dist/vendor/three` kopiert
+- **`games/tennis/src/`**: Browser-Teil – `scene.ts` (Stadion bei Tageslicht mit Himmelsfoto, Schatten, 3 Kameras; auf Handys einfacheres Profil,
+  Auflösung sinkt unter 45 FPS bis 60 %), `gfx/stroke.ts` (Schlägerweg), `gfx/humanoid.ts` (Figur), `hud.ts`, `audio.ts` (WebAudio: Schlag, Aufsprung, Netz, Publikum), `main.ts`.
+- **Kein Bundler:** `tsc` übersetzt nach `games/tennis/dist/js`, `three` (npm, Version fest) wird nach `dist/vendor/three` kopiert
   und per Importmap geladen – das Spiel läuft offline.
-- **Bridge:** `./project tennis build` kopiert `tennis/dist` nach `bridge/internal/tennisapp/dist`, das per `go:embed` in die
-  exe kommt. Motion-Hub `bridge/internal/motion`, Endpunkte in [protocol.md](protocol.md).
+- **Bridge:** `./project tennis build` kopiert `games/tennis/dist` nach `hardware/thingy-bridge/internal/tennisapp/dist`, das per `go:embed` in die
+  exe kommt. Motion-Hub `hardware/thingy-bridge/internal/motion`, Endpunkte in [protocol.md](protocol.md).
 
 ## Entwickeln und testen
 
@@ -95,7 +115,7 @@ Thingy ──BLE 100 Hz──▶ thingy.exe ──WebSocket /api/motion──▶
 ./project bridge test        # u. a. /api/motion ≥ 50 Hz und Tennis-Smoke gegen die echte Bridge im Simulator
 ```
 
-`node tennis/dev/stats.ts` (im Devcontainer) spielt viele Autopilot-Rallys und zeigt
+`node games/tennis/dev/stats.ts` (im Devcontainer) spielt viele Autopilot-Rallys und zeigt
 Gewinnschläge/Fehler je Schwierigkeit – hilfreich beim Balancing.
 
 ## Fehlerbehebung
@@ -128,4 +148,4 @@ und ein vorher eingeschaltetes Mikrofon läuft wieder.
 
 ## Android-App
 
-Die App enthält das Spiel (`tennis/dist` als Assets, Pill „🎾 Tennis“ im Header). `TennisActivity` zeigt es in einer WebView und liest den Thingy direkt per BLE (Spielmodus: 100 Hz, nur Quaternion und Raw). Frames kommen per `window.__thingyFrame`, Beeps/LED gehen per `ThingyNative.beep` an den Thingy. Der Thingy hat nur eine Verbindung: PC-Bridge und App nicht gleichzeitig. Die Pill „⛷ Ski“ startet dieselbe `TennisActivity` mit dem Intent-Extra `game=ski` und lädt `ski/index.html` (Lauberhorn und Streif, siehe [SKI.md](SKI.md)); relative Pfade wie `../js` lösen sich gegen `https://tennis.local/ski/` auf. Die APK gibt es als Artifact `disroop-sensor-playground-debug` im CI-Lauf auf main (bzw. am Release bei Tag `v*`).
+Die App enthält das Spiel (`games/tennis/dist` als Assets, Pill „🎾 Tennis“ im Header). `TennisActivity` zeigt es in einer WebView und liest den Thingy direkt per BLE (Spielmodus: 100 Hz, nur Quaternion und Raw). Frames kommen per `window.__thingyFrame`, Beeps/LED gehen per `ThingyNative.beep` an den Thingy. Der Thingy hat nur eine Verbindung: PC-Bridge und App nicht gleichzeitig. Die Pill „⛷ Ski“ startet dieselbe `TennisActivity` mit dem Intent-Extra `game=ski` und lädt `ski/index.html` (Lauberhorn und Streif, siehe [SKI.md](SKI.md)); relative Pfade wie `../js` lösen sich gegen `https://tennis.local/ski/` auf. Die APK gibt es als Artifact `disroop-sensor-playground-debug` im CI-Lauf auf main (bzw. am Release bei Tag `v*`).

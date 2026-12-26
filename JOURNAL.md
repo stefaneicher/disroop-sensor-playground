@@ -1,5 +1,146 @@
 # Journal
 
+## 2026-12-26 – Webseite: eine Kopfzeile, Handy-Code direkt ab der Startseite
+
+- Startseite, Motion One und Sensoren haben dieselbe Kopf- und Fusszeile (`console/seite.css`). `scripts/check-kopf.mjs` prüft das bei jedem Bau der Webseite.
+- Startseite: Der Knopf «Mit dem Handy steuern» öffnet das Spiel gleich mit dem Code (`?handy=1`). Vorher war er erst im Spielmenü zu finden.
+- Motion One: Vollbild für das 3D-Modell, Regler und Teileliste liegen in der Ansicht. Die sechs Zahlen sind Kacheln mit Link auf den Beleg.
+- Sensoren-Seite im Aussehen der Startseite, ohne fremde CSS-Pakete aus dem Netz.
+
+## 2026-12-26 – Flutlicht-Kick als realistisches Fussballspiel, v0.6.0
+
+- Neues Spiel `games/fussball`: sieben gegen sieben, Fernsehkamera, Stadion mit Publikum, Wiederholung in Zeitlupe, Einzelspiel und Saison mit Cupfinal.
+- Gebaut mit three.js und eigenen Figuren statt mit Godot und Mixamo. So läuft es auf der Webseite, im Windows-Programm und in der App ohne eigenes Programm.
+- Die Partie rechnet ohne Grafik und lässt sich darum prüfen: Bei gleich starken Computerteams fielen in 160 Partien 204 zu 208 Tore. Vorher hatte ein Team einen Vorteil, weil seine Spieler immer zuerst an der Reihe waren.
+- Kopfzeile auf dem Handy hochkant: nur noch Symbole, der Name steht beim offenen Spiel. Fünf Namen hatten keinen Platz.
+- Das Familienspiel `kids-flutlicht-kick` ist unverändert.
+
+## 2026-12-26 – Stand-Modus für Ski und Tennis, Motion One ohne eckiges Loch
+
+- Tennis zu zweit: zwei Handys, geteilter Bildschirm, Warteschlange (wer gewinnt, bleibt). Beide Seiten spielen nach denselben Regeln; in 120 Partien zwischen gleich starken Automaten gingen die Punkte 52 zu 48 aus.
+- Ski hat einen Stand-Modus (Menü oder `?stand=1`): ein QR-Code für alle, Warteschlange auf den Handys, Tagesrangliste, keine Bedienung nötig. Wer nicht tippt, rückt ans Ende. Mit zwei simulierten Handys geprüft, braucht wie Skicross das neue Relay.
+- Kopfzeile: Unter 1400 px Breite zeigt das Spiel nur noch den Spielstand und das Menü nur die Navigation. Mit Skicross als viertem Eintrag hatten sie sich überdeckt. Die Prüfung deckt jetzt auch die Desktop-Breite ab.
+- Motion One: Die Oberschale hat keinen Servicedurchbruch mehr (Entscheid Stefan). Alle digitalen Prüfungen wiederholt.
+
+## 2026-12-25 – Skicross mit bis zu 20 Handys
+
+- Neues Spiel `games/skicross`: Warteraum mit QR-Code und Spitznamen, gemeinsames Rennen, Rangliste des Tages. Es läuft ohne Bedienung weiter, damit ist es zugleich der erste Teil des Stand-Modus.
+- Die Strecke ist erfunden, liegt aber auf dem echten Gelände am Lauberhorn (1070 m, Siegerzeit rund 50 s).
+- Test mit 20 simulierten Handys über das Relay, inklusive vollem Raum und Verbindungsabbruch. Auf der Webseite geht es mit vielen Handys erst, wenn das neue Relay ausgerollt ist.
+- Fahrer lassen sich einfärben und mit weniger Zeichenaufrufen darstellen (`SkierModel.compact`).
+
+## 2026-12-25 – Webseite auf einer Seite, Motion One mit echtem Schaltplan
+
+- Startseite und Projektseite sind eine Seite: spielen, Mission, Steuern, Funktionsweise, Bausteine, Motion One, Entstehung. `projekt.html` leitet alte Links um, die Tabelle der Anforderungen steht nur noch in `docs/MISSION.md`.
+- Motion One: der echte Schaltplan aus KiCad statt eines gezeichneten Blockbilds, Vorder- und Rückseite der Platine untereinander, frühere Stände nicht mehr verlinkt. Im 3D-Modell zoomen Mausrad und zwei Finger.
+
+## 2026-12-25 – Relay online, Handy im Tennis, echte Streif
+
+- Relay läuft bei Google Cloud Run in Zürich. Mit einem simulierten Handy am selben PC gemessen: 16 ms im Mittel über das Relay (20 Messungen, Maximum 29 ms).
+- Das Relay kann jetzt Räume mit bis zu 24 Handys, als Grundlage für Skicross. Diese Version ist noch nicht ausgerollt.
+- Tennis: QR-Code im Menü, das Handy ist hochkant der Schläger. Testmodus zeigt Spieler, Schlag und Tempo live, Menü und Kalibrierung passen auf kleine Handys. 60 Werte pro Sekunde reichen für den Schwung (Test).
+- Ski: Streif mit echtem Gelände (Land Tirol, OpenStreetMap), Kitzbühel im Tal, Wilder Kaiser im Norden. Der Autopilot fährt sie in 110,2 s ohne Sturz, der Rekord ist 111,6 s.
+- Behoben: Das Budget-Skript hätte bei einer noch nicht bereiten Budget-API ein zweites Budget anlegen können. Der Firmware-Job in der CI scheiterte an einem fehlenden Ausführungsrecht.
+
+## 2026-12-25 – Motion-One-Werkzeuge auf Ubuntu 26.04 (Renovate #35)
+
+- Altes und neues Image nebeneinander verglichen: Platinendaten gleich, Gehäuseprüfung, FEM und Slicing ohne Unterschied, der zählt. Details in `hardware/motion-one/management/TOOLCHAIN.md`.
+
+## 2026-12-25 – Lauberhorn nach der Kamerafahrt, neuer Tennisschläger, v0.5.0
+
+- Ski: Unebenheiten am Lauberhorn weg. Das Kernen-S hatte −17 bis +52 % Gefälle, weil das Höhenmodell dort einen Graben zeigt, jetzt 15 bis 18 %. Neu mit Querneigung und runden Absprungkanten (auch an der Streif). Ein Test verbietet Gegensteigung und kurze Buckel.
+- Ski: Umgebung nach der Helmkamera-Fahrt von 2024: Sonne und Schatten vom Januarmittag, klarer Himmel, Berge im blauen Schatten, dichte rote Netze mit Banden, breite blaue Linien, Schneewand am Alpweg, Zuschauer am Girmschbiel, Tribüne im Ziel. Bandentexte sind eigene.
+- Der Autopilot fährt das Lauberhorn in 134,1 s und die Streif in 114,1 s, beide ohne Sturz und mit allen Toren.
+- Tennis: Die Holme des Schlägers liefen durch die Bespannung bis zur Spitze (Vorzeichenfehler). Schläger neu in echten Massen, Hände mit Fingern, der Ball liegt in der Handfläche.
+
+## 2026-12-25 – Vollbild
+
+- Startseite: «Vollbild» öffnet das gewählte Spiel bildschirmfüllend. In Tennis, Ski und Dashboard gibt es einen Knopf in der Kopfzeile und die Taste F.
+- Auf dem Handy schaltet «Start» selbst ins Vollbild. iPhones erlauben das im Browser nicht.
+- `phone-check.js` prüft jetzt auch die Kopfzeile im Menü.
+
+## 2026-12-25 – Lauberhorn mit echtem Gelände, Sensoren und Motion One auf der Webseite, v0.4.0
+
+- Ski: Das Lauberhorn folgt der echten Rennlinie. Höhen, Wald, 822 Gebäude, Wengernalpbahn und drei Sessellifte kommen aus offenen Daten von swisstopo und OpenStreetMap (`games/ski/dev/terrain.mjs`). Eiger, Mönch und Jungfrau stehen in ihrer echten Richtung.
+- Ski-Physik: In Kurven, die enger sind als der Kantengriff erlaubt, driften die Ski und verlieren Tempo. Der Autopilot fährt das Lauberhorn in 136,5 s ohne Sturz und trifft alle 52 Tore (Rekord 142,6 s).
+- Startseite: dritter Platz «Sensoren» öffnet das Dashboard mit simulierten Werten, die Karten Thingy:52 und Motion One sind anklickbar.
+- Motion-One-Seite neu: 3D-Modell zum Drehen und Auseinanderziehen aus den r5-Gehäusedaten, Blockschaltbild, Leiterplatte mit erklärten Bauteilen, drei Kurven aus den ngspice-Simulationen. Offene Punkte bleiben sichtbar.
+- Kopfzeile der Spiele: In schmalen Fenstern überlappte die Navigation den Spielstand.
+
+## 2026-12-24 – Review des ganzen Projekts und Aufräumen
+
+- Review aus sieben Rollen in `docs/REVIEW_2026-12-24.md`, Mission, Ziele und Anforderungen neu in `docs/MISSION.md`.
+- Webseite: neue Seite «Projekt» mit fünf Ebenen, gleiche Navigation auf Startseite, Projekt und Motion One. Motion-One-Seite auf r5 nachgeführt.
+- CI: neuer Bereich `repo` prüft tote Links, Familienspiele, `./t`, Doku und Firmware-Host-Tests von Motion One. Bisher lief davon nichts automatisch.
+- GOAL, PROGRESS, RESUME, THREADS und der alte Plan liegen im Archiv `docs/archiv/`.
+
+## 2026-12-24 – Handy als Controller: Relay, Pad-Seite, QR-Code (lokal)
+
+- Neu `input/relay/` (Go): verbindet Bildschirm und Handy über einen Raum mit 4-stelligem Code, speichert nichts.
+- Neu Pad-Seite: Handy quer halten, kippen lenkt, nach vorne neigen oder Finger halten ist die Hocke, kurz tippen startet und springt. Ohne Sensor lenkt Touch links und rechts.
+- Ski-Menü zeigt QR-Code und Raum-Code, Badge «HANDY». Eigener QR-Generator (`input/qr.ts`), keine neue Abhängigkeit.
+- `./project relay test` steuert Ski mit einem simulierten Handy. Offen: Hosting, echtes Handy, Tennis.
+
+## 2026-12-24 – Ski und Tennis fotorealistischer, Schläger trifft den Ball, eine Kopfzeile
+
+- Ski: Himmel, Schnee, Fels und Tannen aus Fotos (Poly Haven, CC0), Berge aus echten Höhendaten. Fahrer neu mit durchgehendem Körper, richtiger Hocke und gebogenen Stöcken. Verfolgerkamera hinkt bei Tempo nicht mehr nach. Ziel 0,62 statt 2,47 Mio. Dreiecke, der Smoke prüft es jetzt mit.
+- Tennis (User: «laggt», Schläger trifft nicht): Die Schlaganimation begann bisher erst nach dem Ballkontakt. Neu wird der Treffpunkt vorausberechnet, die Mitte der Saiten liegt im Kontakt auf dem Ball. Vorhand, beidhändige Rückhand, Slice und Aufschlag haben eigene Wege.
+- Tennis, Reaktion auf Tippen: Schwung startet im nächsten Bild, ein Tipp vor dem Aufschlag wirft den Ball. Gemessen in Chrome mit Handy-Format und 4-fach gedrosselter CPU: Median 74 ms bis zur sichtbaren Bewegung, Bildzeit 18 ms (vor dem Optimieren 100 ms und 30 ms). Auf einem echten Handy noch nicht gemessen.
+- Tennis spielt jetzt bei Tageslicht statt Flutlicht. Spielbalance mit `dev/stats.ts` verglichen, praktisch gleich.
+- Kopfzeile von Playground und Spiel zusammengelegt.
+
+## 2026-12-24 – Handy-Ansicht, Ski-Kamera, Updates
+
+- Handy (User-Screenshot): Kopfzeile überlappte, Schlag-Anzeige verdeckte die Spielfigur, Logo unlesbar. Neu schlanke Zeilen oben, Logo auf dunklem Grund, Menü auf GitHub Pages mit «Start» statt toter Links. Ski hat jetzt Touch-Steuerung.
+- Neu `games/tennis/dev/phone-check.js`: prüft Startseite, Tennis und Ski in drei Handygrössen auf Überlappung und tote Menülinks. Vorher 21 Probleme, jetzt 0. Läuft in jedem `./project tennis test`.
+- Ski: Felsen am Hundschopf stehen neben der Piste, die TV-Kamera sucht sich einen Platz mit freier Sicht (Bäume, Felsen, Zuschauer).
+- Acht Renovate-Updates übernommen (three 0.188, TypeScript 7.1.2, Go-Module, GitHub Actions).
+- «Kassette» auf der Startseite heisst jetzt «Spiel».
+
+## 2026-12-24 – Ordner-Umbau, Schritt 5: `hardware/motion-one/`
+
+- `devices/motion-one/` → `hardware/motion-one/`. Skripte und lebende Dokumente umgestellt, veröffentlichte Adresse unverändert.
+- Bewusst unverändert (alte Pfade im Text): V1-Baseline, Logs, Handoffs, Prüfbelege, erzeugte Regulatory-Seiten, Firmware-Quellen und die drei Dateien mit Prüfsumme im V1-Manifest (`INTERFACES.json`, `REQUIREMENTS.md`, `TECHNISCHER_BERICHT_V1.md`).
+- `gen_mo_sch_hier.py` musste den Pfad wechseln, seine Prüfsumme in `hierarchical_SHA256SUMS.txt` gilt für den Stand davor.
+
+## 2026-12-24 – Ordner-Umbau, Schritt 4: `games/tennis/` und Startseite
+
+- `tennis/` → `games/tennis/`, Startseite `index.html` → `console/index.html`.
+- Neu `scripts/site.sh`: stellt die Pages-Seite zusammen (Workflow und lokal) und prüft die Links der Startseite. Öffentliche Adressen unverändert.
+
+## 2026-12-24 – Ordner-Umbau, Schritt 3: `hardware/`
+
+- `bridge/` → `hardware/thingy-bridge/` (mit `shared/`), `android/` → `hardware/android/`. Go-Modulpfad angepasst, App-Kennung unverändert. Alle `./project`-Befehle bleiben gleich.
+- Verweise in `devices/motion-one` zeigen noch auf die alten Pfade, sie kommen mit dem letzten Schritt.
+
+## 2026-12-24 – Ordner-Umbau, Schritt 2: `games/ski/` und `console/`
+
+- Ski (Quellen, Seite, Tests) nach `games/ski/`, gemeinsame Kopfzeile nach `console/`. Build bleibt in `tennis/`, Adressen unverändert.
+- Offen: `tennis/` → `games/tennis/` und Startseite → `console/` brauchen eine Änderung am Pages-Workflow.
+
+## 2026-12-24 – Ordner-Umbau, Schritt 1: `input/`
+
+- Entscheid: vorerst keine eigene Domain, GitHub Pages reicht. Repo-Name bleibt deshalb, der Ordner-Umbau läuft trotzdem.
+- Verbindung, Lage, Kalibrierung und Schwung aus `tennis/src` nach `input/` verschoben, Tests mitgezogen. Tennis und Ski nutzen es gemeinsam. Der Einstieg im Build heisst neu `js/tennis/src/main.js`, die Adressen der Spiele sind gleich.
+- Bridge-Smoke misst die Dauer des Ereignis-Stroms, statt 3 s anzunehmen (`curl` brauchte lokal 3.3 s, 33 Ereignisse waren korrekt).
+
+## 2026-12-24 – disroop Playground: Startseite als Konsole, neue README
+
+- `index.html` neu nach `docs/KONZEPT_PLAYGROUND.md`: Konsole mit Bildschirm und Kassetten (Demo läuft im Bildschirm), Controller-Leiter mit ehrlichem Stand, Weg der Bewegung, Making-of, Link für Firmen. Bilder in `tennis/static/vorschau/` und bei der Motion-One-Präsentation, beides veröffentlicht der Pages-Workflow schon.
+- README erzählt den Playground, der Thingy-Teil liegt neu in `docs/THINGY.md`.
+- Geprüft in Chrome (Desktop, 390 px Breite, Tennis-Demo). Kinderspiele bewusst nicht verlinkt (User). Offen: Domain, Repo-Umbenennung, Ordnerumbau, Handy-Controller.
+- Beim Erneuern der Ski-Bilder gefunden, noch nicht behoben: Am Hundschopf (Lauberhorn) hängt ein Fels ins Bild der Verfolgerkamera, in der TV-Ansicht (Langentrejen) verdeckt eine Tanne die Kamera.
+
+## 2026-12-24 – Motion One: Gehäuse r5 gebaut und geprüft
+
+- Der erste r5-Bau fiel durch: Oberschale in den Platinenhaken, Stirnwände an der Nut nur 0.2–0.6 mm, weil sie der versetzten Lippe nicht folgten. Behoben und neu gebaut.
+- Jetzt 0 Kollisionen, Wände ≥ 1.0 mm (eine Ausnahme 0.78 mm am Lippenende), Lippenspiel min 0.257 mm, Druckdateien dicht, Slice ohne Warnung auf einer Platte, 3.9 h und 81 g PETG (alles SIMULATION). Druck und Passprobe offen.
+- Upload-Pakete neu (Platinen r4, Gehäuse r5), Anleitungen für beide Platinen. Details: `devices/motion-one/management/handoffs/mechanical-engineer/2026-12-24-r5.md`.
+
+## 2026-12-24 – Motion One: Preise, Lager und Fertigungsdaten vor Bestellung
+
+- Alle 43 Teile neu abgefragt, Platinen- und Versandpreise ohne Login gelesen, Gerber/BOM/CPL gegen die KiCad-Quelle geprüft: `devices/motion-one/sourcing/ANGEBOTE_V1.md` Abschnitt 000. ICM-45686 nur noch 163 Stück, E73 167. Nichts bestellt.
+
 ## 2026-11-28 – Flutlicht-Kick neu (Three.js)
 
 - `games/kids-flutlicht-kick/index.html` neu geschrieben (three 0.160, Bloom): 7 gegen 7 auf Kleinfeld, Spielerwechsel, KI mit Formation/Pressing/Decken, Torhüter, Standardsituationen, Halbzeit, Einlauf, Tor-Wiederholung, Jubel-Effekte, Radar, Menü mit Demo-Spiel, drei Gegner und drei Hilfe-Stufen.

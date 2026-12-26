@@ -7,7 +7,7 @@ description: "Team-Status als Threads mit Sub-Threads: Aufträge, Agents, User-F
 
 Der Manager führt wie ein Team-Manager **Threads**: ein Thread ist ein Faden einer Sache, Sub-Threads beliebig tief.
 
-## Daten: `THREADS.json` (Repo-Root)
+## Daten: `THREADS.json` (Repo-Root; das alte Brett liegt in `docs/archiv/`, bei Bedarf neu anlegen)
 ```json
 {"project":"…","updated":"ISO-Zeit","session":"<Copilot-Session-ID>","threads":[
  {"id":"T-01","parent":null,"title":"…","kind":"task|feedback|question|decision","topic":"…",

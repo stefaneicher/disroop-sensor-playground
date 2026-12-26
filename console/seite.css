@@ -1,0 +1,19 @@
+/* Gemeinsamer Rahmen der Webseiten (Startseite, Motion One, Sensoren): Farben, Schrift, Kopf- und Fusszeile.
+   Die Kopfzeile steht in jeder Seite im HTML; scripts/check-kopf.mjs prüft, dass sie überall gleich ist. */
+:root{color-scheme:dark;--bg:#111827;--deep:#0b1120;--card:#1f2937;--line:#374151;--b:#a3e635;--txt:#f9fafb;--mut:#a7b0be}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.55}
+a{color:var(--b)}
+:focus-visible{outline:3px solid var(--b);outline-offset:3px}
+.wrap{max-width:1120px;margin-inline:auto;padding-inline:24px}
+.kopf{display:flex;justify-content:space-between;align-items:center;gap:10px 24px;flex-wrap:wrap;padding-block:20px}
+.kopf .marke{font-size:1.05rem;font-weight:700;letter-spacing:-.01em;color:var(--txt);text-decoration:none}
+.kopf nav{display:flex;align-items:center;gap:4px 22px;font-size:.95rem;flex-wrap:wrap}
+.kopf nav a{color:var(--mut);text-decoration:none;padding:6px 0;border-bottom:2px solid transparent}
+.kopf nav a:hover{color:var(--txt)}
+.kopf nav a[aria-current]{color:var(--txt);border-color:var(--b)}
+.gh{display:inline-flex;align-items:center;gap:7px}.gh svg{width:18px;height:18px;flex:none}
+.fuss{padding-block:26px 40px;color:var(--mut);font-size:.9rem;display:flex;gap:10px 24px;flex-wrap:wrap}
+.fuss span{margin-right:auto}
+.fuss .gh{color:var(--txt);text-decoration:none}.fuss .gh:hover{color:var(--b)}
+@media(max-width:560px){.kopf nav{gap:4px 18px}}

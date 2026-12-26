@@ -8,7 +8,7 @@ Alle Befehle laufen im Repo-Ordner unter **WSL**. Builds und Tests laufen im Dev
 |---|---|
 | `./project help` | Übersicht |
 | `./project image` | Devcontainer-Image `disroop-sensor-playground-dev` neu bauen. Andere Befehle bauen es beim ersten Gebrauch automatisch. |
-| `./project test` | alle Tests: bridge, web, android |
+| `./project test` | alle Tests: repo, bridge, web, tennis, relay, android |
 | `./project build` | `build/thingy.exe`, `build/thingy-linux` und `build/disroop-sensor-playground-debug.apk` |
 | `./project run [args]` | wie `./project bridge run [args]` |
 
@@ -30,11 +30,19 @@ Alle Befehle laufen im Repo-Ordner unter **WSL**. Builds und Tests laufen im Dev
 
 | Befehl | Wirkung |
 |---|---|
-| `unit` | `node --test bridge/web/test/` |
+| `unit` | `node --test hardware/thingy-bridge/web/test/` |
 | `smoke` | Mock-Server + headless Chromium: Live-Werte, Lied- und LED-Steuerung, keine JS-Fehler |
 | `test` | `unit` + `smoke` |
 | `serve` | Mock-Server mit Simulator auf http://localhost:8053. `PORT=…` ändert den Port, `Strg+C` stoppt. |
 | `screenshot` | `build/dashboard.png` und `build/dashboard-mobile.png` |
+
+### `./project relay …` ([scripts/relay.sh](../scripts/relay.sh))
+
+| Befehl | Wirkung |
+|---|---|
+| `unit` / `build` / `smoke` / `test` | Go-Prüfungen, `build/relay-linux`, simuliertes Handy gegen Ski und Tennis, 20 Handys im Skicross, Ski-Stand, Tennis zu zweit, Fussball, alles zusammen |
+| `image` | Docker-Image `disroop-relay` |
+| `serve` | Spiele und Relay auf http://localhost:8070/tennis/static/ski/ (echte Handys brauchen HTTPS) |
 
 ### `./project android …` ([scripts/android.sh](../scripts/android.sh))
 
@@ -162,7 +170,7 @@ curl.exe -s -X POST -H "Content-Type: application/json" -d '{"r":255,"g":0,"b":0
 
 ## Lied und LED
 
-- Das Lied besteht aus 24 Noten aus `shared/chorus.json`. Pro Note sendet die exe `[hz, on_ms, volume]` an den Lautsprecher (Frequenz-Modus).
+- Das Lied besteht aus 24 Noten aus `hardware/thingy-bridge/shared/chorus.json`. Pro Note sendet die exe `[hz, on_ms, volume]` an den Lautsprecher (Frequenz-Modus).
 - Die LED leuchtet während einer Note in einer Farbe je Tonhöhe (A = rot, 30° Farbton pro Halbton). In der Pause ist sie aus.
 - **Starten und stoppen:**
   - Taster am Thingy (bei laufender `thingy.exe` oder App)
@@ -200,7 +208,7 @@ curl.exe -s -X POST -H "Content-Type: application/json" -d '{"r":255,"g":0,"b":0
   - Mikrofon & Taster
 - **Lied:** spielt in der App **einmal** durch, der Taster am Thingy startet und stoppt es.
 - **Kein Bluetooth/keine Berechtigung:** Die App zeigt einen Knopf „Bluetooth einschalten“ bzw. „Berechtigung erteilen“.
-- Installation: siehe [README](../README.md#android-app-installieren) und [android/README.md](../android/README.md).
+- Installation: siehe [THINGY.md](THINGY.md#android-app-installieren) und [hardware/android/README.md](../hardware/android/README.md).
 
 ## Thingy aufwecken
 

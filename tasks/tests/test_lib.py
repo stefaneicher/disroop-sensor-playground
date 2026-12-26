@@ -7,7 +7,7 @@ from invoke import Exit, MockContext, Result
 
 from tasks import _lib
 from tasks.dev import areas_for, removable
-from tasks.info import progress_rows, summarize_progress
+from tasks.info import open_tasks
 from tasks.release import release_command
 
 
@@ -85,25 +85,15 @@ class ReleaseTest(unittest.TestCase):
                 release_command(v)
 
 
-class ProgressTest(unittest.TestCase):
-    TABLE = """| # | Meilenstein | Status | Notiz |
-|---|---|---|---|
-| 0 | Repo | ✅ | x |
-| 7 | Bridge | 🔄 | y |
-| 10 | Hardware | ⬜ | |
-"""
-
-    def test_rows_and_summary(self):
-        self.assertEqual(progress_rows(self.TABLE), [("0", "Repo", "✅"), ("7", "Bridge", "🔄"), ("10", "Hardware", "⬜")])
-        summary = summarize_progress(self.TABLE)
-        self.assertIn("✅ 1 · 🔄 1 · ⬜ 1", summary)
-        self.assertIn("Bridge", summary)
-        self.assertNotIn("Repo", summary)
+class OpenTasksTest(unittest.TestCase):
+    def test_counts_open_tasks_per_section(self):
+        text = "## Offen\n### Ski (User)\n- [ ] a\n- [x] b\n- [~] c\n### Fertig\n- [x] d\n"
+        self.assertEqual(open_tasks(text), [("Ski", 2)])
 
 
 class DevTest(unittest.TestCase):
     def test_areas(self):
-        self.assertEqual(areas_for(None), ["bridge", "web", "tennis", "android", "cli"])
+        self.assertEqual(areas_for(None), ["repo", "bridge", "web", "tennis", "relay", "android", "cli"])
         self.assertEqual(areas_for("web"), ["web"])
         with self.assertRaises(Exit):
             areas_for("ios")

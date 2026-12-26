@@ -21,14 +21,14 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        area: [bridge, web, tennis, android]
+        area: [repo, bridge, web, tennis, relay, android]
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
       # Same image as local ./project and VS Code: .devcontainer/Dockerfile
-      - uses: docker/setup-buildx-action@v3
+      - uses: docker/setup-buildx-action@v4
       - name: Devcontainer-Image bauen (gecacht)
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: .devcontainer
           tags: disroop-sensor-playground-dev
@@ -40,11 +40,11 @@ jobs:
         run: ./project ${{ matrix.area }} test
 
       - name: Build
-        if: matrix.area != 'web' && matrix.area != 'tennis'
+        if: matrix.area == 'bridge' || matrix.area == 'android'
         run: ./project ${{ matrix.area }} build
 
-      - uses: actions/upload-artifact@v4
-        if: matrix.area != 'web' && matrix.area != 'tennis'
+      - uses: actions/upload-artifact@v7
+        if: matrix.area == 'bridge' || matrix.area == 'android'
         with:
           name: ${{ matrix.area }}
           path: |
@@ -52,16 +52,45 @@ jobs:
             build/disroop-sensor-playground-debug.apk
           if-no-files-found: error
 
+  # Motion One: Firmware für den nRF52840 bauen, eine Compiler-Warnung zählt als Fehler
+  firmware:
+    name: firmware
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - name: Zephyr-Image bauen (gecacht)
+        uses: docker/build-push-action@v7
+        with:
+          context: hardware/motion-one/docker/firmware
+          tags: disroop-motion-one-fw
+          load: true
+          cache-from: type=gha,scope=firmware
+          cache-to: type=gha,scope=firmware,mode=max
+      - name: Host-Tests und Zephyr-Build
+        run: ./project hw fw "bash hardware/motion-one/firmware/smoke.sh build/firmware"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: motion-one-firmware
+          path: |
+            build/firmware/zephyr.uf2
+            build/firmware/zephyr.hex
+            build/firmware/zephyr.sha256
+            build/firmware/unit-tests.log
+            build/firmware/app-build.log
+            build/firmware/versions.txt
+          if-no-files-found: error
+
   release:
     name: Release
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: test
+    needs: [test, firmware]
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/download-artifact@v5
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
         with:
           path: dist
           pattern: "{bridge,android}"

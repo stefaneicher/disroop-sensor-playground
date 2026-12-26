@@ -22,12 +22,12 @@ der Stimme folgen.
 |---|---|---|
 | Stimme | `tts.py` | Englisch: [Kokoro](https://github.com/thewh1teagle/kokoro-onnx) (offline, Apache-2.0). Deutsch: [Piper](https://github.com/rhasspy/piper), Stimme «Thorsten» (offline). → `build/<lang>/tts/*.wav`, `build/<lang>/durations.json` |
 | Aufnahme | `rec.py` | Headless Chromium. Spiele mit virtueller Uhr (rAF/`performance.now` pro Bild weitergeschaltet), darum flüssige 30 fps auch mit Software-WebGL. Dashboard in Echtzeit gegen den Mock-Server (Simulator). |
-| 3D und BOM | `scene.html`, `bom.py` | three.js-Szenen aus `devices/motion-one/mechanics/assembly_stl` und `devices/motion-one/sourcing/BOM_V1.md`, Bild für Bild über `renderAt(t)` |
+| 3D und BOM | `scene.html`, `bom.py` | three.js-Szenen aus `hardware/motion-one/mechanics/assembly_stl` und `hardware/motion-one/sourcing/BOM_V1.md`, Bild für Bild über `renderAt(t)` |
 | Schnitt | `render.py` | HUD-Rahmen, Zooms, Überblendungen, Untertitel → `build/scenes/*.mp4` |
 | Ton | `audio.py` | Stimme + leiser synthetischer Klangteppich |
 | Gesamt | `pipeline.sh`, `lang.py`, `Dockerfile`, `scripts/video.sh` | Reihenfolge, Sprache (`VIDEO_LANG`), Werkzeug-Image, `./project video` |
 
 ## Aussagen im Video
 
-Nur belegte Aussagen gemäss `devices/motion-one/media/HANDOFF_MARKETING.md`. Die Teilekosten (rund 20 USD pro Gerät)
+Nur belegte Aussagen gemäss `hardware/motion-one/media/HANDOFF_MARKETING.md`. Die Teilekosten (rund 20 USD pro Gerät)
 sind als Berechnung genannt. Laufzeit, Latenz und andere Hardware-Messwerte sind bewusst nicht im Video (NOT RUN).

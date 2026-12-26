@@ -19,18 +19,18 @@ if [[ $step == all || $step == tts ]]; then python3 $V/tts.py; fi
 if [[ $step == all || $step == record ]]; then
   python3 $V/bom.py
   python3 -m http.server 8099 --bind 127.0.0.1 >/dev/null 2>&1 & HTTP=$!
-  node bridge/web/dev/mock-server.js --port 8053 >/dev/null 2>&1 & MOCK=$!
+  node hardware/thingy-bridge/web/dev/mock-server.js --port 8053 >/dev/null 2>&1 & MOCK=$!
   trap 'kill $HTTP $MOCK 2>/dev/null || true' EXIT
   sleep 2
   S=http://127.0.0.1:8099
   python3 $V/rec.py home "$S/index.html" still 0
-  python3 $V/rec.py sls  "$S/devices/motion-one/media/presentation/GEHAEUSE_FERTIGUNG_SLS_2026-11-08.html" still 0
+  python3 $V/rec.py sls  "$S/hardware/motion-one/media/presentation/GEHAEUSE_FERTIGUNG_SLS_2026-11-08.html" still 0
   python3 $V/rec.py dash    "http://127.0.0.1:8053/" rt scene:s3 2
   python3 $V/rec.py explode "$S/$V/scene.html?mode=explode&lang={lang}" det scene:s6
   python3 $V/rec.py pcb     "$S/$V/scene.html?mode=pcb&lang={lang}" det 'scene:s7*0.42'
   python3 $V/rec.py bom     "$S/$V/scene.html?mode=bom&lang={lang}" det 'scene:s7*0.44'
-  python3 $V/rec.py tennis  "$S/tennis/dist/?demo=1&nohint&cam=third" shim scene:s4 3
-  python3 $V/rec.py ski     "$S/tennis/dist/ski/?demo=1&nohint&course=lauberhorn" shim scene:s5 6
+  python3 $V/rec.py tennis  "$S/games/tennis/dist/?demo=1&nohint&cam=third" shim scene:s4 3
+  python3 $V/rec.py ski     "$S/games/tennis/dist/ski/?demo=1&nohint&course=lauberhorn" shim scene:s5 6
 fi
 
 if [[ $step == all || $step == render ]]; then

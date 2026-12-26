@@ -5,25 +5,31 @@ Konkrete, offene Aufgaben für das ganze Repo. Ideen ohne Entscheid stehen in [`
 **Regeln**
 - Neue Aufgabe: unten eintragen (`- [ ]`, Bereich in Klammern, kurzer Satz).
 - Erledigt: `- [x]` setzen und das Datum anhängen, Details gehören in `JOURNAL.md`.
-- Der Detailstand je Teilprojekt steht in dessen `RESUME.md`. Hier nur das, was man nicht verlieren darf.
+- Den Überblick mit Reihenfolge führt [`STATUS.md`](STATUS.md). Ändert sich hier etwas Wichtiges, dort nachführen.
+- Den Detailstand von Motion One führt dessen `PROJECT_STATE.md`. Hier nur das, was man nicht verlieren darf.
 
 ## Offen
 
-### Thingy / Spiele (siehe `RESUME.md`)
+### Thingy / Spiele
 - [ ] (Dashboard) Ausrichtung prüfen: Heading und Pitch-Vorzeichen, dann Würfel, LED-Position und 3D-Modell korrigieren.
 - [x] (NFC) Tag neu schreiben und Tap prüfen — 2026-11-09 gemäss PROGRESS, Meilenstein 11.
 - [ ] (Tennis/Ski) Mit echten Bewegungen live testen, Schwellen nachjustieren.
-- [ ] (Release) Optional Release-Tag mit exe und apk.
+- [x] (Ski, 2026-12-24) Fels am Hundschopf verdeckt die Verfolgerkamera, Tanne verdeckt die TV-Kamera bei Langentrejen (gefunden 2026-12-24).
+- [x] (Release, 2026-12-25) Version v0.4.0 mit exe und apk.
+- [x] (Release, 2026-12-25) Version v0.5.0 mit exe und apk.
+- [x] (Release, 2026-12-26) Version v0.6.0 mit exe und apk.
+- [x] (Ski, 2026-12-25) Lauberhorn mit echtem Gelände, Pistenbreiten und Bergen in der richtigen Richtung.
+- [x] (Ski, 2026-12-25) Streif ebenso aus offenen Geodaten (Land Tirol, Generator `games/ski/dev/terrain-streif.mjs`).
 
 ### Android-App: WebViews, Spiele, Verbindung (User, 2026-11-08)
 Status aller Punkte: **offen**.
 - [ ] (Android/Architektur) Die ganze App mit HTML-WebViews bauen, auch die Sensordatenansicht (heute nativ mit Compose). BLE bleibt nativ in Kotlin, das HTML bekommt die Daten wie bei Tennis und Ski per `evaluateJavascript` und `ThingyNative`.
 - [ ] (Android/UI, teilweise 2026-11-08: header.js/css in Tennis+Ski eingebunden, Sensorseite noch Compose, ungetestet) Einen konstanten Header über alle Ansichten, am besten der Header der Sensordatenansicht, auch bei Tennis und Ski.
 - [x] (Ski, 2026-11-08, Layout per Screenshot 844x390 geprüft, nicht auf echtem Handy) Auf dem Handy im Querformat verbessern: Anzeigen sind zu gross, man sieht nicht gut, wo der Skifahrer ist.
-- [ ] (Tennis) Grafik deutlich verbessern, vor allem den Spieler mit dem Arm. Auch das Spielen auf dem Handy ist schwierig. — Teilweise 2026-11-08: Touch-Bedienung (Aussenfünftel = laufen, Mitte = Schlag), grössere Touch-Ziele. Grafik/Arm NICHT verbessert; nicht im Browser getestet.
-- [~] (Ski erledigt 2026-11-08, per Screenshot; Tennis offen) (Tennis/Ski) Menü-Screens im Querformat auf dem Handy sind schlecht bedienbar, Auswahl verbessern.
-- [~] (Ski erledigt 2026-11-08, ohne Gerät nicht live geprüft; Tennis offen) (Tennis/Ski) Kalibriermodus und Testmodus: zeigt live, wie die Bewegung des Geräts auf den Spieler wirkt.
-- [~] (Ski erledigt 2026-11-08, Alarm/Ton nur per Unit-Test, nicht mit echtem Gerät; Tennis offen) (Tennis/Ski) Bewegungsgrenzen: Dreht man das Gerät in einer Weise, die der Spieler (Mensch) nicht machen kann, gibt es Alarm oder Ton. So lernt man den möglichen Bewegungsradius.
+- [x] (Tennis, 2026-12-24: neue Figur, Schläger trifft den Ball, Tageslicht; auf echtem Handy noch nicht getestet) Grafik deutlich verbessern, vor allem den Spieler mit dem Arm. Auch das Spielen auf dem Handy ist schwierig. — Teilweise 2026-11-08: Touch-Bedienung (Aussenfünftel = laufen, Mitte = Schlag), grössere Touch-Ziele. Grafik/Arm NICHT verbessert; nicht im Browser getestet.
+- [x] (Ski 2026-11-08, Tennis 2026-12-25, per Screenshot) (Tennis/Ski) Menü-Screens im Querformat auf dem Handy sind schlecht bedienbar, Auswahl verbessern.
+- [x] (Ski 2026-11-08, Tennis 2026-12-25, ohne echtes Gerät geprüft) (Tennis/Ski) Kalibriermodus und Testmodus: zeigt live, wie die Bewegung des Geräts auf den Spieler wirkt.
+- [x] (Ski 2026-11-08, Tennis 2026-12-25, ohne echtes Gerät geprüft) (Tennis/Ski) Bewegungsgrenzen: Dreht man das Gerät in einer Weise, die der Spieler (Mensch) nicht machen kann, gibt es Alarm oder Ton. So lernt man den möglichen Bewegungsradius.
 - [ ] (Verbindung, teilweise 2026-11-08: ConnectionHub, alle Ansichten migriert, ungebaut/ungetestet) Klären, ob die Verbindung bei jedem Wechsel zwischen Ansichten abbrechen und neu aufgebaut werden muss (heute trennt `TennisActivity.onStop`). Alternative: eine dauerhafte Verbindung (z. B. Service oder gemeinsamer Halter), die alle Ansichten nutzen.
 
 
@@ -31,47 +37,52 @@ Status aller Punkte: **offen**.
 - [x] (Spiele) 21 Familienspiele aus Claude-Artifacts als `games/kids-*` mit `game.json` übernommen — 2026-11-27
 - [x] (Konsole) Startseite `console/kinder/` mit Profilen, Zeitkonto (30 Min. pro Kind, Woche ab Samstag), Eltern-PIN — 2026-11-27
 - [ ] (Test) Startseite auf dem Tablet prüfen (Touch, Vollbild, Warnungen, Abpfiff).
-- [ ] (CI) `tests/kids-zeitkonto.test.mjs` in einen CI-Bereich aufnehmen (z. B. `./project web test`).
+- [x] (CI, 2026-12-24) `tests/kids-zeitkonto.test.mjs` läuft in `./project repo test`.
 - [ ] (Pages) Entscheiden, ob `console/kinder` und `games/kids-*` über Pages laufen sollen; dann Workflow erweitern.
 - [ ] (Android) Kinder-Startseite als Einstieg in der App, Zeitkonto nativ speichern, Spiele nur über die Startseite.
-- [ ] (Flutlicht-Kick) Prototyp-Test Godot + Mixamo (Phase 0 im Zieldesign).
+- [x] (Flutlicht-Kick, 2026-12-26) Realistisches Fussballspiel in `games/fussball`, im Browser statt mit Godot. Offen: Test mit echtem Handy und Thingy.
 
 ### Handy-Controller per QR-Code (User, 2026-11-08, Konzept: [`docs/KONZEPT_HANDY_CONTROLLER.md`](docs/KONZEPT_HANDY_CONTROLLER.md))
-Status aller Punkte: **offen**.
-- [ ] (Pad) Pad-Seite `/pad`: Sensor-Freigabe per Tipp (iOS), Querformat, `deviceorientation`/`devicemotion` → `MotionFrame`, Touch = Taster, Vibration als Feedback.
-- [ ] (Relay) Kleines Go-Relay im Docker-Image: Räume mit Code, wss, Pad → Bildschirm, Ablauf nach Inaktivität, Tests mit Fake-Pads.
-- [ ] (Spiele) `MotionLink` um Quelle `phone` und Relay-Modus erweitern, Header-Badge «Handy».
-- [ ] (Spiele) QR-Code und Raum-Code im Menü von Ski und Tennis anzeigen.
+Stand 2026-12-25: Ski und Tennis laufen mit simulierten Handys (`./project relay test`), das Relay läuft bei Google Cloud Run. Noch kein echtes Handy getestet.
+- [x] (Pad, 2026-12-24, nur simuliert getestet) Pad-Seite `/pad`: Sensor-Freigabe per Tipp (iOS), Querformat, `deviceorientation`/`devicemotion` → `MotionFrame`, Touch = Taster, Vibration als Feedback.
+- [x] (Relay, 2026-12-24, `input/relay/`) Kleines Go-Relay im Docker-Image: Räume mit Code, wss, Pad → Bildschirm, Ablauf nach Inaktivität, Tests mit Fake-Pads.
+- [x] (Spiele, 2026-12-24) `MotionLink` um Quelle `phone` und Relay-Modus erweitern, Header-Badge «Handy».
+- [x] (Ski, 2026-12-24) QR-Code und Raum-Code im Menü.
+- [x] (Tennis, 2026-12-25) QR-Code und Raum-Code im Menü, Handy hochkant als Schläger, nur simuliert getestet.
 - [ ] (Ski) Achsen-Mapping und Kalibrierprofil fürs Handy, live mit iPhone und Android testen.
-- [ ] (Tennis) Prüfen, ob 60 Hz vom Handy für den Schwung reichen.
-- [ ] (Latenz) Latenz Handy → Bildschirm messen und anzeigen, Ziel unter 50 ms.
-- [ ] (Stand) Stand-Modus: Attract-Loop mit grossem QR, Ski-Rangliste mit Spitznamen, Tennis 1:1 mit zwei Handys.
-- [ ] (Skicross) Mehrspieler-Skicross bis 20 Handys: Lobby, Simulation auf dem Bildschirm, Strecke, Rangliste, optional Turnier.
-- [ ] (Umbau) Eigene Domain für Pages, dann Repo in `disroop-playground` umbenennen (Checkliste in `docs/KONZEPT_PLAYGROUND.md`).
-- [ ] (Umbau) Ordner schrittweise umbauen (Tabelle alt → neu in `docs/KONZEPT_PLAYGROUND.md`).
-- [ ] (Präsentation) Neue README und Konsolen-Startseite nach `docs/KONZEPT_PLAYGROUND.md`.
-- [ ] (Story) Animierte Übersichtszeichnung (Leiter + Architektur) für die Landingpage.
-- [ ] (Hosting) Relay-Hosting entscheiden (offene Frage im Konzept), Deployment in CI.
+- [x] (Tennis, 2026-12-25) 60 Hz reichen: Tempo auf 6 %, Treffpunkt auf 12 ms genau (Test in `input/test/controller.test.ts`). Mit echtem Handy noch zu bestätigen.
+- [ ] (Latenz) Latenz Handy → Bildschirm über das echte Netz messen, Ziel unter 50 ms. Anzeige im Ski-Menü ist da, lokal unter 1 ms.
+- [x] (Stand) Stand-Modus: Skicross, Ski und Tennis zu zweit laufen ohne Bedienung (2026-12-26). Offen: Test mit echten Handys.
+- [x] (Skicross) Mehrspieler-Skicross bis 20 Handys: Warteraum, Rennen, Strecke, Rangliste (2026-12-25). Offen: Test mit echten Handys, Relay neu ausrollen, optional Turnier.
+- [x] (Ski, 2026-12-24: 0,62 Mio., Smoke prüft das Ziel) Im Ziel am Lauberhorn 2,47 Mio. Dreiecke pro Bild (Budget 0,9 Mio.): Zuschauer in der Ferne vereinfachen, sonst ruckelt es auf Handys. Der Smoke prüft nur zwei Stellen, das Ziel aufnehmen.
+- [ ] (Umbau, zurückgestellt: vorerst reicht GitHub Pages) Eigene Domain für Pages, dann Repo in `disroop-playground` umbenennen (Checkliste in `docs/KONZEPT_PLAYGROUND.md`).
+- [x] (Umbau, 2026-12-24) Ordner schrittweise umbauen (Tabelle alt → neu in `docs/KONZEPT_PLAYGROUND.md`).
+- [x] (Präsentation) Neue README und Konsolen-Startseite nach `docs/KONZEPT_PLAYGROUND.md` — 2026-12-24. QR-Code folgt mit dem Handy-Controller.
+- [x] (Story) Animierte Übersichtszeichnung (Leiter + Architektur) für die Landingpage — 2026-12-24, vereinfacht als „Der Weg einer Bewegung“.
+- [x] (Hosting, 2026-12-25) Entschieden (User, 2026-12-24): Google Cloud Run, Zürich. Läuft, Adresse in `input/pad/relay.json`. Nach Änderungen am Relay in der Cloud Shell neu starten (`input/relay/README.md`).
 
-### IEC-62304-Gedankenspiel „Klasse C“ (User, 2026-11-08), siehe `devices/motion-one/regulatory/`
+### IEC-62304-Gedankenspiel „Klasse C“ (User, 2026-11-08), siehe `hardware/motion-one/regulatory/`
 - [x] (Doku) SRS, SAD, SDD, SOUP, Risiko, Rückverfolgbarkeit, Lückenanalyse, Skill-Vorschläge und HTML-Seite mit Code-Links aus dem Code erstellt, 2026-11-08. Entwurf, nicht freigegeben. Am 2026-12-22 aus dem geschlossenen PR #2 zurückgeholt.
 - [ ] (Doku) OPEN-01: Zweckbestimmung bestätigen oder ersetzen (heute angenommen).
 - [ ] (Doku) OPEN-02: Normen beschaffen (kostenpflichtig) und FDA-Leitfäden von Hand laden; `fda.gov` war aus der Sitzung nicht erreichbar.
 - [ ] (Doku) Bedeutung von „SCD“ klären (gelesen als Detailentwurf).
-- [ ] (CI) `python3 devices/motion-one/regulatory/build_site.py --check` in die CI aufnehmen (prüft Code-Links und Rückverfolgbarkeit).
+- [x] (CI, 2026-12-24) `regulatory/build_site.py --check` läuft in `./project repo test`.
 - [ ] (Firmware) P1-Befunde aus `08_Luecken.md`: Watchdog und Fehlerzustand (GAP-05), Version und UDI (GAP-14), BLE-Sicherheit (GAP-13), ICM-Datenblattabgleich (GAP-12).
-- [ ] (CI) Firmware-Tests und -Build in die CI aufnehmen (GAP-20).
+- [x] (CI, 2026-12-25) Firmware-Build in der CI, Job `firmware` (GAP-20).
 - [ ] (Skills) Skills und Agent-Profil aus `09_Skills.md` anlegen, falls gewünscht.
-- [ ] (Prozess) `devices/motion-one/regulatory/10_Prozessanforderungen.md` mit dem User iterieren (MC/DC, GoogleTest/ZTest, Gherkin, Anforderungssprache), entschieden sind MC/DC, GoogleTest und die Compiler Clang, ARM-GCC, IAR; offen sind Versionen, IAR-Lizenz, Modulumfang (OPEN-10, 11, 13, 14, 15). Nichts umsetzen, bevor entschieden ist.
+- [ ] (Prozess) `hardware/motion-one/regulatory/10_Prozessanforderungen.md` mit dem User iterieren (MC/DC, GoogleTest/ZTest, Gherkin, Anforderungssprache), entschieden sind MC/DC, GoogleTest und die Compiler Clang, ARM-GCC, IAR; offen sind Versionen, IAR-Lizenz, Modulumfang (OPEN-10, 11, 13, 14, 15). Nichts umsetzen, bevor entschieden ist.
 - [ ] (Toolchain) Compiler-Matrix mit Warnungen als Fehler, Conan 2 und modernem CMake, siehe `IDEEN.md`.
 
-### Motion One (siehe `devices/motion-one/management/RESUME.md`)
+### Motion One (siehe `hardware/motion-one/management/RESUME.md`)
 - [x] (Firmware) r4-Pinmap integrieren und Host-Build prüfen — gespeicherte Belege vom 2026-11-09, abgeglichen 2026-11-13; kein Hardwaretest.
-- [ ] (Mechanik) r5 aus aktuellen Parametern neu bauen, Kollisions-/Wand-/Spiel-/PCB-Körperprüfung und Slice dokumentieren; explode.json gemeinsam erneuern.
+- [x] (Mechanik) r5 neu gebaut und digital geprüft — 2026-12-24, siehe `hardware/motion-one/management/handoffs/mechanical-engineer/2026-12-24-r5.md`.
+- [x] (Mechanik) Unterschale: dünne Stellen verstärkt, Slice ohne Warnung — 2026-12-24.
+- [ ] (Mechanik) Toleranzkörper drucken und messen, danach Gehäuse drucken (User).
 - [ ] (Docs/Media) Vorhandene r4-Drafts und Renderings nach integrierter Revision und Passprobe aktualisieren; nicht als r5 darstellen.
-- [ ] (Sourcing) Aktuelle Verfügbarkeit, DFM/Rotation und Gesamtangebot für freizugebende Revision bestätigen; alte r3-Uploadpakete nicht ungeprüft verwenden.
+- [x] (Sourcing) Preise, Lager und Fertigungsdaten geprüft, Uploadpakete neu — 2026-12-24.
+- [ ] (Sourcing) Bei JLCPCB hochladen, Drehung der Bauteile in der Vorschau prüfen, verbindliches Total ansehen (User).
 - [x] (Release) Historische V1-Baseline angelegt — 2026-11-09; keine Fertigungsfreigabe.
-- [ ] (Integration) Offene Gates aus `devices/motion-one/management/PROJECT_STATE.md` schliessen.
+- [ ] (Integration) Offene Gates aus `hardware/motion-one/management/PROJECT_STATE.md` schliessen.
 - [ ] (Dateien) Manuell ausgewiesene Aufräumkandidaten aus `docs/DATEI_AUDIT.html` auf Werkzeug-/Reproduktionsbedarf prüfen; Release-/Prüfbelege erhalten.
 
 ## Erledigt

@@ -1,0 +1,61 @@
+/* Der eine Header der Spiele (Tennis, Ski): links Marke und Navigation, Mitte Spielstand, rechts Steuerung. */
+:root{--hdr-h:56px}
+#thingy-header{position:fixed;top:0;left:0;right:0;height:var(--hdr-h);z-index:1000;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:14px;padding:0 clamp(10px,1.6vw,22px);background:rgba(17,24,39,.95);color:#f9fafb;font:14px/1.2 system-ui,sans-serif;border-bottom:2px solid #65a30d;box-sizing:border-box}
+#thingy-header .left{display:flex;align-items:center;gap:14px;min-width:0}
+#thingy-header .brand{display:flex;gap:10px;align-items:center;color:inherit;text-decoration:none;background:none;border:0;padding:0}
+#thingy-header .logo{width:34px;height:34px;flex:none;display:block}
+#thingy-header .name{font-weight:700;font-size:1.05rem;color:#a3e635}
+#thingy-header nav{display:flex;gap:2px;background:#0b1120;border:1px solid #374151;border-radius:999px;padding:3px}
+#thingy-header nav span{white-space:pre}
+#thingy-header nav a{color:#9ca3af;text-decoration:none;padding:5px 12px;border-radius:999px;white-space:nowrap}
+#thingy-header nav a:hover{color:#f9fafb}
+#thingy-header nav a.on{background:#365314;color:#ecfccb;font-weight:600}
+#thingy-header .mid{min-width:0}
+#thingy-header .score{background:none;border:0;padding:0;font-family:ui-monospace,Consolas,monospace;line-height:1.25}
+#thingy-header .score .sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#thingy-header .st{display:flex;gap:8px;justify-content:flex-end;align-items:center;min-width:0}
+#thingy-header .badge{font-size:.72rem;padding:4px 9px;background:none}
+#thingy-header .badge.live{background:var(--lime)}
+#thingy-header .badge.sim{background:var(--teal)}
+#thingy-header .pill{font-size:.75rem;color:#9ca3af;white-space:nowrap;font-variant-numeric:tabular-nums}
+#thingy-header .bat:not(.known){display:none}
+#thingy-header .bat.low{color:#f87171}
+#thingy-header .dot{display:block;width:10px;height:10px;border-radius:50%;background:#ef4444}
+#thingy-header.on .dot{background:#a3e635}
+#thingy-header.hosted .link{display:none}
+#thingy-header .tomenu{display:none;min-height:0;height:36px;padding:0 12px;font-size:.85rem;white-space:nowrap}
+#thingy-header.playing .tomenu{display:block}
+#thingy-header .full{flex:none;width:36px;height:36px;min-height:0;min-width:0;padding:0;color:#f9fafb}
+#thingy-header .full[hidden]{display:none}
+#thingy-header .full::before{content:"";display:block;width:16px;height:16px;margin:auto;--c:currentColor;background:linear-gradient(var(--c) 0 0) 0 0/6px 2px,linear-gradient(var(--c) 0 0) 0 0/2px 6px,linear-gradient(var(--c) 0 0) 100% 0/6px 2px,linear-gradient(var(--c) 0 0) 100% 0/2px 6px,linear-gradient(var(--c) 0 0) 0 100%/6px 2px,linear-gradient(var(--c) 0 0) 0 100%/2px 6px,linear-gradient(var(--c) 0 0) 100% 100%/6px 2px,linear-gradient(var(--c) 0 0) 100% 100%/2px 6px;background-repeat:no-repeat}
+#thingy-header .full.on{color:#a3e635}
+body.has-thingy-header #stage{top:var(--hdr-h)}
+@media (max-width:1100px){#thingy-header .name,#thingy-header .badge.cam,#thingy-header .tomenu span{display:none}}
+/* Navigation und Spielstand haben erst ab 1400 px nebeneinander Platz: im Menü die Navigation, im Spiel der Spielstand */
+@media (max-width:1400px){#thingy-header.playing nav,#thingy-header:not(.playing) .mid{display:none}#thingy-header:not(.playing) .st{grid-column:3}}
+/* auf dem Handy ist kein Platz dafür, dort schaltet Start selbst um */
+@media (max-width:760px),(orientation:landscape) and (max-height:520px){#thingy-header .full{display:none}}
+/* Handy: im Menü die Navigation, während des Spiels an derselben Stelle der Spielstand */
+@media (max-width:760px),(orientation:landscape) and (max-height:520px){
+#thingy-header{grid-template-columns:auto minmax(0,1fr) auto;gap:8px;padding:0 10px}
+#thingy-header nav a{padding:8px 11px;font-size:.85rem}
+#thingy-header:not(.playing) .mid,#thingy-header.playing nav,#thingy-header.playing .badges{display:none}
+#thingy-header .tomenu{height:44px;min-width:44px;padding:0 10px}
+#thingy-header .score .sub{font-family:system-ui,sans-serif}
+}
+@media (max-width:760px){
+#thingy-header:not(.playing) .badges{display:none}
+#thingy-header:not(.playing){grid-template-columns:minmax(0,1fr) 0 auto}
+#thingy-header:not(.playing) .left{justify-content:space-between}
+/* für fünf Namen ist es zu schmal: Symbole, der Name steht nur beim offenen Spiel */
+#thingy-header nav a:not(.on) span{display:none}
+}
+@media (max-width:400px){#thingy-header nav a{padding:8px 9px;font-size:.8rem}#thingy-header .score .who{display:none}}
+@media (orientation:landscape) and (max-height:520px){
+:root{--hdr-h:46px}
+#thingy-header nav a{padding:5px 11px}
+#thingy-header .logo{width:28px;height:28px}
+#thingy-header .tomenu{height:40px}
+#thingy-header .score .main,#thingy-header .score .sub{display:inline-block;vertical-align:middle;margin:0 6px}
+#thingy-header .score .points{margin:0 6px}
+}

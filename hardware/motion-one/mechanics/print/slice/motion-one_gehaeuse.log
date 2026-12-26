@@ -1,0 +1,3 @@
+error: XDG_RUNTIME_DIR is invalid or not set in the environment.
+[2026-12-25 23:05:07.929869] [0x000070067ef2f800] [error]   [BambuStudio.cpp:681 glfw_callback] error_code 65544, description: Wayland: Failed to connect to display
+[2026-12-25 23:05:07.929962] [0x000070067ef2f800] [error]   [BambuStudio.cpp:6667 operator()] glfwInit return error, code 65544

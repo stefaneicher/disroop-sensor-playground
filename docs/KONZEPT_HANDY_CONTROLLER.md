@@ -2,6 +2,8 @@
 
 Status: **Konzept, entschieden als Richtung** (User, 2026-11-08). Aufgaben stehen in [`TODO.md`](../TODO.md) unter «Handy-Controller».
 
+**Gebaut (2026-12-24):** Relay, Pad-Seite und QR-Code im Ski-Menü (seit 2026-12-25 auch im Tennis), siehe [`input/relay/README.md`](../input/relay/README.md). Mit simulierten Handys getestet, das Relay läuft seit 2026-12-25 bei Google Cloud Run.
+
 ## Idee
 
 Besucher an einem Stand oder Vortrag scannen einen QR-Code auf dem grossen Bildschirm. Ihr Handy wird dann per Gyro und Beschleunigungssensor zum Controller für Ski oder Tennis, ohne App und ohne Hardware.
@@ -16,7 +18,7 @@ Warum das wichtig ist:
 ```
  Grosser Bildschirm (Spiel)                Handy des Besuchers
  ┌──────────────────────────┐              ┌──────────────────────┐
- │  Ski / Tennis            │   QR-Code    │ /pad?room=K7Q2       │
+ │  Ski / Tennis            │   QR-Code    │ /pad/#K7Q2           │
  │  [QR]  Raum K7Q2         │ ───────────▶ │ «Tippen zum Starten» │
  │  Rangliste               │              │ Sensor-Freigabe      │
  └────────────▲─────────────┘              └──────────┬───────────┘
@@ -24,9 +26,9 @@ Warum das wichtig ist:
               └────────────── Relay (Raum K7Q2) ◀─────┘
 ```
 
-1. Das Spiel auf dem Bildschirm öffnet einen Raum beim Relay und zeigt den QR-Code mit `…/pad?room=K7Q2` und dem Code als Text.
+1. Das Spiel auf dem Bildschirm öffnet einen Raum beim Relay und zeigt den QR-Code mit `…/pad/#K7Q2` und dem Code als Text.
 2. Das Handy öffnet die Pad-Seite. Ein Tipp holt die Sensor-Freigabe (iOS verlangt `DeviceMotionEvent.requestPermission()` nach einer Benutzergeste) und sperrt das Querformat.
-3. Das Handy schickt Frames im bestehenden `MotionFrame`-Format (siehe `tennis/src/core/motion.ts`, `docs/protocol.md`).
+3. Das Handy schickt Frames im bestehenden `MotionFrame`-Format (siehe `input/motion.ts`, `docs/protocol.md`).
 4. Der Bildschirm bekommt die Frames über dieselbe `MotionLink`-Schnittstelle wie vom Thingy, nur mit der neuen Quelle `phone`.
 
 ## Technik
@@ -61,6 +63,8 @@ Warum das wichtig ist:
 
 ## Skicross mit vielen Spielern (Idee User, 2026-11-08)
 
+**Umgesetzt am 2026-12-25** in [`games/skicross/`](../games/skicross/README.md), ohne die Variante Turnier.
+
 Bei 20 Leuten im Raum fahren alle gleichzeitig in einem Skicross-Rennen auf dem grossen Bildschirm.
 
 - **Eine Simulation, auf dem Bildschirm:** Der Bildschirm rechnet die Physik für alle Fahrer und ist damit die einzige Wahrheit. Die Handys sind reine Eingabegeräte. Es gibt nichts zu synchronisieren und keinen Netcode, weil alle auf denselben Bildschirm schauen.
@@ -79,7 +83,7 @@ Bei 20 Leuten im Raum fahren alle gleichzeitig in einem Skicross-Rennen auf dem 
 
 ## Offene Fragen
 
-- Hosting des Relays: Fly.io, Cloud Run oder ein eigener Server? Was kostet es, und läuft es im disroop-Umfeld?
+- Hosting des Relays: **entschieden** (User, 2026-12-24), Google Cloud Run in Zürich, eine Instanz (`scripts/relay-deploy.sh`).
 - Reichen 60 Hz und die Handy-Sensorfusion für einen Tennis-Schwung, oder bleibt Tennis Thingy-exklusiv?
 - Halten Besucher das Handy hoch oder quer? Das entscheidet das Achsen-Mapping.
 - Wird Motion One später auch direkt per Web Bluetooth am Handy angebunden (Android Chrome)?
