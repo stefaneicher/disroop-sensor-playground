@@ -197,6 +197,7 @@ func TestTennisAppIsServedUnderTennis(t *testing.T) {
 		"index.html":                 {Data: []byte("<title>Tennis</title>")},
 		"js/main.js":                 {Data: []byte("export {}")},
 		"skicross/index.html":        {Data: []byte("<title>Skicross</title>")},
+		"fussball/index.html":        {Data: []byte("<title>Fussball</title>")},
 		"vendor/three/three.core.js": {Data: []byte("export {}")},
 	}})
 	if code, _, loc := get(t, f.srv.URL+"/tennis"); code != http.StatusMovedPermanently || loc != "/tennis/" {
@@ -210,6 +211,9 @@ func TestTennisAppIsServedUnderTennis(t *testing.T) {
 	}
 	if code, body, _ := get(t, f.srv.URL+"/tennis/skicross/"); code != 200 || !strings.Contains(body, "Skicross") {
 		t.Fatalf("/tennis/skicross/: %d %q", code, body)
+	}
+	if code, body, _ := get(t, f.srv.URL+"/tennis/fussball/"); code != 200 || !strings.Contains(body, "Fussball") {
+		t.Fatalf("/tennis/fussball/: %d %q", code, body)
 	}
 	for _, p := range []string{"/tennis/js/main.js", "/tennis/vendor/three/three.core.js"} {
 		if code, _, ct := get(t, f.srv.URL+p); code != 200 || ct != "text/javascript; charset=utf-8" {

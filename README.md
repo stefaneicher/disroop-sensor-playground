@@ -1,6 +1,6 @@
 # disroop Playground
 
-**Die Spielkonsole, die KI gebaut hat.** Tennis, Ski und Skicross laufen im Browser. Gesteuert wird mit Tastatur, Touch, Handy oder dem Sensor-Würfel Thingy:52, später mit dem eigenen Controller Motion One. Spiele, Bridge, App und der Entwurf des Controllers stammen von KI-Agenten, ein Mensch gibt die Richtung vor.
+**Die Spielkonsole, die KI gebaut hat.** Tennis, Ski, Skicross und Fussball laufen im Browser. Gesteuert wird mit Tastatur, Touch, Handy oder dem Sensor-Würfel Thingy:52, später mit dem eigenen Controller Motion One. Spiele, Bridge, App und der Entwurf des Controllers stammen von KI-Agenten, ein Mensch gibt die Richtung vor.
 
 <img src="docs/img/ski-lauberhorn.png" width="49%" alt="Ski: Lauberhorn mit echtem Gelände an der Minsch-Kante, rechts die Zuschauer am Girmschbiel"> <img src="docs/img/tennis.png" width="49%" alt="Tennis bei Tageslicht in 3rd-Person-Ansicht">
 
@@ -75,7 +75,7 @@ Familienspiele unter `games/kids-*`, Startseite mit wöchentlichem Zeitkonto pro
 | Ordner | Inhalt |
 |---|---|
 | [`console/`](console/README.md) | Webseite und gemeinsame Kopfzeile der Spiele |
-| [`games/`](games/README.md) | Tennis, Ski, Skicross, Familienspiele |
+| [`games/`](games/README.md) | Tennis, Ski, Skicross, Fussball, Familienspiele |
 | [`input/`](input/README.md) | Steuerung: macht aus jedem Gerät dieselbe Bewegung, dazu Handy-Seite und Relay |
 | [`hardware/`](hardware/README.md) | Thingy-Bridge (`thingy.exe` mit Dashboard), Android-App, Motion One |
 | [`docs/`](docs/index.md) | Dokumentation von der Mission bis zum Protokoll |

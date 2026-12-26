@@ -20,10 +20,9 @@ Von oben nach unten in empfohlener Reihenfolge.
 | 2 | Relay neu ausrollen, damit Skicross, Ski-Stand und Tennis zu zweit Räume mit mehreren Handys bekommen | Handy | Stefan |
 | 3 | Tennis und Ski mit dem echten Thingy spielen, Schwellen anpassen, Ausrichtung im Dashboard prüfen | Thingy | beide |
 | 4 | Android-App v0.5.0 auf einem echten Handy prüfen, vor allem den Wechsel zwischen den Ansichten | Android | Stefan |
-| 5 | **Flutlicht-Kick** als realistisches Fussballspiel | Spiele | Claude |
-| 6 | Motion One: Gehäuse drucken, danach bei JLCPCB hochladen und das verbindliche Total ansehen | Motion One | Stefan |
-| 7 | Sensoransicht der App auf HTML umstellen, gleiche Kopfzeile überall | Android | Claude |
-| 8 | Motion One: Lücken aus dem Medizin-Gedankenspiel (Watchdog, Funk-Sicherheit, Version) | Motion One | beide |
+| 5 | Motion One: Gehäuse drucken, danach bei JLCPCB hochladen und das verbindliche Total ansehen | Motion One | Stefan |
+| 6 | Sensoransicht der App auf HTML umstellen, gleiche Kopfzeile überall | Android | Claude |
+| 7 | Motion One: Lücken aus dem Medizin-Gedankenspiel (Watchdog, Funk-Sicherheit, Version) | Motion One | beide |
 
 ## Umgesetzt
 
@@ -32,6 +31,7 @@ Von oben nach unten in empfohlener Reihenfolge.
 - **Ski:** Lauberhorn und Streif mit echtem Gelände, Fahrer mit richtiger Hocke
 - **Skicross:** bis zu 20 Handys auf einem Bildschirm, Warteraum, Rennen und Rangliste laufen von selbst
 - **Stand-Modus:** Ski mit Warteschlange und Tagesrangliste, Tennis zu zweit auf geteiltem Bildschirm, beides ohne Bedienung
+- **Flutlicht-Kick:** Fussball sieben gegen sieben im Stadion, mit Saison, Wiederholung und Handy-Steuerung
 - **Tennis:** neue Figur, Schläger trifft den Ball, Spiel bei Tageslicht, Testmodus zeigt die Bewegung live
 - **Thingy:52:** Windows-Programm mit Dashboard, Android-App, Simulator
 - **Motion One, digital:** Schaltplan auf einer Seite, Leiterplatte, Firmware mit Tests, Gehäuse, Preise geprüft

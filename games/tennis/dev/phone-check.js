@@ -34,11 +34,12 @@ const PAGES = [
   ['tennis', 'tennis/static/', 'window.tennis'],
   ['ski', 'tennis/static/ski/?at=1500', 'window.ski'],
   ['skicross', 'tennis/static/skicross/', 'window.skicross'],
+  ['fussball', 'tennis/static/fussball/', 'window.fussball'],
 ];
 // Läuft in der Seite: sichtbare Kästen der obersten Ebene paarweise vergleichen.
 const CHECK = `(() => {
   const vis = (e) => { const c = getComputedStyle(e), r = e.getBoundingClientRect(); return c.display !== 'none' && c.visibility !== 'hidden' && +c.opacity > .05 && r.width > 1 && r.height > 1 && (e.textContent.trim() || e.matches('button') || e.querySelector('img,canvas')); };
-  const sel = ['#thingy-header .brand', '#thingy-header nav', '#thingy-header .st .pill', '#thingy-header .tomenu', '#thingy-header .full', '#thingy-header .score', '#thingy-header .badge', '.swing', '.hint', '.msg', '.infobox', '.keys', '#fps'];
+  const sel = ['#thingy-header .brand', '#thingy-header nav', '#thingy-header .st .pill', '#thingy-header .tomenu', '#thingy-header .full', '#thingy-header .score', '#thingy-header .badge', '.swing', '.hint', '.msg', '.infobox', '.keys', '#fps', '#radar', '#t-pass', '#t-shot'];
   // Spielanzeigen gibt es nur in Tennis und Ski; Seiten zum Scrollen dürfen bloss seitlich nicht herausragen
   const box = !document.querySelector('#thingy-header') ? [] : sel.flatMap((s) => [...document.querySelectorAll(s)].filter(vis).map((e) => ({ s, r: e.getBoundingClientRect() })));
   const bad = [];

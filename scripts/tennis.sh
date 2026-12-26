@@ -17,8 +17,8 @@ BUILD="cd games/tennis && export npm_config_cache=/opt/cache/npm npm_config_upda
   && node dev/build.js && cd /workspace \
   && find $EMBED -mindepth 1 ! -name .keep -exec rm -rf {} + && cp -r games/tennis/dist/. $EMBED/"
 TYPECHECK="cd games/tennis && npx --no-install tsc -p tsconfig.test.json && cd /workspace"
-UNIT="node --test input/test/*.test.ts games/ski/test/*.test.ts games/skicross/test/*.test.ts games/tennis/test/*.test.ts"
-SMOKE="node games/tennis/dev/smoke.js && node games/tennis/dev/ski-smoke.js && bash scripts/site.sh && node games/tennis/dev/phone-check.js"
+UNIT="node --test input/test/*.test.ts games/ski/test/*.test.ts games/skicross/test/*.test.ts games/fussball/test/*.test.ts games/tennis/test/*.test.ts"
+SMOKE="node games/tennis/dev/smoke.js && node games/tennis/dev/ski-smoke.js && node games/tennis/dev/fussball-smoke.js && bash scripts/site.sh && node games/tennis/dev/phone-check.js"
 
 usage() {
   cat <<U
@@ -40,7 +40,7 @@ case "$cmd" in
   unit)       indev "$UNIT" ;;
   smoke)      indev "$BUILD && $SMOKE" ;;
   test)       indev "$BUILD && $TYPECHECK && $UNIT && $SMOKE" ;;
-  screenshot) indev "$BUILD && node games/tennis/dev/smoke.js --screenshot docs/img/tennis.png && node games/tennis/dev/ski-smoke.js --shots docs/img" ;;
+  screenshot) indev "$BUILD && node games/tennis/dev/smoke.js --screenshot docs/img/tennis.png && node games/tennis/dev/ski-smoke.js --shots docs/img && node games/tennis/dev/fussball-smoke.js --shots docs/img" ;;
   help|-h|--help) usage ;;
   *) usage; exit 1 ;;
 esac

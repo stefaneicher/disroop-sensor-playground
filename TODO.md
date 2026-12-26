@@ -39,7 +39,7 @@ Status aller Punkte: **offen**.
 - [x] (CI, 2026-12-24) `tests/kids-zeitkonto.test.mjs` läuft in `./project repo test`.
 - [ ] (Pages) Entscheiden, ob `console/kinder` und `games/kids-*` über Pages laufen sollen; dann Workflow erweitern.
 - [ ] (Android) Kinder-Startseite als Einstieg in der App, Zeitkonto nativ speichern, Spiele nur über die Startseite.
-- [ ] (Flutlicht-Kick) Prototyp-Test Godot + Mixamo (Phase 0 im Zieldesign).
+- [x] (Flutlicht-Kick, 2026-12-26) Realistisches Fussballspiel in `games/fussball`, im Browser statt mit Godot. Offen: Test mit echtem Handy und Thingy.
 
 ### Handy-Controller per QR-Code (User, 2026-11-08, Konzept: [`docs/KONZEPT_HANDY_CONTROLLER.md`](docs/KONZEPT_HANDY_CONTROLLER.md))
 Stand 2026-12-25: Ski und Tennis laufen mit simulierten Handys (`./project relay test`), das Relay läuft bei Google Cloud Run. Noch kein echtes Handy getestet.

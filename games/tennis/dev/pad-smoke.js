@@ -183,6 +183,38 @@ async function stand() {
   await ski.send('Page.navigate', { url: 'about:blank' });
 }
 
+/** Football: tilt runs, tap passes, hold and let go shoots. */
+async function kick() {
+  const game = await open(`${base}fussball/?nohint&level=profi`, 640, 360, false);
+  check(await game.until(`!!window.fussball && !!document.getElementById('m-phone')`, 60000), 'Fussball zeigt den Menüpunkt');
+  await game.js(`document.getElementById('m-phone').click()`);
+  await game.until(`/^[A-Z2-9]{4}$/.test(document.getElementById('p-code').textContent)`);
+  const code = await game.js(`document.getElementById('p-code').textContent`);
+  const pad = await open(`${base}pad/#${code}-kick`, 740, 360, true, 90);
+  await pad.until(`document.getElementById('code').value === '${code}'`);
+  await pad.js(SENSORS);
+  await pad.js(`document.getElementById('start').click()`);
+  check(await game.until(`window.fussball.mode() === 'play'`), 'Handy ist da: Anpfiff');
+  // our kick-off, everybody waits
+  await game.js(`(() => { const m = window.fussball.match(); m.restart = null; const c = m.ctrl; m.players.forEach((p, i) => { if (p !== c) Object.assign(p, { x: -20 + i, z: p.team ? -20 : 20 }); }); Object.assign(c, { x: 5, z: 0 }); Object.assign(m.ball, { x: 5.4, y: 0.11, z: 0, vx: 0, vz: 0 }); m.owner = m.last = c; })()`);
+  await pad.js(`window.hold.roll = 30`);
+  check(await game.until(`window.fussball.match().input.x > 0.9 && window.fussball.match().input.sprint`), 'nach rechts kippen läuft nach rechts');
+  await pad.js(`window.hold.roll = 0; window.hold.nose = -16`);
+  check(await game.until(`window.fussball.match().input.z < -0.5 && Math.abs(window.fussball.match().input.x) < 0.2`), 'nach vorne neigen läuft nach oben');
+  await pad.js(`window.hold.nose = 0`);
+  await game.js(`window.did = { pass: 0, shot: 0, up: 0 }; (() => { const p = Object.getPrototypeOf(window.fussball.match()); for (const [k, n] of [['pressPass', 'pass'], ['pressShot', 'shot'], ['releaseShot', 'up']]) { const f = p[k]; p[k] = function (...a) { window.did[n]++; return f.apply(this, a); }; } })()`);
+  const touch = (type) => pad.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: 370, y: 150 }] });
+  await touch('touchStart');
+  await touch('touchEnd');
+  check(await game.until(`window.did.pass === 1`), 'tippen passt');
+  await touch('touchStart');
+  check(await game.until(`window.did.shot === 1`), 'halten lädt den Schuss');
+  await touch('touchEnd');
+  check(await game.until(`window.did.up === 1`), 'loslassen schiesst');
+  await game.shot('fussball-handy');
+  await game.send('Page.navigate', { url: 'about:blank' });
+}
+
 /** Tennis for two: two phones, split picture, both can serve and swing. */
 async function duo() {
   const game = await open(`${base}index.html?duo=1&nohint`, 640, 360, false);
@@ -294,6 +326,7 @@ try {
   await skicross();
   await stand();
   await duo();
+  await kick();
   if (errors.length) check(false, 'keine JS-Fehler', [...new Set(errors)].join(' | '));
 } finally {
   await browser.close();

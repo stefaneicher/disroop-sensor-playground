@@ -17,7 +17,7 @@ declare global {
 export const isNative = (): boolean => typeof window !== 'undefined' && window.ThingyNative !== undefined;
 
 // the games live under /tennis/ and /tennis/ski/; the API sits at the bridge root
-const base = (): URL => new URL(/\/ski(cross)?\//.test(location.pathname) ? '../..' : '..', location.href);
+const base = (): URL => new URL(/\/(ski|skicross|fussball)\//.test(location.pathname) ? '../..' : '..', location.href);
 
 export class MotionLink {
   status: LinkStatus = 'connecting';

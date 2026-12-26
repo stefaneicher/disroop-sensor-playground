@@ -3,16 +3,16 @@
 // Daten: Bridge per /api/stream (SSE), Android per window.__thingyHeader({name, battery}).
 (() => {
   const here = location.pathname;
-  const page = here.match(/\/(ski|skicross)\//)?.[1] ?? 'tennis';
+  const page = here.match(/\/(ski|skicross|fussball)\//)?.[1] ?? 'tennis';
   const root = page === 'tennis' ? '' : '../';
   const to = (id) => (id === page ? './' : id === 'tennis' ? root : `${root}${id}/`);
   const android = location.host === 'tennis.local';
   // ohne Bridge veröffentlicht (GitHub Pages: …/tennis/static/): relative Links zur Startseite, kein Gerätestatus
   const hosted = !android && /\/tennis\/static\//.test(here);
-  const links = android ? [['tennis', '/index.html', '🎾 Tennis'], ['ski', '/ski/index.html', '⛷ Ski'], ['skicross', '/skicross/index.html', '🏁 Skicross']]
-    : hosted ? [['start', `${root}../../`, '🏠 Start'], ['tennis', to('tennis'), '🎾 Tennis'], ['ski', to('ski'), '⛷ Ski'], ['skicross', to('skicross'), '🏁 Skicross']]
-      : [['sensors', '/', '📈 Sensoren'], ['tennis', '/tennis/', '🎾 Tennis'], ['ski', '/ski/', '⛷ Ski'], ['skicross', '/tennis/skicross/', '🏁 Skicross']];
-  const nav = links.map(([id, href, label]) => `<a href="${href}"${id === 'start' ? ' target="_top"' : ''}${id === page ? ' class="on" aria-current="page"' : ''}>${label}</a>`).join('');
+  const links = android ? [['tennis', '/index.html', '🎾 Tennis'], ['ski', '/ski/index.html', '⛷ Ski'], ['skicross', '/skicross/index.html', '🏁 Skicross'], ['fussball', '/fussball/index.html', '⚽ Fussball']]
+    : hosted ? [['start', `${root}../../`, '🏠 Start'], ['tennis', to('tennis'), '🎾 Tennis'], ['ski', to('ski'), '⛷ Ski'], ['skicross', to('skicross'), '🏁 Skicross'], ['fussball', to('fussball'), '⚽ Fussball']]
+      : [['sensors', '/', '📈 Sensoren'], ['tennis', '/tennis/', '🎾 Tennis'], ['ski', '/ski/', '⛷ Ski'], ['skicross', '/tennis/skicross/', '🏁 Skicross'], ['fussball', '/tennis/fussball/', '⚽ Fussball']];
+  const nav = links.map(([id, href, label]) => `<a href="${href}"${id === 'start' ? ' target="_top"' : ''}${id === page ? ' class="on" aria-current="page"' : ''} aria-label="${label.replace(/^\S+ /, '')}">${label.replace(/ (.*)/, '<span> $1</span>')}</a>`).join('');
   const bar = document.createElement('header');
   bar.id = 'thingy-header';
   bar.classList.toggle('hosted', hosted);

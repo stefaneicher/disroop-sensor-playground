@@ -1,0 +1,36 @@
+/* Flutlicht-Kick: shares style.css with tennis */
+#stage { background: #070b18; }
+#h-score { min-width: 5ch; }
+.me { top: auto; right: auto; left: 12px; bottom: 40px; min-width: 170px; }
+.me #me-stamina { background: linear-gradient(90deg, var(--warn), var(--lime)); transition: none; }
+#stage #radar { position: absolute; right: 12px; bottom: 12px; width: 204px; height: 132px; opacity: .85; border-radius: 10px; }
+#banner { position: absolute; left: 0; right: 0; top: 20%; text-align: center; opacity: 0; transform: scale(.9); transition: .25s; text-shadow: 0 3px 24px rgba(0, 0, 0, .8); font-family: system-ui, sans-serif; }
+#banner.on { opacity: 1; transform: none; }
+#banner b { display: block; font-size: clamp(2.2rem, 8vw, 6rem); line-height: 1; color: #fff; }
+#banner span { font-size: clamp(1rem, 2.4vw, 1.7rem); }
+#replay { position: absolute; left: 50%; top: 14px; transform: translateX(-50%); padding: 6px 16px; border-radius: 8px; background: #b91c1c; font: 700 1rem system-ui, sans-serif; }
+#power { position: absolute; left: 50%; bottom: 96px; width: min(240px, 50vw); height: 12px; margin-left: max(-120px, -25vw); border: 1px solid #fff; border-radius: 7px; background: rgba(0, 0, 0, .5); overflow: hidden; }
+#power i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--lime), var(--warn), #ef4444); background-size: min(240px, 50vw) 100%; }
+.msg:empty { display: none; }
+.card table { width: 100%; border-collapse: collapse; font-size: .92rem; font-variant-numeric: tabular-nums; }
+.card th { color: var(--muted); font-weight: 400; }
+.card th, .card td { padding: 4px 6px; text-align: right; }
+.card th:nth-child(2), .card td:nth-child(2) { text-align: left; }
+.card tr.us td { color: var(--lime); font-weight: 700; }
+#e-stats td { text-align: center; }
+#e-stats td:nth-child(2) { color: var(--muted); text-align: center; }
+.card .big { font-size: 2rem; }
+
+#touch { position: absolute; inset: 0; pointer-events: none; }
+#touch[hidden] { display: none; }
+#joy { position: absolute; left: 0; bottom: 0; width: 46%; height: 70%; pointer-events: auto; touch-action: none; }
+#joy i { position: absolute; left: 26px; bottom: 26px; width: 110px; height: 110px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .45); background: radial-gradient(circle at var(--x, 50%) var(--y, 50%), rgba(255, 255, 255, .85) 0 21px, rgba(0, 0, 0, .28) 22px); }
+#touch button { position: absolute; width: 84px; height: 84px; padding: 0; border-radius: 50%; font-weight: 700; font-size: .9rem; background: rgba(17, 24, 39, .72); border: 2px solid var(--lime); pointer-events: auto; touch-action: none; user-select: none; -webkit-user-select: none; }
+#t-pass { right: 112px; bottom: 22px; }
+#t-shot { right: 18px; bottom: 74px; }
+body.touching #stage #radar { bottom: auto; top: 12px; width: 124px; height: 80px; }
+body.touching .me { bottom: auto; top: 12px; min-width: 120px; padding: 4px 10px; width: auto; right: auto; left: 12px; display: block; min-height: 0; }
+body.touching .msg { bottom: 12px; }
+body.touching #power { bottom: 56px; }
+body.menu .me, body.menu #stage #radar, body.menu .msg, body.menu .keys, body.replay .me, body.replay #stage #radar, body.replay .msg, body.replay .keys, body.demo #stage #radar, body.demo .me { display: none; }
+@media (max-width: 760px) { #stage #radar { width: 124px; height: 80px; } }

@@ -52,7 +52,7 @@ Alle Eingabegeräte liefern dieselben Gesten (`tilt`, `swing`, `tuck`, `jump`, `
 
 ```
 console/     Startseite (Konsole), Spielauswahl aus game.json, Header
-games/       tennis, ski, skicross, kids-*        (je game.json: Name, Gesten, Alter, Spielerzahl)
+games/       tennis, ski, skicross, fussball, kids-*        (je game.json: Name, Gesten, Alter, Spielerzahl)
 input/       Gesten-SDK + Adapter: keyboard, touch, phone, thingy, motion-one, sim; relay/ für Handys und Mehrspieler
 hardware/    thingy-bridge (Go), android, motion-one
 docs/        Verträge, Anleitungen, Konzepte; docs/story/ = Making-of

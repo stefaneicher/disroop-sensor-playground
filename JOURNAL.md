@@ -1,5 +1,13 @@
 # Journal
 
+## 2026-12-26 – Flutlicht-Kick als realistisches Fussballspiel
+
+- Neues Spiel `games/fussball`: sieben gegen sieben, Fernsehkamera, Stadion mit Publikum, Wiederholung in Zeitlupe, Einzelspiel und Saison mit Cupfinal.
+- Gebaut mit three.js und eigenen Figuren statt mit Godot und Mixamo. So läuft es auf der Webseite, im Windows-Programm und in der App ohne eigenes Programm.
+- Die Partie rechnet ohne Grafik und lässt sich darum prüfen: Bei gleich starken Computerteams fielen in 160 Partien 204 zu 208 Tore. Vorher hatte ein Team einen Vorteil, weil seine Spieler immer zuerst an der Reihe waren.
+- Kopfzeile auf dem Handy hochkant: nur noch Symbole, der Name steht beim offenen Spiel. Fünf Namen hatten keinen Platz.
+- Das Familienspiel `kids-flutlicht-kick` ist unverändert.
+
 ## 2026-12-26 – Stand-Modus für Ski und Tennis, Motion One ohne eckiges Loch
 
 - Tennis zu zweit: zwei Handys, geteilter Bildschirm, Warteschlange (wer gewinnt, bleibt). Beide Seiten spielen nach denselben Regeln; in 120 Partien zwischen gleich starken Automaten gingen die Punkte 52 zu 48 aus.

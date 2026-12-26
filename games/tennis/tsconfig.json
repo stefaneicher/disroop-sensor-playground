@@ -22,5 +22,5 @@
       "three/addons/*": ["./node_modules/@types/three/examples/jsm/*"]
     }
   },
-  "include": ["src/**/*.ts", "../ski/src/**/*.ts", "../skicross/src/**/*.ts", "../../input/*.ts"]
+  "include": ["src/**/*.ts", "../ski/src/**/*.ts", "../skicross/src/**/*.ts", "../fussball/src/**/*.ts", "../../input/*.ts"]
 }

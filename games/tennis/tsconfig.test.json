@@ -7,5 +7,5 @@
     "allowJs": true,
     "checkJs": false
   },
-  "include": ["src/**/*.ts", "../ski/**/*.ts", "../skicross/**/*.ts", "../../input/**/*.ts", "test/**/*.ts", "dev/**/*.js", "dev/**/*.ts"]
+  "include": ["src/**/*.ts", "../ski/**/*.ts", "../skicross/**/*.ts", "../fussball/**/*.ts", "../../input/**/*.ts", "test/**/*.ts", "dev/**/*.js", "dev/**/*.ts"]
 }

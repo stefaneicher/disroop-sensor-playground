@@ -39,7 +39,7 @@ Motion One hat eigene, detaillierte Anforderungen: [REQUIREMENTS.md](../hardware
 | Baustein | Aufgabe | Ordner | Vertiefung |
 |---|---|---|---|
 | Konsole | Startseite, Kopfzeile der Spiele | [`console/`](../console/README.md) | [Konzept](KONZEPT_PLAYGROUND.md) |
-| Spiele | Tennis, Ski, Skicross, Familienspiele | [`games/`](../games/README.md) | [Tennis](TENNIS.md), [Ski](SKI.md) |
+| Spiele | Tennis, Ski, Skicross, Fussball, Familienspiele | [`games/`](../games/README.md) | [Tennis](TENNIS.md), [Ski](SKI.md) |
 | Eingabe | macht aus jedem Gerät dieselbe Bewegung | [`input/`](../input/README.md) | [Handy-Controller](KONZEPT_HANDY_CONTROLLER.md) |
 | Geräte | Thingy-Bridge, Android-App, Motion One | [`hardware/`](../hardware/README.md) | [Architektur](ARCHITECTURE.md), [Projektstand Motion One](../hardware/motion-one/management/PROJECT_STATE.md) |
 | Werkzeuge | Container, Befehle, Pipelines | [`scripts/`](../scripts/README.md) | [Entwicklung](DEVELOPMENT.md) |

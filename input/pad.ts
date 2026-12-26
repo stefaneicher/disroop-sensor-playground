@@ -22,6 +22,10 @@ const GAMES: Record<PadGame, { hold: string; big: string; small: string; tilt: s
     hold: 'Halte das Handy hochkant wie einen Schlägergriff, die Oberkante zeigt zum Bildschirm. Halte es gut fest.', big: 'Schwingen = Schlag', small: 'Tippen = Start und Ball hochwerfen',
     tilt: 'Kippen = laufen', noSensor: 'Ohne Bewegungssensor: Mitte tippen schlägt, links und rechts drücken läuft.', lock: 'portrait',
   },
+  kick: {
+    hold: 'Halte das Handy quer und flach vor dir, wie ein Tablett.', big: 'Tippen = Pass', small: 'Halten und loslassen = Schuss. Ohne Ball: tippen = Tackling, halten = Spieler wechseln',
+    tilt: 'Kippen = laufen, stark kippen = Sprint', noSensor: 'Ohne Bewegungssensor: links und rechts drücken läuft, Mitte tippen spielt.', lock: 'landscape',
+  },
   duo: {
     hold: 'Halte das Handy hochkant wie einen Schlägergriff, die Oberkante zeigt zum Bildschirm. Halte es gut fest.', big: 'Gleich geht es los', small: 'Schwingen = Schlag, tippen = Ball hochwerfen',
     tilt: 'Kippen = laufen', noSensor: 'Ohne Bewegungssensor: Mitte tippen schlägt, links und rechts drücken läuft.', lock: 'portrait',

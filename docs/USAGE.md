@@ -40,7 +40,7 @@ Alle Befehle laufen im Repo-Ordner unter **WSL**. Builds und Tests laufen im Dev
 
 | Befehl | Wirkung |
 |---|---|
-| `unit` / `build` / `smoke` / `test` | Go-Prüfungen, `build/relay-linux`, simuliertes Handy gegen Ski und Tennis, 20 Handys im Skicross, Ski-Stand, Tennis zu zweit, alles zusammen |
+| `unit` / `build` / `smoke` / `test` | Go-Prüfungen, `build/relay-linux`, simuliertes Handy gegen Ski und Tennis, 20 Handys im Skicross, Ski-Stand, Tennis zu zweit, Fussball, alles zusammen |
 | `image` | Docker-Image `disroop-relay` |
 | `serve` | Spiele und Relay auf http://localhost:8070/tennis/static/ski/ (echte Handys brauchen HTTPS) |
 
