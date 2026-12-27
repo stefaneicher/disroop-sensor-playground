@@ -14,6 +14,8 @@ Konkrete, offene Aufgaben für das ganze Repo. Ideen ohne Entscheid stehen in [`
 - [ ] (Dashboard) Ausrichtung prüfen: Heading und Pitch-Vorzeichen, dann Würfel, LED-Position und 3D-Modell korrigieren.
 - [x] (NFC) Tag neu schreiben und Tap prüfen — 2026-11-09 gemäss PROGRESS, Meilenstein 11.
 - [ ] (Tennis/Ski) Mit echten Bewegungen live testen, Schwellen nachjustieren.
+- [x] (Ski, 2026-12-27) Steuerkreis unten links für Tastatur, Maus und Touch, Bremse, Kurvenhilfe. Im Browser geprüft.
+- [ ] (Ski) Steuerkreis und Stärke der Kurvenhilfe (`HELP_MAX` in `games/ski/src/physics.ts`) am echten Handy und mit dem Thingy fahren und nachstellen.
 - [x] (Ski, 2026-12-24) Fels am Hundschopf verdeckt die Verfolgerkamera, Tanne verdeckt die TV-Kamera bei Langentrejen (gefunden 2026-12-24).
 - [x] (Release, 2026-12-25) Version v0.4.0 mit exe und apk.
 - [x] (Release, 2026-12-25) Version v0.5.0 mit exe und apk.

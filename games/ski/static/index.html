@@ -33,7 +33,14 @@
       <div id="count" class="count"></div>
       <div class="msg" id="msg"></div>
       <div class="hint" id="hint">Thingy kippen = lenken · Nase nach unten oder Knopf halten = Hocke · kräftiger Ruck = Sprung</div>
-      <footer class="keys">←/→ lenken · ↓ Hocke · Leertaste Sprung · C Kamera · K Kalibrieren · M Ton · F Vollbild · Esc Menü</footer>
+      <svg id="stick" class="stick" viewBox="-82 -82 164 164" role="img" aria-label="Steuerkreis: seitlich lenken, unten Hocke, oben Bremse">
+        <circle class="rim" r="79"/><path id="stick-arc"/>
+        <path class="arrows" d="M-55-11-67 0-55 11M55-11 67 0 55 11"/>
+        <text class="t-brake" y="-52">Bremse</text><text class="t-tuck" y="64">Hocke</text>
+        <circle id="stick-dot" r="27"/>
+      </svg>
+      <button id="stick-jump" class="stick-jump" type="button">Sprung</button>
+      <footer class="keys">←/→ lenken · ↓ Hocke · ↑ Bremse · Leertaste Sprung · C Kamera · K Kalibrieren · M Ton · F Vollbild · Esc Menü</footer>
     </div>
     <div id="menu" class="overlay">
       <div class="card">
