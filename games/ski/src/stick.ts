@@ -53,8 +53,23 @@ export class Stick {
   }
 }
 
-/** Connects the circle on the page (#stick) and the jump button with the stick. Returns the drawing function. */
-export function stickUi(stick: Stick, jump: () => void): () => void {
+const MARKUP = `<svg id="stick" class="stick" viewBox="-82 -82 164 164" role="img" aria-label="Steuerkreis: seitlich lenken, unten Hocke, oben Bremse">
+  <circle class="rim" r="79"/><path id="stick-arc"/>
+  <path class="arrows" d="M-55-11-67 0-55 11M55-11 67 0 55 11"/>
+  <text class="t-brake" y="-52">Bremse</text><text class="t-tuck" y="64">Hocke</text>
+  <circle id="stick-dot" r="27"/>
+</svg>
+<button id="stick-jump" class="stick-jump" type="button">Sprung</button>`;
+
+/** Arrow keys and WASD for the stick. */
+export const stickKeys = (keys: ReadonlySet<string>): StickKeys => ({
+  left: keys.has('ArrowLeft') || keys.has('a'), right: keys.has('ArrowRight') || keys.has('d'),
+  up: keys.has('ArrowUp') || keys.has('w'), down: keys.has('ArrowDown') || keys.has('s'),
+});
+
+/** Puts the circle and the jump button into `hud` (look: static/stick.css) and connects them. Returns the drawing function. */
+export function stickUi(hud: HTMLElement, stick: Stick, jump: () => void): () => void {
+  hud.insertAdjacentHTML('beforeend', MARKUP);
   const pad = document.getElementById('stick')!;
   const dot = document.getElementById('stick-dot')!;
   const arc = document.getElementById('stick-arc')!;

@@ -13,7 +13,7 @@ import { COURSES } from './courses.ts';
 import { autopilot, newSkier, startSkier, stepSkier, type SkiInput, type SkierState, type World as PhysWorld } from './physics.ts';
 import { AlarmGate, checkSkiLimits, SKI_PITCH_DOWN_LIMIT_DEG, SKI_PITCH_UP_LIMIT_DEG, SKI_ROLL_LIMIT_DEG, type SkiLimitState } from './limits.ts';
 import { SkierModel } from './skier.ts';
-import { Stick, stickUi } from './stick.ts';
+import { Stick, stickKeys, stickUi } from './stick.ts';
 import { SkiTracks } from './tracks.ts';
 import { Spray } from './spray.ts';
 import { SkiSfx } from './sfx.ts';
@@ -247,10 +247,7 @@ function calibrate(leave = false): void {
 const tiltSteer = new TiltSteer();
 
 function readInput(dt: number): SkiInput {
-  stick.update({
-    left: keys.has('ArrowLeft') || keys.has('a'), right: keys.has('ArrowRight') || keys.has('d'),
-    up: keys.has('ArrowUp') || keys.has('w'), down: keys.has('ArrowDown') || keys.has('s'),
-  }, dt);
+  stick.update(stickKeys(keys), dt);
   let steer = stick.steer;
   let tuck = stick.tuck;
   if (live() && ctrl.latest) {
@@ -296,7 +293,7 @@ window.addEventListener('keydown', (e) => {
 window.addEventListener('keyup', (e) => keys.delete(e.key));
 window.addEventListener('pointerdown', () => sfx.unlock());
 window.addEventListener('blur', () => keys.clear());
-const drawStick = stickUi(stick, () => { if (mode === 'run') jumpPulse = true; });
+const drawStick = stickUi($('hud'), stick, () => { if (mode === 'run') jumpPulse = true; });
 
 // ---- menu / HUD --------------------------------------------------------------------
 

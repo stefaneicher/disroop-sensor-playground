@@ -61,3 +61,17 @@ test('two on the same spot push each other apart', () => {
   for (let i = 0; i < 30; i++) race.step(DT);
   assert.ok(Math.abs(a.state.d - b.state.d) > 0.6);
 });
+
+test('the bend help carries people through, but nobody wins without steering', () => {
+  const race = new Race(track);
+  for (let i = 0; i < 8; i++) race.add(i, `F${i}`, i !== 3);
+  race.line();
+  const me = race.riders[3]!;
+  let nets = 0;
+  while (!race.done(true) && race.t < 150) {
+    me.input.tuck = 1;
+    for (const e of race.step(DT)) if (e.rider === me && (e.type === 'net' || e.type === 'crash')) nets++;
+  }
+  assert.ok(me.place > 4, `place ${me.place}`);
+  assert.ok(nets <= 3, `${nets} times in the net`);
+});

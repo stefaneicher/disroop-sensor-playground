@@ -6,7 +6,7 @@ const MU = 0.02; // snow friction
 const C_STAND = 0.0024; // drag per metre (½ρ·Cd·A/m), upright
 const C_TUCK = 0.0013; // in the tuck
 const A_LAT = 14; // max lateral acceleration on the edges (m/s²)
-const NET_MARGIN = 1.5;
+const NET_MARGIN = 1; // the net stands at 1.5 m (world.ts): the body stays in front of it
 const A_BRAKE = 7; // skis across the slope (m/s²)
 const HELP_MAX = 0.6; // most it steers, 1 = full lock: gentle bends only, tight ones are up to the player
 const HELP_TURN = 0.9; // share of a bend the help steers by itself

@@ -21,7 +21,7 @@ Der Thingy wird wie ein Lenker flach in der Hand gehalten, Ladebuchse zu dir.
 
 **Steuerkreis:** Er liegt unten links, solange weder Thingy noch Handy steuert. Finger, Maus und Pfeiltasten bewegen denselben Punkt, beim Loslassen geht er in die Mitte.
 
-**Kurvenhilfe:** Der Fahrer nimmt sanfte Kurven selbst und richtet sich beim Loslassen entlang der Piste aus. Sie lenkt höchstens mit 60 % Einschlag, enge Kurven muss man selbst lenken oder anbremsen. Sie gilt für jede Steuerung, nicht für Autopilot, Rekord-Ghost und Skicross.
+**Kurvenhilfe:** Der Fahrer nimmt sanfte Kurven selbst und richtet sich beim Loslassen entlang der Piste aus. Sie lenkt höchstens mit 60 % Einschlag, enge Kurven muss man selbst lenken oder anbremsen. Sie gilt für jede Steuerung, auch im Skicross, aber nicht für Autopilot, Rekord-Ghost und Computergegner.
 
 Knopf lang drücken kalibriert die Neutrallage. Unten links steht die Bildrate und die Render-Auflösung in Prozent.
 
