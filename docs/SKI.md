@@ -9,14 +9,19 @@ Der Thingy wird wie ein Lenker flach in der Hand gehalten, Ladebuchse zu dir.
 
 ## Steuerung
 
-| Eingabe | Thingy | Tastatur | Handy (Touch) |
+| Eingabe | Thingy | Tastatur | Steuerkreis (Finger oder Maus) |
 |---|---|---|---|
-| Lenken | seitlich kippen (Roll, gefiltert ca. 70 ms, 3° Totzone, voller Einschlag bei ca. 32°) | ← → / A D | links oder rechts halten |
-| Hocke | Nase nach unten kippen (ab 6°, voll bei 28°) oder Knopf halten | ↓ / S | Mitte halten |
-| Sprung | Ruck > 2,1 g oder Knopf kurz | Leertaste | Mitte kurz tippen |
+| Lenken | seitlich kippen (Roll, gefiltert ca. 70 ms, 3° Totzone, voller Einschlag bei ca. 32°) | ← → / A D (kurz tippen wenig, halten mehr) | Punkt nach links oder rechts ziehen |
+| Hocke | Nase nach unten kippen (ab 6°, voll bei 28°) oder Knopf halten | ↓ / S | Punkt nach unten |
+| Bremse (Ski quer) | – | ↑ / W | Punkt nach oben |
+| Sprung | Ruck > 2,1 g oder Knopf kurz | Leertaste | Knopf «Sprung» |
 | Kamera | – | C (Verfolger / Cockpit / TV) | im Menü |
 | Vollbild | – | F oder Knopf in der Kopfzeile, Esc beendet | geht beim Start von selbst an (iPhone: nicht möglich) |
 | Ton aus | – | M | – |
+
+**Steuerkreis:** Er liegt unten links, solange weder Thingy noch Handy steuert. Finger, Maus und Pfeiltasten bewegen denselben Punkt, beim Loslassen geht er in die Mitte.
+
+**Kurvenhilfe:** Der Fahrer nimmt sanfte Kurven selbst und richtet sich beim Loslassen entlang der Piste aus. Sie lenkt höchstens mit 60 % Einschlag, enge Kurven muss man selbst lenken oder anbremsen. Sie gilt für jede Steuerung, nicht für Autopilot, Rekord-Ghost und Skicross.
 
 Knopf lang drücken kalibriert die Neutrallage. Unten links steht die Bildrate und die Render-Auflösung in Prozent.
 
@@ -44,6 +49,7 @@ Quellen: © swisstopo (swissALTI3D, swissTLM3D), © Land Tirol (Geländemodell, 
 
 - Physik (`physics.ts`): Hangabtrieb, Gleitreibung `MU = 0.02`, Luftwiderstand stehend/Hocke, Schwung kostet Tempo, Sprünge an Kanten. Kalibriert auf Siegerzeiten (Autopilot-Test in `games/tennis/test/ski.test.ts`).
 - Gelände (`terrain.ts`, erzeugt mit `node games/ski/dev/terrain.mjs` und `terrain-streif.mjs`): Höhenraster 8 m über 4 × 4 km, in Kacheln mit drei Feinheitsstufen; die Piste liegt als feines Band darin.
+- Kurvenhilfe und Bremse (`helpedSteer` und `brake` in `physics.ts`), Steuerkreis (`stick.ts`). Ein Test prüft, dass es ohne Lenken keine Goldmedaille gibt.
 - Physik in engen Kurven: Reicht der Kantengriff nicht, driften die Ski und verlieren Tempo.
 - Welt (`world.ts`): Gelände entlang der Mittellinie, Bäume, Netze, Tore, Zuschauer, Lifte, Tunnel.
 - Kulisse (`scenery.ts`): echte Berge aus Höhendaten (Berner Alpen, Wilder Kaiser), Fels/Schnee/Wald nach Hang und Höhe, dazu ein Himmelsfoto, das auch das Licht liefert.

@@ -7,6 +7,10 @@ const C_STAND = 0.0024; // drag per metre (½ρ·Cd·A/m), upright
 const C_TUCK = 0.0013; // in the tuck
 const A_LAT = 14; // max lateral acceleration on the edges (m/s²)
 const NET_MARGIN = 1.5;
+const A_BRAKE = 7; // skis across the slope (m/s²)
+const HELP_MAX = 0.6; // most it steers, 1 = full lock: gentle bends only, tight ones are up to the player
+const HELP_TURN = 0.9; // share of a bend the help steers by itself
+const HELP_STRAIGHTEN = 1.6; // how fast it turns the skis back along the piste (1/s)
 export const PENALTY_GATE = 0.5;
 
 export interface SkierState {
@@ -41,6 +45,10 @@ export interface SkiInput {
   tuck: number;
   /** Pre-jump / hop. */
   jump: boolean;
+  /** Skis across, 0..1. */
+  brake?: number;
+  /** Bend help for people, 0 off .. 1: follows the piste by itself, letting go straightens the skis. */
+  help?: number;
 }
 
 export type SkiEvent =
@@ -67,6 +75,24 @@ export interface World {
   gates: ReturnType<Track['gates']>;
 }
 
+/** Fastest turn the edges allow at speed v (rad/s). */
+const turnRate = (v: number): number => Math.min(1.1, A_LAT / Math.max(v, 6));
+
+/**
+ * The player's steering plus the bend help, -1..1. The help has no more grip than the player: a bend that is too tight
+ * for the speed still carries the skier outwards.
+ */
+export function helpedSteer(track: Track, k: SkierState, input: SkiInput): number {
+  if (!input.help || k.air) return input.steer;
+  const p = track.sampleAt(k.s);
+  const bend = p.curv * k.v * Math.cos(k.psi) * HELP_TURN;
+  // close to the net "straight" means slightly back towards the middle
+  const edge = Math.max(0, Math.min(1, (Math.abs(k.d) - p.width / 2 + 1) / 2));
+  const straighten = -(k.psi + Math.sign(k.d) * edge * 0.2) * HELP_STRAIGHTEN * (1 - Math.min(1, Math.abs(input.steer)));
+  const own = Math.max(-HELP_MAX, Math.min(HELP_MAX, (bend + straighten) / turnRate(k.v)));
+  return Math.max(-1, Math.min(1, input.steer + input.help * own));
+}
+
 /** Advances the skier by dt seconds and returns what happened. */
 export function stepSkier(w: World, k: SkierState, input: SkiInput, dt: number): SkiEvent[] {
   const ev: SkiEvent[] = [];
@@ -75,18 +101,20 @@ export function stepSkier(w: World, k: SkierState, input: SkiInput, dt: number):
   const prevSection = tr.sectionAt(k.s);
   k.t += dt;
   const p = tr.sampleAt(k.s);
+  const steer = helpedSteer(tr, k, input);
   const grad = p.grad;
   const sinT = grad / Math.sqrt(1 + grad * grad);
 
   // speed along the snow; a push-off in the start gate gives the first metres
   const tuck = k.air ? Math.max(input.tuck, 0.5) : input.tuck;
   const c = (C_STAND + (C_TUCK - C_STAND) * tuck) * (tr.def.drag ?? 1);
-  const carve = k.air ? 0 : 0.35 * Math.abs(input.steer) * Math.min(1, k.v / 25) + 2.2 * (1 - Math.cos(k.psi));
+  const carve = k.air ? 0 : 0.35 * Math.abs(steer) * Math.min(1, k.v / 25) + 2.2 * (1 - Math.cos(k.psi));
   let a = G * sinT - MU * G - c * k.v * k.v - carve;
   // bend tighter than the edges can hold at this speed: the skis drift and scrub off speed
   const over = Math.abs(p.curv) * k.v * k.v - A_LAT;
-  const drift = !k.air && over > 0 && input.steer * p.curv > 0 ? Math.min(1, Math.abs(input.steer) * 1.3) : 0;
+  const drift = !k.air && over > 0 && steer * p.curv > 0 ? Math.min(1, Math.abs(steer) * 1.3) : 0;
   a -= drift * Math.min(9, 2 + over);
+  if (!k.air) a -= A_BRAKE * (input.brake ?? 0) * Math.min(1, k.v / 4);
   if (k.s < 6 && k.v < 6) a += 3.5; // start push
   k.v = Math.max(0, k.v + a * dt);
   k.maxV = Math.max(k.maxV, k.v);
@@ -94,9 +122,9 @@ export function stepSkier(w: World, k: SkierState, input: SkiInput, dt: number):
   // steering: heading relative to the piste
   const rateMax = Math.min(1.1, (A_LAT * (1 + 0.45 * drift)) / Math.max(k.v, 6));
   const control = k.air ? 0.25 : 1;
-  k.psi += (input.steer * rateMax * control - p.curv * k.v * Math.cos(k.psi)) * dt;
+  k.psi += (steer * rateMax * control - p.curv * k.v * Math.cos(k.psi)) * dt;
   k.psi = Math.max(-1.25, Math.min(1.25, k.psi));
-  k.lean += (input.steer - k.lean) * Math.min(1, dt * 8);
+  k.lean += (steer - k.lean) * Math.min(1, dt * 8);
 
   const ds = k.v * Math.cos(k.psi) * dt;
   k.d += k.v * Math.sin(k.psi) * dt;
@@ -149,9 +177,12 @@ export function stepSkier(w: World, k: SkierState, input: SkiInput, dt: number):
   if (Math.abs(k.d) > lim) {
     k.d = Math.sign(k.d) * lim;
     k.psi = -Math.sign(k.d) * 0.25;
-    k.v *= 0.45;
-    k.crashes++;
-    ev.push({ type: 'net' });
+    // slow: slides along the net; where the piste narrows every step touches it again and would hold the skier there
+    if (k.v > 5) {
+      k.v *= 0.45;
+      k.crashes++;
+      ev.push({ type: 'net' });
+    }
   }
 
   // gates
@@ -178,7 +209,7 @@ export function stepSkier(w: World, k: SkierState, input: SkiInput, dt: number):
 /** Perfect-line driver for the demo, ghost and tests: tuck, follow the centre line with feed-forward on bends. */
 export function autopilot(w: World, k: SkierState, skill = 1): SkiInput {
   const p = w.track.sampleAt(k.s);
-  const rateMax = Math.min(1.1, A_LAT / Math.max(k.v, 6));
+  const rateMax = turnRate(k.v);
   const ff = (p.curv * k.v) / rateMax;
   const ahead = w.track.sampleAt(Math.min(w.track.length, k.s + k.v * 1.2));
   const gate = w.gates[k.nextGate];

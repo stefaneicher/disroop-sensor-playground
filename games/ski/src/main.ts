@@ -13,6 +13,7 @@ import { COURSES } from './courses.ts';
 import { autopilot, newSkier, startSkier, stepSkier, type SkiInput, type SkierState, type World as PhysWorld } from './physics.ts';
 import { AlarmGate, checkSkiLimits, SKI_PITCH_DOWN_LIMIT_DEG, SKI_PITCH_UP_LIMIT_DEG, SKI_ROLL_LIMIT_DEG, type SkiLimitState } from './limits.ts';
 import { SkierModel } from './skier.ts';
+import { Stick, stickUi } from './stick.ts';
 import { SkiTracks } from './tracks.ts';
 import { Spray } from './spray.ts';
 import { SkiSfx } from './sfx.ts';
@@ -111,8 +112,11 @@ let ghost: number[] = [];
 let toastUntil = 0;
 let countdown = 0;
 let lastCount = 4;
-let steerKey = 0;
+const stick = new Stick();
 let tuckSmooth = 0;
+let brakeSmooth = 0;
+/** Which way the skis turn across while braking. */
+let brakeSide = 1;
 let camYaw = 0;
 const camPos = new THREE.Vector3();
 const camLook = new THREE.Vector3();
@@ -243,12 +247,12 @@ function calibrate(leave = false): void {
 const tiltSteer = new TiltSteer();
 
 function readInput(dt: number): SkiInput {
-  const left = keys.has('ArrowLeft') || keys.has('a');
-  const right = keys.has('ArrowRight') || keys.has('d');
-  const target = (right ? 1 : 0) - (left ? 1 : 0);
-  steerKey += (target - steerKey) * Math.min(1, dt * 6);
-  let steer = steerKey;
-  let tuck = keys.has('ArrowDown') || keys.has('s') ? 1 : 0;
+  stick.update({
+    left: keys.has('ArrowLeft') || keys.has('a'), right: keys.has('ArrowRight') || keys.has('d'),
+    up: keys.has('ArrowUp') || keys.has('w'), down: keys.has('ArrowDown') || keys.has('s'),
+  }, dt);
+  let steer = stick.steer;
+  let tuck = stick.tuck;
   if (live() && ctrl.latest) {
     // raw roll, not ctrl.steer(): that one drops to 0 while the tennis swing detector fires (every bump or jump)
     const tilt = tiltSteer.update(ctrl.roll(), dt);
@@ -264,9 +268,11 @@ function readInput(dt: number): SkiInput {
     tuck = Math.max(tuck, stand.steer.tuck);
   }
   tuckSmooth += (tuck - tuckSmooth) * Math.min(1, dt * 8);
+  if (brakeSmooth < 0.05 && steer) brakeSide = Math.sign(steer);
+  brakeSmooth += ((sk.air ? 0 : stick.brake) - brakeSmooth) * Math.min(1, dt * 8);
   const jump = jumpPulse || keys.has(' ');
   jumpPulse = false;
-  return { steer, tuck: tuckSmooth, jump };
+  return { steer, tuck: tuckSmooth, jump, brake: brakeSmooth, help: 1 };
 }
 
 window.addEventListener('keydown', (e) => {
@@ -288,24 +294,9 @@ window.addEventListener('keydown', (e) => {
   if (e.key.startsWith('Arrow') || e.key === ' ') e.preventDefault();
 });
 window.addEventListener('keyup', (e) => keys.delete(e.key));
-window.addEventListener('pointerdown', (e) => {
-  sfx.unlock();
-  if (e.pointerType !== 'touch' || !(e.target instanceof HTMLCanvasElement) || mode !== 'run') return;
-  // touch: hold the left or right third to steer, hold the middle to tuck, a short tap in the middle jumps
-  const x = e.clientX / window.innerWidth;
-  const k = x < 1 / 3 ? 'ArrowLeft' : x > 2 / 3 ? 'ArrowRight' : 'ArrowDown';
-  const t0 = performance.now();
-  keys.add(k);
-  const up = (u: PointerEvent): void => {
-    if (u.pointerId !== e.pointerId) return;
-    keys.delete(k);
-    if (k === 'ArrowDown' && u.type === 'pointerup' && performance.now() - t0 < 220) jumpPulse = true;
-    window.removeEventListener('pointerup', up);
-    window.removeEventListener('pointercancel', up);
-  };
-  window.addEventListener('pointerup', up);
-  window.addEventListener('pointercancel', up);
-});
+window.addEventListener('pointerdown', () => sfx.unlock());
+window.addEventListener('blur', () => keys.clear());
+const drawStick = stickUi(stick, () => { if (mode === 'run') jumpPulse = true; });
 
 // ---- menu / HUD --------------------------------------------------------------------
 
@@ -329,7 +320,8 @@ function startRun(): void {
   resetRun();
   countdown = 3.2;
   lastCount = 4;
-  tuckSmooth = 0;
+  tuckSmooth = brakeSmooth = 0;
+  stick.reset();
   say('Bereit');
 }
 
@@ -445,6 +437,9 @@ function updateHud(): void {
   el.badge.textContent = badge;
   el.badge.className = `badge ${!live() ? 'off' : badge === 'SIM' ? 'sim' : 'live'}`;
   el.cam.textContent = CAM_LABEL[camMode];
+  const circle = !live() && !stand && (mode === 'run' || mode === 'ready');
+  document.body.classList.toggle('with-stick', circle);
+  if (circle) drawStick();
   updateLimitUi();
   const now = performance.now();
   $('h-info-box').style.opacity = now < toastUntil ? '1' : '0';
@@ -571,6 +566,9 @@ function skierPos(): THREE.Vector3 {
   return tmp.set(p.x, sk.y + track.sampleAt(sk.s).bank * sk.d, p.z);
 }
 
+/** Skis across the slope while braking, -1..1 (right positive). */
+const brakeAcross = (): number => (mode === 'run' ? brakeSmooth * brakeSide : 0);
+
 function placeSkier(): void {
   const p = track.sampleAt(sk.s);
   const pos = skierPos();
@@ -582,13 +580,16 @@ function placeSkier(): void {
   model.root.rotation.y = -h;
   model.root.rotation.x = pitchSmooth;
   model.root.rotation.z = Math.atan(p.bank);
-  model.pose(Math.max(tuckSmooth, mode === 'menu' || mode === 'demo' ? lastInput.tuck : 0), sk.lean, sk.air, simTime);
+  const across = brakeAcross();
+  const b = Math.abs(across);
+  model.pose(Math.max(tuckSmooth * (1 - b), b * 0.3, mode === 'menu' || mode === 'demo' ? lastInput.tuck : 0), sk.lean * (1 - 0.5 * b), sk.air, simTime);
+  model.root.rotation.y -= across * 0.95;
 }
 
 function emitSpray(dt: number): void {
   const p = skierPos();
   const at = track.sampleAt(sk.s);
-  spray.emit({ x: p.x, y: p.y, z: p.z, heading: at.heading + sk.psi, grad: at.grad, v: sk.v, lean: sk.lean, psi: sk.psi, air: sk.air }, dt);
+  spray.emit({ x: p.x, y: p.y, z: p.z, heading: at.heading + sk.psi, grad: at.grad, v: sk.v, lean: sk.lean || brakeAcross(), psi: sk.psi + brakeAcross(), air: sk.air }, dt);
   spray.update(dt);
 }
 
@@ -676,7 +677,7 @@ function frame(now: number): void {
   updateCamera(real);
   const fx = world.update(real, skierPos(), camera, sk.s);
   if (fx.cheer > 0) sfx.cheer(0.9);
-  sfx.update(sk.v, Math.abs(sk.lean) + Math.abs(sk.psi), fx.crowdNear, sk.air);
+  sfx.update(sk.v, Math.abs(sk.lean) + Math.abs(sk.psi) + Math.abs(brakeAcross()), fx.crowdNear, sk.air);
   updateHud();
   renderer.render(world.scene, camera);
   requestAnimationFrame(frame);
@@ -705,7 +706,7 @@ $('d-menu').onclick = () => setMode('menu');
 $('m-cam-v').textContent = CAM_LABEL[camMode];
 if (demo) document.body.classList.add('demo');
 if (params.has('nohint')) $('hint').remove();
-else if (TOUCH) $('hint').textContent = 'Links/rechts halten = lenken · Mitte halten = Hocke · Mitte tippen = Sprung';
+else if (TOUCH) $('hint').textContent = 'Punkt im Kreis ziehen: seitlich = lenken · unten = Hocke · oben = Bremse';
 
 loadCourse(courseIdx);
 if (params.has('stand') && !TOUCH) {
