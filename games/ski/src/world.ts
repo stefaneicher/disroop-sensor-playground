@@ -1039,7 +1039,8 @@ export class World {
     const startBanner = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 1.1), new THREE.MeshBasicMaterial({ map: textCanvas('START', 512, 88, '#c8102e', '#fff', 62), side: THREE.DoubleSide }));
     startBanner.position.set(0, 3.7, 0.35);
     startG.add(startBanner);
-    startG.add(box(0.2, 0.9, 5.2, mat(0x222831), 0, 0.45, 0.0).translateZ(0));
+    // rail between two single starters; in Skicross it would stand in the middle of the row
+    if (def.id !== 'skicross') startG.add(box(0.2, 0.9, 5.2, mat(0x222831), 0, 0.45, 0.0).translateZ(0));
     const hut = new THREE.Group();
     hut.add(box(8, 4, 6, wood, 0, 2, 0), box(8.6, 0.4, 6.6, mat(0xf2f6fb, 0.95), 0, 4.2, 0));
     hut.position.set(-(hw + 6), 0, 2);

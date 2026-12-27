@@ -8,6 +8,7 @@ import { loadAssets } from '../../ski/src/assets.ts';
 import { SkiSfx } from '../../ski/src/sfx.ts';
 import { SkierModel } from '../../ski/src/skier.ts';
 import { Spray } from '../../ski/src/spray.ts';
+import { Stick, stickKeys, stickUi } from '../../ski/src/stick.ts';
 import { Track } from '../../ski/src/track.ts';
 import { SkiTracks } from '../../ski/src/tracks.ts';
 import { SUN, World } from '../../ski/src/world.ts';
@@ -89,6 +90,9 @@ interface Figure {
   tag: HTMLElement;
   pitch: number;
   tuck: number;
+  /** Skis across while braking, 0..1, and to which side. */
+  brake: number;
+  side: number;
 }
 const figures = new Map<number, Figure>();
 
@@ -100,7 +104,7 @@ function figure(r: Rider): Figure {
     tag.className = 'tag';
     tag.style.background = colour;
     $('tags').append(tag);
-    f = { model: new SkierModel(r.id >= BOT ? r.id - BOT + 1 : r.id === LOCAL ? 1 : r.id, colour, r.id >= BOT ? '#e2e8f0' : colour).compact(), tracks: new SkiTracks(), tag, pitch: 0, tuck: 0 };
+    f = { model: new SkierModel(r.id >= BOT ? r.id - BOT + 1 : r.id === LOCAL ? 1 : r.id, colour, r.id >= BOT ? '#e2e8f0' : colour).compact(), tracks: new SkiTracks(), tag, pitch: 0, tuck: 0, brake: 0, side: 1 };
     f.model.root.rotation.order = 'YXZ';
     figures.set(r.id, f);
     world.scene.add(f.model.root, f.tracks.mesh);
@@ -246,6 +250,7 @@ function startCount(): void {
     p.ready = false;
     if (p.on) you(p.id, 'Achtung …', 'Quer halten, gleich geht es los');
   }
+  stick.reset();
   setMode('count');
   clock = 3.6;
   counted = 4;
@@ -293,6 +298,7 @@ function showDay(): void {
 function showPlaces(): void {
   const order = race.order();
   $('places').replaceChildren(...order.slice(0, 8).map((r, i) => row(i + 1, r.name, colourOf(r.id), r.place ? '🏁' : i ? `+${Math.round(order[0]!.state.s - r.state.s)} m` : '', r.id >= BOT)));
+  order.slice(0, 8).forEach((r, i) => $('places').children[i]!.classList.toggle('me', r === solo()));
   order.forEach((r, i) => {
     if (r.id >= LOCAL || shownPlace.get(r.id) === i + 1) return;
     shownPlace.set(r.id, i + 1);
@@ -303,15 +309,16 @@ function showPlaces(): void {
 // ---- player at the computer ----------------------------------------------------------
 
 const keys = new Set<string>();
-let steerKey = 0;
+const stick = new Stick();
+const drawStick = stickUi($('hud'), stick, () => { if (mode === 'race' && players.has(LOCAL)) ready(LOCAL); });
 function localInput(dt: number): void {
   const r = race.riders.find((x) => x.id === LOCAL);
   if (!r) return;
-  const want = (keys.has('ArrowRight') || keys.has('d') ? 1 : 0) - (keys.has('ArrowLeft') || keys.has('a') ? 1 : 0);
-  steerKey += (want - steerKey) * Math.min(1, dt * 6);
+  stick.update(stickKeys(keys), dt);
   r.bot = false;
-  r.input.steer = steerKey;
-  r.input.tuck = keys.has('ArrowDown') || keys.has('s') ? 1 : 0;
+  r.input.steer = stick.steer;
+  r.input.tuck = stick.tuck;
+  r.input.brake = stick.brake;
 }
 
 window.addEventListener('keydown', (e) => {
@@ -329,23 +336,7 @@ window.addEventListener('keydown', (e) => {
 });
 window.addEventListener('keyup', (e) => keys.delete(e.key));
 window.addEventListener('blur', () => keys.clear());
-window.addEventListener('pointerdown', (e) => {
-  sfx.unlock();
-  if (e.pointerType !== 'touch' || !(e.target instanceof HTMLCanvasElement) || mode !== 'race') return;
-  const x = e.clientX / window.innerWidth;
-  const k = x < 1 / 3 ? 'ArrowLeft' : x > 2 / 3 ? 'ArrowRight' : 'ArrowDown';
-  const t0 = performance.now();
-  keys.add(k);
-  const up = (u: PointerEvent): void => {
-    if (u.pointerId !== e.pointerId) return;
-    keys.delete(k);
-    if (k === 'ArrowDown' && performance.now() - t0 < 220) ready(LOCAL);
-    window.removeEventListener('pointerup', up);
-    window.removeEventListener('pointercancel', up);
-  };
-  window.addEventListener('pointerup', up);
-  window.addEventListener('pointercancel', up);
-});
+window.addEventListener('pointerdown', () => sfx.unlock());
 
 let skipping = false;
 
@@ -403,8 +394,71 @@ const look = new THREE.Vector3();
 const aim = new THREE.Vector3();
 const screen = new THREE.Vector3();
 
-/** High behind the pack: everybody from the leader to the last one is in the picture. */
+/** The only person in the race: the camera stays with them. With several people on one screen it shows the whole pack. */
+function solo(): Rider | null {
+  if (mode !== 'race' && mode !== 'count') return null;
+  const people = race.riders.filter((r) => r.id < BOT);
+  return people.length === 1 ? people[0]! : null;
+}
+
+let camYaw = 0;
+/** Behind one racer like in Ski, a little higher and further back to see the neighbours. */
+function followCamera(r: Rider, dt: number): void {
+  const k = r.state;
+  const at = track.sampleAt(k.s);
+  const p = track.point(k.s, k.d);
+  const y = k.y + at.bank * k.d;
+  const want = p.heading + k.psi * 0.6;
+  // start, or brought back to the pack: cut instead of flying there
+  const cut = camS === 0 || Math.hypot(camAt.x - p.x, camAt.z - p.z) > 25;
+  const turn = Math.atan2(Math.sin(want - camYaw), Math.cos(want - camYaw));
+  camYaw += turn * (cut ? 1 : 1 - Math.exp(-dt * 4));
+  const fast = Math.min(1, k.v / 30);
+  const dist = Math.max(4.2, Math.min(6.4 + 1.8 * fast, k.s - 1)); // at the start: in front of the gate
+  const [fx, fz] = [Math.sin(camYaw), -Math.cos(camYaw)];
+  const behind = track.sampleAt(Math.max(0, k.s - dist));
+  screen.set(p.x - fx * dist, Math.max(y + 3.1, behind.y + behind.bank * k.d + 2.4), p.z - fz * dist);
+  // stays between the nets, otherwise they hide a racer at the edge
+  const [rx, rz] = [Math.cos(behind.heading), Math.sin(behind.heading)];
+  const side = (screen.x - behind.x) * rx + (screen.z - behind.z) * rz;
+  const room = Math.max(0, behind.width / 2 - 2);
+  const over = Math.max(-room, Math.min(room, side)) - side;
+  screen.x += rx * over;
+  screen.z += rz * over;
+  aim.set(p.x + fx * 10, y + 1.2 - at.grad * 6, p.z + fz * 10);
+  if (cut) {
+    camAt.copy(screen);
+    look.copy(aim);
+  } else {
+    // rides along: no lag that grows with the speed
+    camAt.add(aim.clone().sub(aimed));
+    look.add(aim.clone().sub(aimed));
+  }
+  aimed.copy(aim);
+  camAt.lerp(screen, 1 - Math.exp(-dt * 7));
+  look.lerp(aim, 1 - Math.exp(-dt * 9));
+  camS = Math.max(0.01, k.s);
+}
+const aimed = new THREE.Vector3();
+
 function updateCamera(dt: number): void {
+  const one = solo();
+  if (!!one !== following) {
+    following = !!one;
+    camS = 0;
+    camera.fov = one ? 62 : 50;
+    camera.updateProjectionMatrix();
+  }
+  if (one) followCamera(one, dt);
+  else packCamera(dt);
+  camera.position.copy(camAt);
+  camera.lookAt(look);
+  camera.updateMatrixWorld();
+}
+let following = false;
+
+/** High behind the pack: everybody from the leader to the last one is in the picture. */
+function packCamera(dt: number): void {
   const racing = race.riders.filter((r) => !r.place);
   const all = (racing.length ? racing : race.riders).map((r) => r.state.s);
   const lead = Math.max(...all);
@@ -428,9 +482,6 @@ function updateCamera(dt: number): void {
   }
   camAt.lerp(screen, 1 - Math.exp(-dt * 9));
   look.lerp(aim, 1 - Math.exp(-dt * 9));
-  camera.position.copy(camAt);
-  camera.lookAt(look);
-  camera.updateMatrixWorld();
 }
 
 function draw(dt: number): void {
@@ -446,9 +497,13 @@ function draw(dt: number): void {
     f.tuck += ((k.v > 4 ? r.input.tuck : 0) - f.tuck) * (1 - Math.exp(-dt * 8));
     f.model.root.position.set(p.x, y, p.z);
     f.model.root.rotation.set(f.pitch, -(p.heading + k.psi), Math.atan(at.bank));
-    f.model.pose(f.tuck, k.lean, k.air, time + r.id);
+    if (f.brake < 0.05 && r.input.steer) f.side = Math.sign(r.input.steer);
+    f.brake += ((mode === 'race' && !r.place && !k.air ? r.input.brake ?? 0 : 0) - f.brake) * (1 - Math.exp(-dt * 8));
+    const across = f.brake * f.side;
+    f.model.pose(Math.max(f.tuck * (1 - f.brake), f.brake * 0.3), k.lean * (1 - 0.5 * f.brake), k.air, time + r.id);
+    f.model.root.rotation.y -= across * 0.95;
     f.tracks.update(p.x, y, p.z, p.heading + k.psi, k.air, Math.abs(k.lean) * Math.min(1, k.v / 25));
-    spray.emit({ x: p.x, y, z: p.z, heading: p.heading + k.psi, grad: at.grad, v: k.v, lean: k.lean, psi: k.psi, air: k.air }, dt, share);
+    spray.emit({ x: p.x, y, z: p.z, heading: p.heading + k.psi, grad: at.grad, v: k.v, lean: k.lean || across, psi: k.psi + across, air: k.air }, dt, share);
     // names only where they help: people always, computer racers never
     screen.set(p.x, y + 2.25, p.z).project(camera);
     f.tag.hidden = r.id >= BOT || mode === 'result' || screen.z > 1 || Math.abs(screen.x) > 1.05 || Math.abs(screen.y) > 1.05;
@@ -459,7 +514,10 @@ function draw(dt: number): void {
   const at = track.point(lead.s, 0);
   const fx = world.update(dt, aim.set(at.x, at.y, at.z), camera, lead.s);
   if (mode === 'lobby') sfx.update(0, 0, 0, true);
-  else sfx.update(lead.v * 0.7, Math.abs(lead.lean), fx.crowdNear, false);
+  else {
+    const heard = solo()?.state ?? lead;
+    sfx.update(heard.v * 0.7, Math.abs(heard.lean), fx.crowdNear, false);
+  }
 }
 
 let last = performance.now();
@@ -477,9 +535,13 @@ function frame(now: number): void {
     if (mode === 'race') showPlaces();
     $('l-clock').textContent = mode === 'lobby' && clock > 0 ? `Start in ${Math.ceil(clock)} s` : '';
     $('r-clock').textContent = mode === 'result' ? `Weiter in ${Math.ceil(clock)} s` : '';
-    $('h-speed').textContent = `${Math.round((race.order()[0]?.state.v ?? 0) * 3.6)}`;
-    $('h-sec').textContent = SKICROSS.sections[track.sectionAt(race.order()[0]?.state.s ?? 0)]!.name;
+    const shown = (solo() ?? race.order()[0])?.state;
+    $('h-speed').textContent = `${Math.round((shown?.v ?? 0) * 3.6)}`;
+    $('h-sec').textContent = SKICROSS.sections[track.sectionAt(shown?.s ?? 0)]!.name;
   }
+  const local = mode === 'race' || mode === 'count' ? race.riders.find((r) => r.id === LOCAL) : undefined;
+  document.body.classList.toggle('with-stick', !!local && !local.place);
+  drawStick();
   renderer.render(world.scene, camera);
   requestAnimationFrame(frame);
 }

@@ -47,12 +47,12 @@
   #l-join.off { padding-bottom: 0; }
   #result { grid-template-columns: minmax(0, 1fr); padding: 12px; align-content: end; }
   #places { left: 8px; top: 8px; padding: 6px 10px; }
-  #places li:nth-child(n+5) { display: none; }
+  #places li:nth-child(n+5):not(.me) { display: none; }
 }
 @media (orientation: landscape) and (max-height: 520px) {
   #menu section { width: 44vw; padding: 10px 14px; }
   #l-day-box, #menu p.small { display: none; }
   #r-list li:nth-child(n+6) { display: none; }
   #result { padding: 8px; gap: 8px; }
-  #places li:nth-child(n+5) { display: none; }
+  #places li:nth-child(n+5):not(.me) { display: none; }
 }

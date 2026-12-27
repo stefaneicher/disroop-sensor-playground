@@ -82,18 +82,3 @@ body.stand[data-mode="run"] .speedo { display: block; }
 body.stand #done { background: none; backdrop-filter: none; }
 body.stand #done .card { width: min(380px, 34vw); }
 body.stand #done button { display: none; }
-
-/* steering circle for keyboard, mouse and touch; hidden while a Thingy or phone steers */
-.stick, .stick-jump { display: none; position: absolute; bottom: max(30px, env(safe-area-inset-bottom)); pointer-events: auto; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
-body.with-stick .stick, body.with-stick .stick-jump { display: block; }
-.stick { left: max(18px, env(safe-area-inset-left)); width: 164px; height: 164px; border-radius: 50%; cursor: grab; overflow: visible; }
-.stick .rim { fill: rgba(17, 24, 39, .5); stroke: #fff; stroke-width: 3; }
-.stick path { fill: none; stroke: #fff; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
-.stick #stick-arc { stroke: #facc15; stroke-width: 8; }
-.stick text { fill: #fff; font: 700 15px system-ui, sans-serif; text-anchor: middle; }
-.stick.brake .t-brake, .stick.tuck .t-tuck { fill: #facc15; }
-#stick-dot { fill: #fff; stroke: var(--lime6); stroke-width: 6; }
-.stick-jump { right: max(18px, env(safe-area-inset-right)); width: 88px; height: 64px; border-radius: 32px; border: 2px solid #fff; background: rgba(17, 24, 39, .8); color: #fff; font: 700 1rem system-ui, sans-serif; }
-.stick-jump:active { background: #facc15; color: #111827; }
-body.with-stick .hint { display: none; } /* the circle carries its own labels */
-@media (max-width: 760px) and (orientation: portrait) { body.with-stick .msg { bottom: 210px; } }

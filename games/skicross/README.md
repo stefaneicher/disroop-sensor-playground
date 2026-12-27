@@ -15,6 +15,8 @@ So braucht ein Messestand niemanden, der bedient. Unpassende Namen ersetzt ein K
 ## Regeln im Rennen
 
 - Unter 8 Personen füllen Computergegner auf.
+- Fährt nur eine Person mit, folgt die Kamera ihr wie beim Ski. Bei mehreren zeigt sie das ganze Feld.
+- Am Bildschirm steuert man wie beim [Ski](../../docs/SKI.md): Steuerkreis unten links, Pfeiltasten oder WASD (hoch = Bremse), Leertaste oder Knopf für den Sprung. Die Kurvenhilfe gilt für alle Personen, nicht für Computergegner.
 - Berührungen schieben zur Seite, dahinter gibt es Windschatten.
 - Wer mehr als 48 m zurückliegt, wird ans Ende des Felds geholt. So sind immer alle im Bild.
 - Verliert ein Handy die Verbindung, fährt der Computer weiter. Kommt es zurück, übernimmt es seinen Fahrer wieder.

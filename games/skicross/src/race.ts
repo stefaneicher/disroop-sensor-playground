@@ -84,6 +84,7 @@ export class Race {
         continue;
       }
       if (r.bot) r.input = this.drive(r);
+      else r.input.help = 1; // same bend help as in Ski
       // slipstream behind another skier, and a tailwind for those behind the leader
       let pull = Math.min(1, Math.max(0, lead - k.s - 8) / 40) * 1.6;
       for (const o of racing) {
