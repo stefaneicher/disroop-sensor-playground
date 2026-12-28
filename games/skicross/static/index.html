@@ -35,6 +35,20 @@
         <p id="l-clock" aria-live="polite"></p>
         <button id="l-start" class="primary" disabled>Rennen starten</button>
         <button id="l-local">Mit der Tastatur mitfahren</button>
+        <button id="l-duel" hidden>Zu zweit, jeder am eigenen Handy</button>
+        <form id="l-enter" hidden><input id="l-typed" maxlength="4" placeholder="Code" aria-label="Code des anderen Handys" autocomplete="off" autocapitalize="characters" spellcheck="false"><button>Beitreten</button></form>
+        <div id="d-box">
+          <p id="d-state" role="status"></p>
+          <div id="d-invite">
+            <button id="d-share" class="primary">Link schicken</button>
+            <p>Oder mit dem zweiten Handy scannen. Lass diese Seite offen.</p>
+            <div id="d-qr"></div>
+            <p class="code">Code <b id="d-code"></b></p>
+          </div>
+          <input id="d-name" maxlength="12" placeholder="Dein Name" aria-label="Dein Name" autocomplete="off">
+          <button id="d-ready" class="primary" disabled>Bereit</button>
+          <button id="d-leave">Zurück</button>
+        </div>
         <div id="l-day-box" hidden><h2>Heute vorne</h2><ol id="l-day" class="board"></ol></div>
         <p class="muted small">Gelände: © swisstopo, © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap-Mitwirkende</a>. Die Strecke ist erfunden.</p>
       </section>

@@ -12,6 +12,13 @@ Ein Rennen für bis zu 20 Handys auf einem Bildschirm. Läuft auf der Webseite, 
 
 So braucht ein Messestand niemanden, der bedient. Unpassende Namen ersetzt ein Klick auf den Namen im Warteraum.
 
+## Zu zweit, jeder am eigenen Gerät
+
+«Zu zweit, jeder am eigenen Handy» öffnet ein Rennen für zwei. Das andere Handy kommt mit Link (`?duell=<code>`), QR-Code oder Code dazu, beide tippen «Bereit».
+Jedes Gerät zeigt das ganze Rennen mit eigener Kamera und rechnet den eigenen Fahrer selbst, darum lenkt es sich ohne Verzögerung. Das erste Gerät rechnet auch die
+Computergegner und entscheidet das Ergebnis. Positionen gehen 20-mal pro Sekunde über einen Relay-Raum für ein Handy (`src/duel.ts`, `src/wire.ts`), das kann auch die ältere Relay-Version.
+Bricht die Verbindung ab, fährt nach 1,5 s der Computer für den anderen weiter, bis er wieder da ist. Ist die Seite länger als 2 min weg, verfällt der Raum.
+
 ## Regeln im Rennen
 
 - Unter 8 Personen füllen Computergegner auf.
@@ -27,6 +34,7 @@ So braucht ein Messestand niemanden, der bedient. Unpassende Namen ersetzt ein K
 |---|---|
 | `src/race.ts` | Rennen ohne Grafik: Feld, Berührung, Windschatten, Reihenfolge |
 | `src/course.ts`, `src/line.ts` | erfundene Strecke auf dem echten Gelände am Lauberhorn, 1070 m, 9 Kurven und Hindernisse |
+| `src/duel.ts`, `src/wire.ts` | zwei Geräte, ein Rennen: Verbindung und Nachrichten |
 | `src/main.ts` | Warteraum, Kamera, Anzeigen |
 | `src/ranking.ts` | Rangliste des Tages |
 | `dev/line.mjs` | erzeugt `src/line.ts` aus dem Höhenmodell (`node --experimental-strip-types games/skicross/dev/line.mjs`) |

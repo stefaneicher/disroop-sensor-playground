@@ -34,6 +34,19 @@
 #l-side button { width: 100%; margin-bottom: 8px; min-height: 46px; }
 #l-side button:disabled { opacity: .4; }
 #l-day-box { margin-top: 18px; }
+/* two devices, one race */
+#d-box, .duel #l-join, .duel #l-count, .duel #l-list, .duel #l-start, .duel #l-local, .duel #l-duel, .duel #l-enter, .duel #l-day-box, .duel #l-state { display: none; }
+.duel #d-box { display: block; }
+#l-duel[hidden], #l-enter[hidden], #d-invite[hidden], #d-ready[hidden] { display: none; }
+#l-enter { display: flex; gap: 8px; }
+#l-enter button { width: auto; flex: 1; }
+#l-typed, #d-name { box-sizing: border-box; min-height: 46px; padding: 0 12px; border: 1px solid #475569; border-radius: 10px; background: #111827; color: #fff; font: 600 1rem system-ui, sans-serif; }
+#l-typed { width: 6.5em; text-transform: uppercase; letter-spacing: .12em; }
+#d-name { width: 100%; margin-bottom: 8px; }
+#d-state { font-weight: 700; }
+#d-qr svg { display: block; width: min(190px, 60%); border-radius: 12px; background: #fff; }
+#d-invite .code { margin: 8px 0; }
+#d-invite .code b { font: 800 1.5em ui-monospace, Consolas, monospace; letter-spacing: .12em; color: var(--lime); }
 
 #result { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 16px; align-content: center; padding: 4vh 8vw; font-size: clamp(1rem, 1.7vw, 1.6rem); }
 #result section { border-radius: 18px; }

@@ -1,13 +1,13 @@
 // Phone as controller, end to end: relay + Pages site + ski and tennis on the "big screen" + a simulated phone with fake sensors.
-// Usage (repo root): node games/tennis/dev/pad-smoke.js [--shots dir]   (needs build/relay-linux and build/site)
+// Usage (repo root): node games/tennis/dev/pad-smoke.js [--shots dir] [--only duell] [--port 8079]   (needs build/relay-linux and build/site)
 import { spawn } from 'node:child_process';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { launchBrowser } from './cdp.js';
 
-const { values: opts } = parseArgs({ options: { shots: { type: 'string' }, relay: { type: 'string', default: 'build/relay-linux' } } });
-const PORT = 8079;
+const { values: opts } = parseArgs({ options: { shots: { type: 'string' }, relay: { type: 'string', default: 'build/relay-linux' }, port: { type: 'string', default: '8079' }, only: { type: 'string' } } });
+const PORT = Number(opts.port);
 const base = `http://localhost:${PORT}/tennis/static/`;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let failed = 0;
@@ -95,6 +95,44 @@ async function tennis() {
   const x = await game.js(`window.tennis.game().player.x`);
   await pad.js(`window.hold.roll = 30`);
   check(await game.until(`window.tennis.input().steer > 0.9`), 'kippen läuft', `Start bei x = ${x}`);
+}
+
+/** Two phones, each with its own picture, in the same race. */
+async function duell() {
+  const host = await open(`${base}skicross/index.html?q=0.5`, 390, 780, true, 0);
+  check(await host.until(`!!window.skicross && !document.getElementById('l-duel').hidden`, 60000), 'Duell: Menüpunkt auf dem Handy');
+  await host.js(`document.getElementById('l-duel').click()`);
+  check(await host.until(`/^[A-Z2-9]{4}$/.test(window.skicross.duel().code)`), 'Duell: Raum mit Code');
+  await host.shot('duell-einladung');
+  const { code, url } = await host.js(`window.skicross.duel()`);
+  check(url === `${base}skicross/?duell=${code}`, 'Duell: Link für das andere Handy', url);
+  const guest = await open(url, 390, 780, true, 0);
+  check(await guest.until(`window.skicross?.duel()?.paired === true`, 60000), 'Duell: der Link führt in den Raum');
+  await guest.js(`(() => { const n = document.getElementById('d-name'); n.value = 'Zoë <b>'; n.onchange(); })()`);
+  check(await host.until(`document.getElementById('d-state').textContent === 'Zoë <b> ist da.'`), 'Duell: Name kommt an');
+  await guest.js(`document.getElementById('d-ready').click()`);
+  await host.until(`document.getElementById('d-state').textContent.endsWith('ist bereit.')`);
+  await host.js(`document.getElementById('d-ready').click()`);
+  const racing = `window.skicross.game().mode === 'race'`;
+  check((await host.until(racing, 15000)) && (await guest.until(racing, 15000)), 'Duell: beide starten');
+  await sleep(6000);
+  const look = `(() => { const g = window.skicross.game(); return { t: g.t, me: g.riders.find((r) => r.id === 100), rival: g.riders.find((r) => r.id === 101), bots: g.riders.filter((r) => r.bot).length }; })()`;
+  const [a, b] = await Promise.all([host.js(look), guest.js(look)]);
+  const off = Math.max(Math.abs(a.me.s - b.rival.s), Math.abs(b.me.s - a.rival.s));
+  check(a.me.s > 20 && off < 8 && a.bots === 6 && b.bots === 6, 'Duell: beide sehen dasselbe Rennen', `${off.toFixed(1)} m Unterschied, ${(await guest.js(`window.skicross.duel().latency`)).toFixed(3)} s`);
+  await guest.js(`for (const ws of window.sockets) ws.close()`);
+  check(await host.until(`!window.skicross.duel().paired`), 'Duell: Abbruch bemerkt');
+  check((await host.until(`window.skicross.duel().paired`)) && (await host.until(`!window.skicross.game().riders.find((r) => r.id === 101).bot`)), 'Duell: nach dem Abbruch wieder dabei');
+  const third = await open(url, 390, 780, true, 0);
+  check(await third.until(`/schon zwei/.test(document.getElementById('d-state')?.textContent)`, 60000), 'Duell: ein drittes Handy erfährt, dass voll ist');
+  const over = `window.skicross.game().mode === 'result'`;
+  check((await host.until(over, 110000)) && (await guest.until(over, 5000)), 'Duell: Ergebnis auf beiden');
+  const list = `[...document.querySelectorAll('#r-list li')].map((li) => li.querySelector('b').textContent + ' ' + li.querySelector('.val').textContent)`;
+  const [la, lb] = await Promise.all([host.js(list), guest.js(list)]);
+  check(la.length === 8 && la.map((x) => x.replace(/^Du /, 'H ').replace(/^Zoë <b> /, 'G ')).join() === lb.map((x) => x.replace(/^Du /, 'G ').replace(/^Handy 1 /, 'H ')).join(), 'Duell: gleiche Rangliste', la.join(' | '));
+  await guest.js(`document.getElementById('r-again').click()`);
+  await host.js(`document.getElementById('r-again').click()`);
+  check((await host.until(racing, 15000)) && (await guest.until(racing, 15000)), 'Duell: Revanche');
 }
 
 /** Skicross: one phone page and 19 bare connections, all steering at 30 Hz. */
@@ -254,8 +292,8 @@ async function duo() {
   await game.send('Page.navigate', { url: 'about:blank' });
 }
 
-try {
-  for (let i = 0; i < 50 && !(await fetch(`http://localhost:${PORT}/health`).then((r) => r.ok, () => false)); i++) await sleep(100);
+/** Ski with one phone: code, tilt, taps, lost connection, a second phone. */
+async function skiPhone() {
   const ski = await open(`${base}ski/index.html?nohint&q=0.5`, 640, 360, false);
   check(await ski.until(`!!window.ski && !!document.getElementById('m-phone')`, 60000), 'Ski zeigt den Menüpunkt');
   await ski.js(`document.getElementById('m-phone').click()`);
@@ -321,11 +359,12 @@ try {
   await second.send('Page.navigate', { url: 'about:blank' });
   check(await ski.until(`window.ski.input().source !== 'phone' && document.getElementById('badge').textContent === 'TASTATUR'`), 'Handy weg: zurück zur Tastatur');
   await ski.send('Page.navigate', { url: 'about:blank' });
-  await tennis();
-  await skicross();
-  await stand();
-  await duo();
-  await kick();
+}
+
+try {
+  for (let i = 0; i < 50 && !(await fetch(`http://localhost:${PORT}/health`).then((r) => r.ok, () => false)); i++) await sleep(100);
+  const parts = { ski: skiPhone, tennis, skicross, duell, stand, duo, kick };
+  for (const [name, part] of Object.entries(parts)) if (!opts.only || opts.only === name) await part();
   if (errors.length) check(false, 'keine JS-Fehler', [...new Set(errors)].join(' | '));
 } finally {
   await browser.close();
