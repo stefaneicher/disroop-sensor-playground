@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { cleanName, Crowd } from '../../../input/crowd.ts';
 import { qrSvg } from '../../../input/qr.ts';
-import { loadRelay } from '../../../input/room.ts';
+import { loadRelay, type RelayConfig } from '../../../input/room.ts';
 import { TOUCH } from '../../../input/touch.ts';
 import { loadAssets } from '../../ski/src/assets.ts';
 import { SkiSfx } from '../../ski/src/sfx.ts';
@@ -15,8 +15,10 @@ import { SUN, World } from '../../ski/src/world.ts';
 import { skyLight } from '../../tennis/src/gfx/sky.ts';
 import { showFps } from '../../tennis/src/fps.ts';
 import { SKICROSS } from './course.ts';
+import { Duel, type Go } from './duel.ts';
 import { PACK, Race, type Rider } from './race.ts';
 import { addPoints, dayRanking, pointsFor } from './ranking.ts';
+import { BOT, LOCAL, pack, RIVAL, swap, waiting } from './wire.ts';
 
 type Mode = 'lobby' | 'count' | 'race' | 'result';
 interface Player {
@@ -28,8 +30,6 @@ interface Player {
 
 const MAX = 20;
 const FIELD = 8; // computer racers fill up to this many
-const LOCAL = 100; // the player at this computer
-const BOT = 200;
 const WAIT_S = 20; // after the first "ready"
 const LATE_S = 15; // for the others once the winner is in the finish
 const RESULT_S = 14;
@@ -40,7 +40,7 @@ const params = new URLSearchParams(location.search);
 const $ = (id: string): HTMLElement => document.getElementById(id)!;
 const stage = $('stage');
 const demo = params.has('demo'); // only the computer race, for the start page
-const colourOf = (id: number): string => (id >= BOT ? '#94a3b8' : id === LOCAL ? '#a3e635' : COLOURS[(id - 1) % COLOURS.length]!);
+const colourOf = (id: number): string => (id >= BOT ? '#94a3b8' : id === LOCAL ? '#a3e635' : id === RIVAL ? '#f97316' : COLOURS[(id - 1) % COLOURS.length]!);
 
 // ---- picture ---------------------------------------------------------------------
 
@@ -155,13 +155,21 @@ function leave(id: number): void {
 function ready(id: number): void {
   const p = players.get(id);
   if (!p?.on || mode === 'count') return;
+  if (id === RIVAL) p.ready = true;
   if (mode === 'race') {
+    if (id === RIVAL) return;
     const r = race.riders.find((x) => x.id === id);
     if (r && !r.place) r.input.jump = true;
     else p.ready = true;
     return;
   }
   p.ready = true;
+  if (duel) {
+    if (id === LOCAL) greet();
+    if (duel.host && mode === 'lobby' && present().length === 2 && present().every((x) => x.ready)) startCount();
+    showPlayers();
+    return;
+  }
   you(id, 'Bereit!', mode === 'result' ? 'Gleich geht es weiter' : 'Es geht los, sobald alle da sind');
   if (mode === 'lobby') {
     if (clock <= 0) clock = WAIT_S;
@@ -199,6 +207,7 @@ function showPlayers(): void {
   }));
   ($('l-start') as HTMLButtonElement).disabled = list.length === 0;
   $('l-local').hidden = players.has(LOCAL);
+  if (duel) showDuel();
 }
 
 // ---- the evening ------------------------------------------------------------------
@@ -211,6 +220,10 @@ function field(demo: boolean): Race {
   for (const p of order) next.add(p.id, p.name);
   for (let i = 0; next.riders.length < FIELD; i++) next.add(BOT + i, BOT_NAMES[(i + Math.floor(time)) % BOT_NAMES.length]!, true);
   if (list.length) next.riders.sort(() => Math.random() - 0.5);
+  return lineUp(next);
+}
+
+function lineUp(next: Race): Race {
   next.line();
   for (const f of figures.values()) {
     f.model.root.visible = false;
@@ -246,13 +259,21 @@ function startCount(): void {
   if (!present().length) return;
   sfx.unlock();
   race = field(false);
+  if (duel) {
+    race.riders.forEach((r) => { if (r.id === RIVAL) r.remote = waiting(r); });
+    duel.control({ type: 'go', n: ++heat, line: race.riders.map((r) => [r.id, r.id === LOCAL ? myName() : r.name]) });
+  }
+  countDown(3.6);
+}
+
+function countDown(seconds: number): void {
   for (const p of players.values()) {
     p.ready = false;
     if (p.on) you(p.id, 'Achtung …', 'Quer halten, gleich geht es los');
   }
   stick.reset();
   setMode('count');
-  clock = 3.6;
+  clock = seconds;
   counted = 4;
 }
 
@@ -262,6 +283,11 @@ let winnerAt = 0;
 function finishRace(): void {
   // whoever is still on the way gets the place of the moment
   const order = race.order();
+  if (duel?.host) duel.control({ type: 'result', n: heat, order: order.map((r) => [r.id, r.place ? r.state.t : 0]) });
+  showResult(order);
+}
+
+function showResult(order: Rider[]): void {
   setMode('result');
   clock = RESULT_S;
   $('r-list').replaceChildren(...order.slice(0, 10).map((r, i) => row(i + 1, r.name, colourOf(r.id), r.place ? `${r.state.t.toFixed(2)} s` : 'unterwegs', r.id >= BOT)));
@@ -298,7 +324,7 @@ function showDay(): void {
 function showPlaces(): void {
   const order = race.order();
   $('places').replaceChildren(...order.slice(0, 8).map((r, i) => row(i + 1, r.name, colourOf(r.id), r.place ? '🏁' : i ? `+${Math.round(order[0]!.state.s - r.state.s)} m` : '', r.id >= BOT)));
-  order.slice(0, 8).forEach((r, i) => $('places').children[i]!.classList.toggle('me', r === solo()));
+  order.slice(0, 8).forEach((r, i) => $('places').children[i]!.classList.toggle('me', r === solo() || r.id === RIVAL));
   order.forEach((r, i) => {
     if (r.id >= LOCAL || shownPlace.get(r.id) === i + 1) return;
     shownPlace.set(r.id, i + 1);
@@ -329,7 +355,7 @@ window.addEventListener('keydown', (e) => {
   keys.add(e.key);
   if (e.key === ' ' && mode === 'race' && players.has(LOCAL)) ready(LOCAL);
   else if (e.key === 'Enter' && !(e.target instanceof HTMLButtonElement)) {
-    if (mode === 'lobby') startCount();
+    if (mode === 'lobby') duel ? ready(LOCAL) : startCount();
     else if (mode === 'result') toLobby();
   } else if (e.key === 'Escape') toLobby();
   else if (e.key === 'm' || e.key === 'M') sfx.muted = !sfx.muted;
@@ -363,6 +389,7 @@ function step(dt: number): void {
     crowd?.tell(0, { type: 'buzz', ms: 200 });
     shownPlace = new Map();
     winnerAt = 0;
+    goAt = performance.now();
   } else if (mode === 'result') {
     if ((clock -= dt) <= 0) return toLobby();
   } else localInput(dt);
@@ -370,6 +397,11 @@ function step(dt: number): void {
   const loud = mode === 'race';
   for (const e of race.step(dt)) {
     if (e.type === 'finish') {
+      // a phone that was put away for a moment does not win time
+      if (duel && e.rider.id === LOCAL && !skipping) {
+        e.rider.state.t = Math.max(e.rider.state.t, (performance.now() - goAt) / 1000);
+        race.rank();
+      }
       if (loud && !winnerAt) {
         winnerAt = race.t;
         sfx.cheer(1);
@@ -382,7 +414,9 @@ function step(dt: number): void {
     if (e.type === 'crash' || e.type === 'net') sfx.crash();
     else if (e.type === 'land') sfx.land(8);
   }
-  if (loud && (race.done(true) || (winnerAt && race.t - winnerAt > LATE_S))) finishRace();
+  // in a shared race the host decides, unless it is gone
+  const theirs = duel && !duel.host && race.riders.some((r) => r.id === RIVAL && r.remote && r.remote.age < 3);
+  if (loud && !theirs && (race.done(true) || (winnerAt && race.t - winnerAt > LATE_S))) finishRace();
 }
 
 // ---- drawing ---------------------------------------------------------------------
@@ -397,6 +431,7 @@ const screen = new THREE.Vector3();
 /** The only person in the race: the camera stays with them. With several people on one screen it shows the whole pack. */
 function solo(): Rider | null {
   if (mode !== 'race' && mode !== 'count') return null;
+  if (duel) return race.riders.find((r) => r.id === LOCAL) ?? null;
   const people = race.riders.filter((r) => r.id < BOT);
   return people.length === 1 ? people[0]! : null;
 }
@@ -530,6 +565,16 @@ function frame(now: number): void {
   for (let i = 0; i < n; i++) step(real / n);
   updateCamera(real);
   draw(real);
+  if (duel) {
+    if ((mode === 'race' || mode === 'result') && now - sentAt > 48) {
+      sentAt = now;
+      duel.send(pack(race, heat));
+    }
+    if (now - pingAt > 1000) {
+      pingAt = now;
+      duel.ping();
+    }
+  }
   if (now - hudAt > 250) {
     hudAt = now;
     if (mode === 'race') showPlaces();
@@ -557,7 +602,10 @@ $('l-local').onclick = (e) => {
   join(LOCAL, cleanName(params.get('name')) || 'Du');
   if (!phones().length) ready(LOCAL);
 };
-$('r-again').onclick = () => toLobby();
+$('r-again').onclick = () => {
+  toLobby();
+  if (duel) ready(LOCAL);
+};
 if (TOUCH) $('l-local').textContent = 'Hier mitfahren';
 showFps(() => `${Math.round(scale * 100)} %`);
 
@@ -570,9 +618,129 @@ function showRoom(): void {
   $('l-join').classList.toggle('off', c.outdated || c.ended);
 }
 
+// ---- two devices, one race -------------------------------------------------------------
+
+let duel: Duel | null = null;
+let heat = 0; // number of the shared race: late reports of the last one do not count
+let goAt = 0;
+let sentAt = 0;
+let pingAt = 0;
+const nameBox = $('d-name') as HTMLInputElement;
+const myName = (): string => cleanName(nameBox.value) || (duel?.host ? 'Handy 1' : 'Handy 2');
+
+function greet(): void {
+  duel?.control({ type: 'hello', name: myName(), ready: players.get(LOCAL)?.ready ?? false });
+}
+
+/** Opens a shared race, or joins the one with this code. */
+function startDuel(config: RelayConfig, code = ''): void {
+  crowd?.close();
+  players.clear();
+  document.body.classList.add('duel');
+  duel = new Duel(config, code, {
+    change: showDuel,
+    other: (on) => {
+      if (on) greet();
+      else leave(RIVAL);
+      showDuel();
+    },
+    hello: (name, isReady) => {
+      join(RIVAL, name || 'Gegner');
+      const p = players.get(RIVAL)!;
+      if (isReady) ready(RIVAL);
+      else p.ready = false;
+      showPlayers();
+    },
+    go: (m) => shared(m),
+    result: (n, order) => {
+      if (n !== heat || mode !== 'race') return;
+      const list = order.flatMap(([id, t]) => {
+        const r = race.riders.find((x) => x.id === swap(id));
+        if (r && t) Object.assign(r.state, { t });
+        return r ? [r] : [];
+      });
+      list.forEach((r, i) => (r.place = order[i]![1] ? i + 1 : 0));
+      showResult(list);
+    },
+    riders: (n, riders) => {
+      if (n !== heat || (mode !== 'race' && mode !== 'result')) return;
+      for (const r of race.riders) {
+        const m = r.remote && riders.get(r.id);
+        if (!m) continue;
+        r.remote = m;
+        if (r.id === RIVAL) r.bot = false;
+      }
+    },
+  });
+  join(LOCAL, 'Du');
+  toLobby();
+}
+
+/** The host started: the same row, seen from this side. */
+function shared(m: Go): void {
+  if (!m.line.some(([id]) => id === RIVAL)) return;
+  heat = m.n;
+  const next = new Race(track);
+  for (const [id, name] of m.line) next.add(swap(id), id === RIVAL ? 'Du' : name, id >= BOT);
+  race = lineUp(next);
+  for (const r of race.riders) if (r.id !== LOCAL) r.remote = waiting(r);
+  countDown(3.6 - duel!.latency);
+}
+
+function showDuel(): void {
+  const c = duel;
+  if (!c) return;
+  const [me, other] = [players.get(LOCAL), players.get(RIVAL)];
+  $('d-invite').hidden = !c.host || !c.code || !!other?.on || !!c.problem;
+  if (c.host && c.code) {
+    $('d-qr').innerHTML = qrSvg(c.url);
+    $('d-code').textContent = c.code;
+  }
+  $('d-state').textContent = c.problem || (!c.open ? 'Verbinde …' : !other?.on ? (c.host ? 'Warte auf das zweite Handy …' : 'Warte auf das andere Handy …')
+    : me?.ready ? `Warte auf ${other.name} …` : other.ready ? `${other.name} ist bereit.` : `${other.name} ist da.`);
+  const go = $('d-ready') as HTMLButtonElement;
+  go.hidden = !!c.problem;
+  go.disabled = !other?.on || !!me?.ready;
+  go.textContent = me?.ready ? 'Bereit ✓' : 'Bereit';
+}
+
+$('d-ready').onclick = () => ready(LOCAL);
+$('d-leave').onclick = () => location.assign(location.pathname);
+nameBox.value = localStorage.getItem('skicross.name') ?? '';
+nameBox.onchange = () => {
+  localStorage.setItem('skicross.name', cleanName(nameBox.value));
+  greet();
+};
+$('d-share').onclick = async () => {
+  if (!duel) return;
+  const note = $('d-share');
+  try {
+    if (typeof navigator.share === 'function') await navigator.share({ title: 'Skicross', text: 'Fahr gegen mich Skicross:', url: duel.url });
+    else {
+      await navigator.clipboard.writeText(duel.url);
+      note.textContent = 'Link kopiert ✓';
+    }
+  } catch { /* closed without sending */ }
+};
+
 toLobby();
-if (!TOUCH && !demo) {
+if (!demo) {
   void loadRelay(new URL('../', document.baseURI)).then((config) => {
+    if (config) {
+      const code = params.get('duell');
+      if (code) return startDuel(config, code);
+      $('l-duel').hidden = $('l-enter').hidden = false;
+      $('l-duel').onclick = () => startDuel(config);
+      $('l-enter').onsubmit = (e) => {
+        e.preventDefault();
+        const typed = ($('l-typed') as HTMLInputElement).value.trim();
+        if (/^[a-z2-9]{4}$/i.test(typed)) startDuel(config, typed);
+      };
+    }
+    if (TOUCH) {
+      $('l-join').classList.add('off');
+      return;
+    }
     if (!config) {
       $('l-join').classList.add('off');
       $('l-state').textContent = 'Auf dieser Seite ist keine Handy-Steuerung eingerichtet. Mit der Tastatur geht es trotzdem.';
@@ -597,8 +765,9 @@ declare global {
   }
 }
 window.skicross = {
-  game: () => ({ mode, t: race.t, time, riders: race.riders.map((r) => ({ id: r.id, name: r.name, bot: r.bot, s: r.state.s, d: r.state.d, v: r.state.v, place: r.place, steer: r.input.steer })) }),
+  game: () => ({ mode, t: race.t, time, riders: race.riders.map((r) => ({ id: r.id, name: r.name, bot: r.bot, s: r.state.s, d: r.state.d, v: r.state.v, place: r.place, time: r.state.t, remote: !!r.remote, steer: r.input.steer })) }),
   players: () => [...players.values()],
+  duel: () => duel && { code: duel.code, url: duel.url, host: duel.host, paired: duel.paired, latency: duel.latency, problem: duel.problem, heat },
   room: () => ({ code: crowd?.code ?? '', pad: crowd?.padUrl ?? '', outdated: crowd?.outdated ?? false }),
   /** Test hooks: a field of `n` computer racers, and a jump ahead in the race. */
   fill: (n: number) => {

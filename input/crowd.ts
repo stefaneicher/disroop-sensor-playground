@@ -83,6 +83,7 @@ export class Crowd {
   private readonly max: number;
   private readonly on: CrowdEvents;
   private key = '';
+  private closed = false;
   private ws: WebSocket | null = null;
   private retry = 500;
 
@@ -96,6 +97,12 @@ export class Crowd {
 
   get padUrl(): string {
     return `${this.config.pad}#${this.code}-${this.game}`;
+  }
+
+  /** Leaves the room for good. */
+  close(): void {
+    this.closed = true;
+    this.ws?.close();
   }
 
   /** To one phone, or to all with 0. */
@@ -129,6 +136,7 @@ export class Crowd {
   }
 
   private connect(): void {
+    if (this.closed) return;
     const q = this.code ? `&code=${this.code}&key=${this.key}` : '';
     const ws = new WebSocket(`${this.config.url}/api/room?max=${this.max}${q}`);
     this.ws = ws;
@@ -138,6 +146,7 @@ export class Crowd {
     };
     ws.onclose = (e) => {
       this.open = false;
+      if (this.closed) return;
       if (e.code === 4404) this.code = this.key = ''; // expired while nobody played: a stand needs a new room by itself
       this.ended = e.code === 4410;
       this.on.change();
