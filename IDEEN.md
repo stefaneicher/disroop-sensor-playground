@@ -15,7 +15,7 @@ Ungeordnete Ideen und Möglichkeiten, noch **nicht** entschieden. Wird eine Idee
 - Copilot-Diktat: Konzept unter `copilot-diktat/.lavish/diktat-konzept.html` (aus dem früheren Resume übernommen).
 - Eigenes Spiel-Device als Nachfolger des Thingy (siehe Motion One).
 
-- **Flutlicht-Kick als Profi-Spiel** (User, 2026-11-27): umgesetzt am 2026-12-26 in [`games/fussball/`](games/fussball/README.md), im Browser statt mit Godot. Weitere Ideen: zu zweit mit zwei Handys, Abseits, Penaltyschiessen.
+- **Flutlicht-Kick als Profi-Spiel** (User, 2026-11-27): umgesetzt am 2026-12-26 in [`games/fussball/`](games/fussball/README.md), im Browser statt mit Godot. Zu zweit an zwei Handys seit 2026-12-28. Weitere Ideen: Abseits, Penaltyschiessen.
 
 ### Software-Qualität wie in der Medizinentwicklung (User, 2026-11-08)
 Weiterentwickelt als Anforderungsentwurf in `hardware/motion-one/regulatory/10_Prozessanforderungen.md` (dort PRQ-040 bis PRQ-046).

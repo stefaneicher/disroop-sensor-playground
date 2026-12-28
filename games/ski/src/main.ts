@@ -560,7 +560,7 @@ let frameDt = 1 / 60;
 
 function skierPos(): THREE.Vector3 {
   const p = track.point(sk.s, sk.d);
-  return tmp.set(p.x, sk.y + track.sampleAt(sk.s).bank * sk.d, p.z);
+  return tmp.set(p.x, world.skiHeight(sk.s, sk.d, sk.y + track.sampleAt(sk.s).bank * sk.d), p.z);
 }
 
 /** Skis across the slope while braking, -1..1 (right positive). */

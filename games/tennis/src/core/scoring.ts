@@ -76,12 +76,12 @@ export function scorePoint(s: Score, w: Who): { score: Score; event: ScoreEvent 
 
 const NAMES = ['0', '15', '30', '40'];
 
-export function pointLabel(s: Score): string {
+export function pointLabel(s: Score, names: Record<Who, string> | null = null): string {
   const [p, c] = s.points;
   if (s.tiebreak) return `${p} : ${c}`;
   if (p >= 3 && c >= 3) {
     if (p === c) return 'Einstand';
-    return p > c ? 'Vorteil Du' : 'Vorteil CPU';
+    return `Vorteil ${p > c ? names?.player ?? 'Du' : names?.cpu ?? 'CPU'}`;
   }
   return `${NAMES[p]} : ${NAMES[c]}`;
 }

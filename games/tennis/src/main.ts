@@ -1,7 +1,8 @@
 /** Tennis: wires the motion link, controller, game core, arena, HUD, menu and sounds. */
 import { MotionController } from '../../../input/controller.ts';
 import { DIFFICULTIES, type Difficulty } from './core/cpu.ts';
-import { Autopilot, Game, type GameEvent, type GameSwing } from './core/game.ts';
+import { Autopilot, Game, YOU, type GameEvent, type GameSwing } from './core/game.ts';
+import { Mirror, pack, readEvent, readSwing, turned } from './core/mirror.ts';
 import type { MotionFrame } from '../../../input/motion.ts';
 import { Sfx } from './audio.ts';
 import { Hud, type Badge } from './hud.ts';
@@ -14,8 +15,9 @@ import { LimitMonitor } from './limitsui.ts';
 import { Arena, CAMERAS, CAMERA_LABEL, type CameraMode } from './scene.ts';
 import { TOUCH } from '../../../input/touch.ts';
 import { Duo } from './duo.ts';
+import { Versus } from '../../../input/versus.ts';
 
-type Mode = 'menu' | 'calibrate' | 'test' | 'play' | 'demo' | 'duo';
+type Mode = 'menu' | 'calibrate' | 'test' | 'play' | 'demo' | 'duo' | 'versus';
 
 const params = new URLSearchParams(location.search);
 const demo = params.has('demo');
@@ -30,6 +32,9 @@ const calCanvas = document.getElementById('cal-3d') as HTMLCanvasElement | null;
 const calPreview = calCanvas ? new ThingyPreview(calCanvas) : null;
 const pendingSwings: GameSwing[] = [];
 const keys = new Set<string>();
+
+/** Somebody plays with the controls of this device. */
+const playing = (): boolean => mode === 'play' || mode === 'versus';
 
 let mode: Mode = demo ? 'demo' : 'menu';
 let difficulty: Difficulty = (DIFFICULTIES as string[]).includes(params.get('diff') ?? '') ? (params.get('diff') as Difficulty) : 'mittel';
@@ -52,7 +57,7 @@ function onFrame(f: MotionFrame): void {
   const late = link.source === 'phone' ? Math.min(100, link.phone?.latencyMs ?? 0) : 0; // way through the network
   for (const s of out.swings) {
     if (mode === 'test') limits.swing(s);
-    if (mode !== 'play') continue;
+    if (!playing()) continue;
     pendingSwings.push({ t: game.t - (s.ageMs + late) / 1000, speedKmh: s.speedKmh, side: s.side, kind: s.kind });
   }
   if (link.source === 'phone') return; // the hand rests on the display, taps come separately
@@ -75,7 +80,7 @@ link.start();
 let duo: Duo | null = null; // ?duo: two people, two phones
 if (!params.has('duo')) void phoneMenu(new URL('./', document.baseURI), link, 'tennis', {
   calibrate: () => calibrateNow(mode === 'calibrate'),
-  tap: (touch) => (touch && mode === 'play' ? keySwing() : press()),
+  tap: (touch) => (touch && playing() ? keySwing() : press()),
 }, 'Hochkant halten wie einen Schlägergriff: schwingen schlägt, kippen läuft.');
 
 function live(): boolean {
@@ -152,9 +157,9 @@ $('m-cam-v').textContent = CAMERA_LABEL[arena.camera_mode];
 const TAP_LEAD = 0.12;
 
 function keySwing(): void {
-  if (mode !== 'play') return;
+  if (!playing()) return;
   if (game.phase === 'over') {
-    startMatch();
+    if (mode === 'play') startMatch();
     return;
   }
   const slice = keys.has('ArrowDown');
@@ -167,6 +172,17 @@ window.addEventListener('keydown', (e) => {
   sfx.unlock();
   if (e.repeat && e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
   keys.add(e.key);
+  if (versus?.pair) {
+    if ((e.target as HTMLElement).closest?.('input')) return;
+    if (e.key === ' ' && mode === 'versus') {
+      if (!versus.playing) return; // the result has buttons
+      e.preventDefault();
+      keySwing();
+    } else if (e.key === 'm' || e.key === 'M') sfx.muted = !sfx.muted;
+    else if (e.key === 'c' || e.key === 'C') cycleCamera();
+    return;
+  }
+  if ((e.target as HTMLElement).closest?.('input')) return;
   if (duo) {
     if (e.key === 'Escape') {
       if (duo.club.playing) duo.finish(null);
@@ -210,15 +226,86 @@ stage.addEventListener('pointerdown', (e) => {
 function onEvent(e: GameEvent, now: number): void {
   hud.event(e, now);
   if (mode === 'duo') duo?.event(e);
+  if (mode === 'versus') outbox.push(turned(e));
   if (e.type === 'hit') {
     sfx.hit(Math.max(0, Math.min(1, (e.speedKmh - 50) / 110)));
-    if (e.who === 'player' && mode === 'play') link.beep('hit');
+    if (e.who === 'player' && playing()) link.beep('hit');
   } else if (e.type === 'bounce') sfx.bounce();
   else if (e.type === 'net') sfx.net();
   else if (e.type === 'point') {
     sfx.crowd(e.winner === 'player' ? 1 : 0.4);
-    if (mode === 'play') link.beep(e.winner === 'player' ? 'point' : 'miss');
+    if (playing()) link.beep(e.winner === 'player' ? 'point' : 'miss');
   }
+}
+
+// ---- two devices, one match --------------------------------------------------
+
+let versus: Versus | null = null;
+let mirror: Mirror | null = null; // at the guest
+let outbox: GameEvent[] = []; // for the guest
+let far = { steer: 0, swings: [] as GameSwing[], serve: false }; // what the guest does
+let sentAt = 0;
+let overAt = 0;
+const GAMES = 3; // to win; a whole set takes too long on a phone
+
+if (!demo && !params.has('duo')) versus = new Versus(new URL('./', document.baseURI), $('m-duo'), {
+  page: '../',
+  title: 'Tennis zu zweit',
+  invite: 'Spiel gegen mich Tennis:',
+  start: ({ other }, host) => {
+    sfx.unlock();
+    const names = { player: YOU, cpu: other };
+    mirror = host ? null : new Mirror(names, GAMES);
+    game = mirror?.game ?? new Game({ names, seed: Math.floor(Math.random() * 1e9), gamesPerSet: GAMES, firstServer: Math.random() < 0.5 ? 'player' : 'cpu' });
+    pendingSwings.length = 0;
+    outbox = [];
+    far = { steer: 0, swings: [], serve: false };
+    overAt = 0;
+    setMode('versus');
+    hud.say(`Match gegen ${other}: ${GAMES} Spiele gewinnen`, performance.now(), 2600);
+  },
+  frame: (text) => {
+    if (mirror) return mirror.take(text, versus!.latency);
+    const v = Number(text);
+    if (Number.isFinite(v)) far.steer = Math.max(-1, Math.min(1, v));
+  },
+  message: (m) => {
+    if (mirror) {
+      if (m.type !== 'events' || !Array.isArray(m.list)) return;
+      for (const e of m.list.slice(0, 20).map(readEvent)) if (e) {
+        mirror.event(e);
+        onEvent(e, performance.now());
+      }
+      outbox = [];
+    } else if (m.type === 'serve') far.serve = true;
+    else if (m.type === 'swing') {
+      const s = readSwing(m, game.t);
+      if (s && far.swings.length < 4) far.swings.push(s);
+    }
+  },
+});
+
+/** One picture of the shared match: the host computes, the guest reports what its player does. */
+function shared(now: number, dt: number, steer: number, swings: GameSwing[]): void {
+  const v = versus!;
+  const due = now - sentAt > 33;
+  if (mirror) {
+    for (const s of swings) v.tell({ type: 'swing', t: s.t, lead: s.lead ?? 0, kmh: Math.round(s.speedKmh), side: s.side, kind: s.kind });
+    if (serveRequest) v.tell({ type: 'serve' });
+    if (due) v.send(steer.toFixed(2));
+    if (!v.away) mirror.step(dt);
+  } else {
+    if (!v.away && v.playing) for (const e of game.update(dt, { steer, swings, serve: serveRequest, rival: far })) onEvent(e, now);
+    far.swings = [];
+    far.serve = false;
+    v.events(outbox);
+    if (due || outbox.length) v.send(pack(game));
+    outbox = [];
+  }
+  if (due) sentAt = now;
+  if (game.phase !== 'over') overAt = 0;
+  else if (!overAt) overAt = now;
+  else if (now - overAt > 2500) v.done(game.score.winner === 'player' ? 'Gewonnen!' : 'Verloren', `${game.score.games[0]} : ${game.score.games[1]}.`);
 }
 
 let last = performance.now();
@@ -226,17 +313,19 @@ function frame(now: number): void {
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
   const keySteer = (keys.has('ArrowRight') ? 1 : 0) - (keys.has('ArrowLeft') ? 1 : 0);
-  const steer = Math.max(-1, Math.min(1, keySteer + (mode === 'play' ? ctrl.steer() : 0)));
+  const steer = Math.max(-1, Math.min(1, keySteer + (playing() ? ctrl.steer() : 0)));
   const swings = pilot ? pilot.swings(game, dt) : pendingSwings.splice(0);
   duo?.step(dt);
+  versus?.tick(now);
   const two = mode === 'duo' ? duo : null;
-  if (mode !== 'calibrate' && mode !== 'test') {
+  if (mode === 'versus') shared(now, dt, steer, swings);
+  else if (mode !== 'calibrate' && mode !== 'test') {
     for (const e of game.update(dt, two ? { ...two.input('player'), rival: two.input('cpu') } : { steer, swings, serve: serveRequest })) onEvent(e, now);
   }
   serveRequest = false;
   if (pilot && game.phase === 'over') game = new Game({ difficulty, seed: Math.floor(Math.random() * 1e9) });
 
-  limits.update(now, mode === 'play');
+  limits.update(now, playing());
   const b = duo ? 'phone' : badge();
   hud.badge(b);
   hud.camera(CAMERA_LABEL[arena.camera_mode]);
@@ -247,14 +336,14 @@ function frame(now: number): void {
       : now < hintUntil
         ? b === 'phone' ? 'Schwingen = schlagen, kippen = laufen, tippen = Ball hochwerfen. «Neutral stellen» auf dem Handy kalibriert neu.' : 'Thingy wie einen Schläger halten. Neigen = laufen, schwingen = schlagen. Knopf lang drücken = neu kalibrieren.'
         : '';
-  hud.hint(mode === 'play' ? hint : '');
+  hud.hint(playing() ? hint : '');
   if (mode === 'calibrate') calPreview?.render(ctrl.preview(), ctrl.latest && ctrl.calibration.done ? checkLimits(ctrl.calibration.relative(ctrl.latest.q)).level : 'ok');
   if (mode === 'calibrate' && live()) $('cal-live').textContent = `Neigung: ${ctrl.roll().toFixed(0)}°`;
   const status =
     b === 'live' ? 'Thingy verbunden (LIVE)' : b === 'phone' ? 'Handy verbunden' : b === 'sim' ? 'Simulator verbunden (SIM)' : TOUCH ? 'Tippen schlägt, am linken oder rechten Rand halten läuft' : 'Kein Thingy – Tastatur: Leertaste schlägt, ←/→ laufen';
   if ($('m-status').textContent !== status) $('m-status').textContent = status;
   if (game.phase === 'over' && mode === 'play') hud.update(game, now, TOUCH ? 'Tippen = neues Match' : 'Leertaste/Knopf = neues Match');
-  else hud.update(game, now, mode === 'demo' ? 'Demo' : two ? '' : 'Bereit');
+  else hud.update(game, now, mode === 'demo' ? 'Demo' : two || mode === 'versus' ? '' : 'Bereit');
 
   arena.render(
     {
@@ -291,4 +380,4 @@ if (params.has('duo') && !TOUCH) {
 setMode(mode);
 if (params.has('nohint')) hintUntil = 0;
 requestAnimationFrame(frame);
-(window as unknown as { tennis: object }).tennis = { game: () => game, link, mode: () => mode, arena, input: () => ({ steer: ctrl.steer(), source: link.source }), duo: () => duo };
+(window as unknown as { tennis: object }).tennis = { game: () => game, link, mode: () => mode, arena, input: () => ({ steer: ctrl.steer(), source: link.source }), duo: () => duo, versus: () => versus };

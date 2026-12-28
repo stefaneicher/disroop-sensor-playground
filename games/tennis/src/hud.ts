@@ -1,5 +1,5 @@
 /** HUD and menu DOM updates (German texts). */
-import type { Game, GameEvent, Timing } from './core/game.ts';
+import { YOU, type Game, type GameEvent, type Timing } from './core/game.ts';
 import { pointLabel } from './core/scoring.ts';
 import type { Stroke } from '../../../input/swing.ts';
 import { TOUCH } from '../../../input/touch.ts';
@@ -70,7 +70,8 @@ export class Hud {
   }
 
   event(e: GameEvent, now: number): void {
-    if (e.type === 'whiff' && e.who === 'player' && !this.names) this.say(`Daneben – ${TIMING[e.timing]}`, now, 900);
+    const you = this.names?.player === YOU;
+    if (e.type === 'whiff' && e.who === 'player' && (!this.names || you)) this.say(`Daneben – ${TIMING[e.timing]}`, now, 900);
     if (e.type === 'hit' && e.who === 'player') {
       this.el.swing.classList.remove('empty');
       this.set(this.el.kmh, `${e.speedKmh} km/h`);
@@ -80,8 +81,8 @@ export class Hud {
     }
     if (this.names) {
       const who = this.names;
-      if (e.type === 'whiff') this.say(`${who[e.who]}: daneben, ${TIMING[e.timing]}`, now, 900);
-      if (e.type === 'game') this.say(`Spiel ${who[e.winner]}`, now, 1800);
+      if (e.type === 'whiff' && !you) this.say(`${who[e.who]}: daneben, ${TIMING[e.timing]}`, now, 900);
+      if (e.type === 'game') this.say(you && e.winner === 'player' ? 'Spiel gewonnen!' : `Spiel ${who[e.winner]}`, now, 1800);
       return;
     }
     if (e.type === 'game') this.say(e.winner === 'player' ? 'Spiel gewonnen!' : 'Spiel CPU', now, 1800);
@@ -97,10 +98,12 @@ export class Hud {
     this.set(this.el.other, g.names?.cpu ?? 'CPU');
     this.set(this.el.sets, `${s.sets[0]} : ${s.sets[1]}`);
     this.set(this.el.games, `${s.games[0]} : ${s.games[1]}`);
-    this.set(this.el.points, s.tiebreak ? `TB ${pointLabel(s)}` : pointLabel(s));
+    this.set(this.el.points, s.tiebreak ? `TB ${pointLabel(s)}` : pointLabel(s, g.names));
     this.set(this.el.serve, g.names ? g.names[g.server] : g.server === 'player' ? 'Du' : 'CPU');
     let msg = g.message && (g.phase === 'point' || g.phase === 'over') ? g.message : '';
-    if (!msg && g.phase === 'serve' && g.names) msg = `Aufschlag ${g.names[g.server]}: schwingen, wenn der Ball oben ist`;
+    const you = g.names?.player === YOU;
+    if (!msg && g.phase === 'serve' && you && g.server === 'cpu') msg = `Aufschlag ${g.names!.cpu}`;
+    else if (!msg && g.phase === 'serve' && g.names && !you) msg = `Aufschlag ${g.names[g.server]}: schwingen, wenn der Ball oben ist`;
     else if (!msg && g.phase === 'serve') msg = g.server === 'player' ? `Dein Aufschlag – ${TOUCH && this.cache.get(this.el.badge) === 'TOUCH' ? 'tippen' : 'schwingen'}, wenn der Ball oben ist` : 'Aufschlag CPU';
     if (now < this.flashUntil) msg = this.flash;
     this.set(this.el.msg, msg || idle);

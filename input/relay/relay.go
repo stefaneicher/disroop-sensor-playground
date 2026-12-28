@@ -44,9 +44,19 @@ type Limits struct {
 	Idle       time.Duration // a room without messages ends
 	ScreenGone time.Duration // time for the screen to come back
 	Ping       time.Duration
+
+	Conns      int // all connections; below the --concurrency of the hosting, so /health still answers
+	PerIP      int // connections from one address: a stand has 20 phones behind one
+	Opens      int // new connections per address and minute
+	Misses     int // wrong codes per address within MissWindow
+	MissWindow time.Duration
+	Bytes      int   // per connection and second, a screen with many pads gets more
+	DayBytes   int64 // sent by the whole relay in 24 hours, traffic costs money
+	Proxy      bool  // behind the front end of the hosting: it names the client
 }
 
-var defaultLimits = Limits{Rooms: 200, PerSecond: 150, Idle: 30 * time.Minute, ScreenGone: 2 * time.Minute, Ping: 20 * time.Second}
+var defaultLimits = Limits{Rooms: 200, PerSecond: 150, Idle: 30 * time.Minute, ScreenGone: 2 * time.Minute, Ping: 20 * time.Second,
+	Conns: 380, PerIP: 60, Opens: 120, Misses: 20, MissWindow: 10 * time.Minute, Bytes: 64 << 10, DayBytes: 3 << 30}
 
 type peer struct {
 	conn    *websocket.Conn
@@ -54,10 +64,11 @@ type peer struct {
 	wake    chan struct{}
 	mu      sync.Mutex
 	frames  map[int][][]byte // per pad only the newest motion counts, old frames are dropped
+	spend   func(int) bool   // counts what goes out, false = nothing left today
 }
 
-func newPeer(c *websocket.Conn) *peer {
-	return &peer{conn: c, control: make(chan []byte, 64), wake: make(chan struct{}, 1), frames: map[int][][]byte{}}
+func (r *Relay) newPeer(c *websocket.Conn) *peer {
+	return &peer{conn: c, spend: r.guard.spend, control: make(chan []byte, 64), wake: make(chan struct{}, 1), frames: map[int][][]byte{}}
 }
 
 func isControl(msg []byte) bool { return bytes.HasPrefix(msg, []byte(`{"type"`)) }
@@ -162,11 +173,12 @@ type Relay struct {
 	lim     Limits
 	mu      sync.Mutex
 	rooms   map[string]*room
+	guard   *guard
 }
 
 // NewRelay returns a relay that accepts browsers from origins (host patterns) and from its own host.
 func NewRelay(origins []string, lim Limits) *Relay {
-	return &Relay{origins: origins, lim: lim, rooms: map[string]*room{}}
+	return &Relay{origins: origins, lim: lim, rooms: map[string]*room{}, guard: newGuard(lim)}
 }
 
 func (r *Relay) register(mux *http.ServeMux) {
@@ -269,11 +281,12 @@ func (rm *room) fromPad(id int, msg []byte) {
 }
 
 func (r *Relay) serveScreen(w http.ResponseWriter, req *http.Request) {
-	c, err := r.accept(w, req)
+	c, done, err := r.accept(w, req)
 	if err != nil {
 		return
 	}
-	p := newPeer(c)
+	defer done()
+	p := r.newPeer(c)
 	q := req.URL.Query()
 	pads, _ := strconv.Atoi(q.Get("max"))
 	rm := r.claim(strings.ToUpper(q.Get("code")), q.Get("key"), pads, p)
@@ -291,16 +304,18 @@ func (r *Relay) serveScreen(w http.ResponseWriter, req *http.Request) {
 }
 
 func (r *Relay) servePad(w http.ResponseWriter, req *http.Request) {
-	c, err := r.accept(w, req)
+	c, done, err := r.accept(w, req)
 	if err != nil {
 		return
 	}
-	p := newPeer(c)
+	defer done()
+	p := r.newPeer(c)
 	q := req.URL.Query()
 	r.mu.Lock()
 	rm := r.rooms[strings.ToUpper(q.Get("code"))]
 	if rm == nil {
 		r.mu.Unlock()
+		r.guard.miss(r.client(req))
 		_ = c.Close(closeNoRoom, "no room")
 		return
 	}
@@ -337,13 +352,23 @@ func (r *Relay) servePad(w http.ResponseWriter, req *http.Request) {
 	}
 }
 
-func (r *Relay) accept(w http.ResponseWriter, req *http.Request) (*websocket.Conn, error) {
-	c, err := websocket.Accept(w, req, &websocket.AcceptOptions{OriginPatterns: r.origins})
+var errBusy = errors.New("too many connections")
+
+// accept opens the connection if the guard agrees; done has to be called at its end.
+func (r *Relay) accept(w http.ResponseWriter, req *http.Request) (c *websocket.Conn, done func(), err error) {
+	ip := r.client(req)
+	if !r.guard.enter(ip) {
+		http.Error(w, "too many connections, try again later", http.StatusTooManyRequests)
+		return nil, nil, errBusy
+	}
+	done = func() { r.guard.leave(ip) }
+	c, err = websocket.Accept(w, req, &websocket.AcceptOptions{OriginPatterns: r.origins})
 	if err != nil {
-		return nil, err
+		done()
+		return nil, nil, err
 	}
 	c.SetReadLimit(maxBytes)
-	return c, nil
+	return c, done, nil
 }
 
 // pump hands the messages of p to pass until p is gone.
@@ -357,7 +382,8 @@ func (r *Relay) pump(ctx context.Context, rm *room, p *peer, perSecond int, pass
 			_ = p.conn.CloseNow()
 		}
 	}()
-	window, count := time.Now(), 0
+	window, count, size := time.Now(), 0, 0
+	perSecondBytes := r.lim.Bytes * max(1, perSecond/r.lim.PerSecond)
 	for {
 		typ, msg, err := p.conn.Read(ctx)
 		if err != nil {
@@ -365,9 +391,11 @@ func (r *Relay) pump(ctx context.Context, rm *room, p *peer, perSecond int, pass
 		}
 		now := time.Now()
 		if now.Sub(window) >= time.Second {
-			window, count = now, 0
+			window, count, size = now, 0, 0
 		}
-		if count++; count > perSecond {
+		count++
+		size += len(msg)
+		if count > perSecond || size > perSecondBytes {
 			_ = p.conn.Close(closeTooMuch, "too many messages")
 			return
 		}
@@ -385,6 +413,10 @@ func (p *peer) write(ctx context.Context, ping time.Duration) error {
 	tick := time.NewTicker(ping)
 	defer tick.Stop()
 	put := func(msg []byte) error {
+		if !p.spend(len(msg)) {
+			_ = p.conn.Close(websocket.StatusTryAgainLater, "enough for today")
+			return errBusy
+		}
 		wctx, cancel := context.WithTimeout(ctx, 5*time.Second)
 		defer cancel()
 		return p.conn.Write(wctx, websocket.MessageText, msg)
@@ -420,6 +452,7 @@ func (p *peer) write(ctx context.Context, ping time.Duration) error {
 
 // Sweep ends rooms nobody uses any more.
 func (r *Relay) Sweep(now time.Time) {
+	r.guard.sweep(now)
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	for code, rm := range r.rooms {

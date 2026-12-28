@@ -83,6 +83,15 @@ export interface Input {
   z: number;
   sprint: boolean;
 }
+/** One human: what they press and which player they steer. */
+export interface Seat {
+  readonly input: Input;
+  ctrl: Player | null;
+  /** Shot power being charged, null = not charging. */
+  charge: number | null;
+  /** Seconds until the computer may choose another player. */
+  switchCd: number;
+}
 export type Level = 'junior' | 'profi' | 'legende';
 /** aim: help with the shot; opp: strength of the opponent; pace: how fast it runs; protect: how easily our ball gets lost. */
 export const LEVELS: Record<Level, { aim: number; opp: number; pace: number; protect: number }> = {
@@ -96,6 +105,8 @@ export interface MatchOptions {
   seed: number;
   /** null: both sides are played by the computer. */
   level: Level | null;
+  /** Two humans, one per team. */
+  versus?: boolean;
   /** Seconds per half. */
   half?: number;
   /** A draw goes on until the next goal. */
@@ -137,11 +148,8 @@ export class Match {
   score: [number, number] = [0, 0];
   scorers: { team: Team; name: string; minute: number }[] = [];
   readonly stats: [Stats, Stats];
-  readonly input: Input = { x: 0, z: 0, sprint: false };
-  /** The player of the human. */
-  ctrl: Player | null = null;
-  /** Shot power being charged, null = not charging. */
-  charge: number | null = null;
+  /** The humans by team; null = the computer plays. */
+  readonly seats: [Seat | null, Seat | null];
   scorer: Player | null = null;
   private goalTeam: Team = 0;
   private readonly r: Rng;
@@ -151,7 +159,6 @@ export class Match {
   private brain = 0;
   private chasers: Player[] = [];
   private shotPath: { t: number; y: number; z: number } | null = null;
-  private switchCd = 0;
   private readonly order: Player[];
 
   constructor(o: MatchOptions) {
@@ -170,9 +177,16 @@ export class Match {
     const zero = (): Stats => ({ shots: 0, onTarget: 0, saves: 0, passes: 0, corners: 0, fouls: 0, ball: 0 });
     this.stats = [zero(), zero()];
     this.firstKick = this.r() < 0.5 ? 0 : 1;
-    if (o.level) this.ctrl = this.teams[0][6]!;
+    const seat = (t: Team): Seat => ({ input: { x: 0, z: 0, sprint: false }, ctrl: this.teams[t][6]!, charge: null, switchCd: 0 });
+    this.seats = [o.level ? seat(0) : null, o.level && o.versus ? seat(1) : null];
     this.setRestart('kickoff', this.firstKick, 0, 0);
   }
+
+  /** What the first human does; without one the computer's match has an empty seat. */
+  get input(): Input { return this.seats[0]?.input ?? { x: 0, z: 0, sprint: false }; }
+  get ctrl(): Player | null { return this.seats[0]?.ctrl ?? null; }
+  get charge(): number | null { return this.seats[0]?.charge ?? null; }
+  set charge(v: number | null) { if (this.seats[0]) this.seats[0].charge = v; }
 
   // ---- helpers ----------------------------------------------------------------------
 
@@ -183,8 +197,10 @@ export class Match {
   private rnd(a: number, b: number): number { return a + (b - a) * this.r(); }
   /** Roughly normal, -1 .. 1. */
   private err(): number { return (this.r() + this.r() + this.r()) / 1.5 - 1; }
-  skill(t: Team): number { return clamp(this.clubs[t].skill + (t === 1 && this.level ? LEVELS[this.level].opp : 0), 0.55, 1.25); }
-  private human(p: Player): boolean { return this.level !== null && p === this.ctrl; }
+  /** Against each other nobody gets a better team. */
+  private get versus(): boolean { return this.seats[1] !== null; }
+  skill(t: Team): number { return this.versus ? 0.9 : clamp(this.clubs[t].skill + (t === 1 && this.level ? LEVELS[this.level].opp : 0), 0.55, 1.25); }
+  private human(p: Player): boolean { return this.seats[p.team]?.ctrl === p; }
   private emit(e: MatchEvent): void { this.events.push(e); }
   /** On the ground or in the middle of something: cannot be steered. */
   busy(p: Player): boolean {
@@ -232,7 +248,7 @@ export class Match {
     this.accel(p, d ? (dx / d) * s : 0, d ? (dz / d) * s : 0, dt);
   }
   private top(p: Player): number {
-    return (p.team === 1 && this.level ? LEVELS[this.level].pace : 1) * (SPRINT + (p.role === 'S' ? 0.3 : 0)) * (0.86 + 0.14 * this.skill(p.team)) * (0.8 + 0.2 * Math.min(1, p.stamina * 2.5));
+    return (p.team === 1 && this.level && !this.versus ? LEVELS[this.level].pace : 1) * (SPRINT + (p.role === 'S' ? 0.3 : 0)) * (0.86 + 0.14 * this.skill(p.team)) * (0.8 + 0.2 * Math.min(1, p.stamina * 2.5));
   }
 
   // ---- kicking ----------------------------------------------------------------------
@@ -341,45 +357,51 @@ export class Match {
     this.begin(p, { kind: 'pass', mate: o.mate, high: high || (o.safe < 0.9 && o.d > 12) });
   }
 
-  // ---- commands of the human ------------------------------------------------------------
+  // ---- commands of the humans -----------------------------------------------------------
 
-  private aim(): { x: number; z: number } | null {
-    const l = Math.hypot(this.input.x, this.input.z);
-    return l > 0.2 ? { x: this.input.x / l, z: this.input.z / l } : null;
+  private aim(team: Team): { x: number; z: number } | null {
+    const i = this.seats[team]?.input;
+    const l = i ? Math.hypot(i.x, i.z) : 0;
+    return i && l > 0.2 ? { x: i.x / l, z: i.z / l } : null;
   }
-  private mayKick(): boolean {
-    const c = this.ctrl;
+  private mayKick(team: Team): boolean {
+    const c = this.seats[team]?.ctrl;
     if (!c || this.phase !== 'play') return false;
     return this.restart ? this.restart.taker === c && this.restart.ready > 0 : this.canPlay(c);
   }
   /** With the ball (or just before it): 'attack', else 'defend'. */
-  get mode(): 'attack' | 'defend' { return this.mayKick() || this.owner?.team === 0 || (this.restart?.team === 0) ? 'attack' : 'defend'; }
+  modeOf(team: Team): 'attack' | 'defend' { return this.mayKick(team) || this.owner?.team === team || (this.restart?.team === team) ? 'attack' : 'defend'; }
+  get mode(): 'attack' | 'defend' { return this.modeOf(0); }
 
   /** Pass; without the ball a tackle. */
-  pressPass(): void {
-    const c = this.ctrl;
+  pressPass(team: Team = 0): void {
+    const c = this.seats[team]?.ctrl;
     if (!c || this.phase !== 'play' || this.busy(c)) return;
-    if (this.mayKick()) {
-      const pref = this.aim() ?? { x: Math.sin(c.face), z: Math.cos(c.face) };
+    if (this.mayKick(team)) {
+      const pref = this.aim(team) ?? { x: Math.sin(c.face), z: Math.cos(c.face) };
       if (this.restart) return this.take(this.restart, pref, null);
       const o = this.options(c, pref)[0];
       if (o) this.pass(c, o);
       else this.begin(c, { kind: 'away', dx: pref.x, dz: pref.z, speed: 12, vy: 0.4 });
-    } else if (!this.restart && this.owner?.team !== 0) this.tackle(c);
+    } else if (!this.restart && this.owner?.team !== team) this.tackle(c);
   }
   /** Shot button down; without the ball: other player. */
-  pressShot(): void {
-    if (this.phase !== 'play') return;
-    if (this.mayKick()) this.charge = 0;
-    else if (!this.restart && this.owner?.team !== 0) this.switchTo();
+  pressShot(team: Team = 0): void {
+    const s = this.seats[team];
+    if (!s || this.phase !== 'play') return;
+    if (this.mayKick(team)) s.charge = 0;
+    else if (!this.restart && this.owner?.team !== team) this.switchTo(team);
   }
-  releaseShot(power = this.charge): void {
-    this.charge = null;
-    const c = this.ctrl;
-    if (power === null || !c || !this.mayKick() || this.busy(c)) return;
-    const p = clamp(power, 0.15, 1);
-    if (this.restart) return this.take(this.restart, this.aim(), p);
-    this.shoot(c, p, this.aim());
+  releaseShot(power: number | null = null, team: Team = 0): void {
+    const s = this.seats[team];
+    if (!s) return;
+    const force = power ?? s.charge;
+    s.charge = null;
+    const c = s.ctrl;
+    if (force === null || !c || !this.mayKick(team) || this.busy(c)) return;
+    const p = clamp(force, 0.15, 1);
+    if (this.restart) return this.take(this.restart, this.aim(team), p);
+    this.shoot(c, p, this.aim(team));
   }
   /** Shot towards the wanted direction; the help pulls it between the posts. */
   private shoot(p: Player, power: number, want: { x: number; z: number } | null): void {
@@ -395,10 +417,12 @@ export class Match {
     const inside = clamp(raw, -(GW - 0.45), GW - 0.45);
     this.begin(p, { kind: 'shot', power, z: raw + (inside - raw) * help });
   }
-  switchTo(): void {
-    const next = this.teams[0].filter((p) => p.role !== 'G' && p !== this.ctrl && p.act !== Act.fall).sort((a, b) => this.need(a) - this.need(b))[0];
-    if (next) this.ctrl = next;
-    this.switchCd = 0.8;
+  switchTo(team: Team = 0): void {
+    const s = this.seats[team];
+    if (!s) return;
+    const next = this.teams[team].filter((p) => p.role !== 'G' && p !== s.ctrl && p.act !== Act.fall).sort((a, b) => this.need(a) - this.need(b))[0];
+    if (next) s.ctrl = next;
+    s.switchCd = 0.8;
   }
   /** How well placed a defender is: close to the ball, better between ball and own goal. */
   private need(p: Player): number {
@@ -447,7 +471,8 @@ export class Match {
     this.shooter = null;
     this.shotPath = null;
     p.think = this.rnd(0.15, 0.4);
-    if (this.level && p.team === 0 && p.role !== 'G') this.ctrl = p;
+    const s = this.seats[p.team];
+    if (s && p.role !== 'G') s.ctrl = p;
   }
 
   // ---- the computer -------------------------------------------------------------------
@@ -505,9 +530,11 @@ export class Match {
       const n = (danger ? 2 : 1) - (list[0] && this.human(list[0]) ? 1 : 0);
       this.chasers.push(...free.slice(0, n));
     }
-    if (this.level && !this.restart && this.owner?.team !== 0 && this.switchCd <= 0 && this.ctrl) {
-      const best = this.teams[0].filter((p) => p.role !== 'G' && p.act !== Act.fall).sort((a, b) => this.need(a) - this.need(b))[0]!;
-      if (best !== this.ctrl && !this.busy(this.ctrl) && this.need(best) < this.need(this.ctrl) - 3) this.ctrl = best;
+    for (const t of [0, 1] as const) {
+      const s = this.seats[t];
+      if (!s?.ctrl || this.restart || this.owner?.team === t || s.switchCd > 0) continue;
+      const best = this.teams[t].filter((p) => p.role !== 'G' && p.act !== Act.fall).sort((a, b) => this.need(a) - this.need(b))[0]!;
+      if (best !== s.ctrl && !this.busy(s.ctrl) && this.need(best) < this.need(s.ctrl) - 3) s.ctrl = best;
     }
   }
   private field(p: Player, dt: number): void {
@@ -693,7 +720,7 @@ export class Match {
     this.owner = null;
     this.shooter = null;
     this.shotPath = null;
-    this.charge = null;
+    for (const s of this.seats) if (s) s.charge = null;
     for (const p of this.players) {
       p.plan = null;
       p.run = 0;
@@ -708,7 +735,8 @@ export class Match {
         Object.assign(p, { vx: 0, vz: 0, act: Act.none, t: 0, cd: 0, face: d > 0 ? Math.PI / 2 : -Math.PI / 2 });
       }
     }
-    if (this.level && team === 0 && taker.role !== 'G') this.ctrl = taker;
+    const seat = this.seats[team];
+    if (seat && taker.role !== 'G') seat.ctrl = taker;
     this.emit({ type: 'restart', kind, team });
   }
   private spot(r: Restart): { x: number; z: number } {
@@ -758,7 +786,7 @@ export class Match {
     r.ready += dt;
     this.accel(p, 0, 0, dt, 30);
     const d = this.dir(r.team);
-    const look = this.human(p) ? this.aim() : null;
+    const look = this.human(p) ? this.aim(p.team) : null;
     const face = look ? Math.atan2(look.x, look.z) : r.kind === 'throw' ? (r.z > 0 ? Math.PI : 0) : r.kind === 'corner' ? Math.atan2(d * (HL - 6) - p.x, -p.z) : d > 0 ? Math.PI / 2 : -Math.PI / 2;
     p.face += wrap(face - p.face) * Math.min(1, dt * 8);
     if (r.kind === 'throw') {
@@ -1020,11 +1048,12 @@ export class Match {
   // ---- one step -------------------------------------------------------------------------
 
   private person(p: Player, dt: number): void {
-    const i = this.input;
+    const seat = this.seats[p.team]!;
+    const i = seat.input;
     const m = Math.min(1, Math.hypot(i.x, i.z));
     const sprint = i.sprint && p.stamina > 0.03;
     let v = (sprint ? this.top(p) : JOG + 0.7) * m;
-    if (this.owner === p) v *= this.charge !== null ? 0.72 : 0.92;
+    if (this.owner === p) v *= seat.charge !== null ? 0.72 : 0.92;
     p.sprinting = sprint && m > 0.5;
     const l = Math.max(m, 1e-3);
     this.accel(p, (i.x / l) * v, (i.z / l) * v, dt, 13);
@@ -1072,7 +1101,7 @@ export class Match {
   step(dt: number): MatchEvent[] {
     this.t += dt;
     this.shotAge += dt;
-    this.switchCd -= dt;
+    for (const s of this.seats) if (s) s.switchCd -= dt;
     const b = this.ball;
     if (this.phase === 'play') this.time(dt);
     if (this.phase === 'half' && this.t > 3.5) {
@@ -1085,7 +1114,10 @@ export class Match {
       this.brain = 0.15;
       if (this.phase === 'play') this.plan();
     }
-    if (this.charge !== null) this.charge = this.mayKick() ? Math.min(1, this.charge + dt / 0.8) : null;
+    for (const t of [0, 1] as const) {
+      const s = this.seats[t];
+      if (s && s.charge !== null) s.charge = this.mayKick(t) ? Math.min(1, s.charge + dt / 0.8) : null;
+    }
     const r = this.restart;
     this.order.reverse(); // nobody always moves first
     for (const p of this.order) {

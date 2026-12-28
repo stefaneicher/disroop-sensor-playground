@@ -37,7 +37,10 @@ Ein echtes Handy kann `localhost` nicht nutzen: Browser geben Bewegungssensoren 
 - Weitere Nachrichten: `game` (welches Spiel, bestimmt Haltung und Texte auf dem Handy), `tap`, `calibrate`, `buzz` (Vibration), `ping`/`pong` (Latenz), `pad`/`screen` (Gegenseite da oder weg).
 - Schluss-Codes: 4404 kein Raum, 4403 alle Plätze belegt, 4409 besetzt, 4410 abgelöst, 4429 zu viele Nachrichten.
 - Grenzen: 1 Bildschirm und 1 Handy pro Raum (mit `max` bis 24), 200 Räume, 150 Nachrichten/s, 1 KB pro Nachricht, Ende nach 30 min ohne Nachricht
-  oder 2 min ohne Bildschirm. Fremde Webseiten werden abgelehnt (`ORIGINS`, Standard `stefaneicher.github.io` und der eigene Rechner für die Bridge).
+  oder 2 min ohne Bildschirm. Pro Adresse (IPv6: pro /64-Netz) 60 Verbindungen, 120 neue pro Minute und 20 falsche Codes in 10 Minuten, sonst HTTP 429. Zusammen 380 Verbindungen,
+  64 KB/s pro Verbindung und 3 GB ausgehend pro 24 Stunden. Fremde Webseiten werden abgelehnt (`ORIGINS`, Standard `stefaneicher.github.io` und der eigene Rechner für die Bridge).
 - Der Dienst ist absichtlich ohne Anmeldung erreichbar, sonst müsste sich jedes Handy anmelden. Schutz im Raum: ein zufälliger Code zum Beitreten, dazu ein
-  geheimer Schlüssel für die Rückkehr. Die Herkunftsprüfung hält fremde Webseiten ab, keine eigenen Programme; Raumzahl und eine einzige Instanz begrenzen die Kosten.
+  geheimer Schlüssel für die Rückkehr. Die Herkunftsprüfung hält fremde Webseiten ab, keine eigenen Programme; die Grenzen oben und eine einzige Instanz begrenzen die Kosten.
+- Das Relay läuft unter einem eigenen Dienstkonto ohne Rechte: Wer es übernähme, käme damit nicht an andere Dinge im Google-Projekt. Der Budget-Alarm schickt nur eine E-Mail, er schaltet nichts ab.
+- Der Tageszähler liegt im Arbeitsspeicher: Startet die Instanz neu, beginnt er bei null.
 - Es darf nur **eine** Instanz laufen, weil die Räume im Arbeitsspeicher liegen.

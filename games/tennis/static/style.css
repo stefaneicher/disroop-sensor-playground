@@ -147,3 +147,20 @@ body.testing .swing, body.testing .msg, body.testing .hint, body.testing .keys {
 body.duo .swing, body.duo .keys, body.duo .hint, body.duo #thingy-header .badge { display: none; }
 body.split #hud::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 4px; margin-left: -2px; background: #0b1220; }
 body.duo .msg:empty { display: none; }
+
+/* two devices, one match (input/versus.ts) */
+#versus { z-index: 5; overflow-y: auto; }
+#versus [hidden] { display: none; }
+#versus button:disabled { opacity: .4; }
+#v-state { font-weight: 700; }
+#v-invite { display: flex; flex-direction: column; gap: 8px; }
+#v-qr svg { display: block; width: min(180px, 44vh); margin: 0 auto; border-radius: 10px; background: #fff; }
+#versus .code b { font: 800 1.5em ui-monospace, Consolas, monospace; letter-spacing: .12em; }
+#m-enter { display: flex; gap: 8px; }
+#m-enter button { flex: 1; }
+#m-typed, #v-name { min-height: 44px; min-width: 0; padding: 0 12px; border: 1px solid #475569; border-radius: 10px; background: #111827; color: #fff; font: 600 1rem system-ui, sans-serif; }
+#m-typed { width: 6.5em; text-transform: uppercase; letter-spacing: .12em; }
+@media (orientation: landscape) and (max-height: 520px) {
+  #versus #v-invite { grid-row: 2 / span 5; grid-column: 2; }
+  #versus #v-state { grid-column: 1; }
+}

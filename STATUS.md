@@ -17,7 +17,7 @@ Von oben nach unten in empfohlener Reihenfolge.
 | Nr. | Aufgabe | Bereich | Wer |
 |---|---|---|---|
 | 1 | Mit echtem iPhone und Android testen, Verzögerung beim Spielen prüfen (Ziel unter 50 ms) | Handy | Stefan |
-| 2 | Relay neu ausrollen, damit Skicross, Ski-Stand und Tennis zu zweit Räume mit mehreren Handys bekommen | Handy | Stefan |
+| 2 | Relay neu ausrollen: neue Schutzgrenzen und eigenes Dienstkonto, dazu damit Skicross, Ski-Stand und Tennis zu zweit Räume mit mehreren Handys bekommen | Handy | Stefan |
 | 3 | Tennis und Ski mit dem echten Thingy spielen, Schwellen anpassen, Ausrichtung im Dashboard prüfen | Thingy | beide |
 | 4 | Android-App v0.6.0 auf einem echten Handy prüfen, vor allem den Wechsel zwischen den Ansichten | Android | Stefan |
 | 5 | Motion One: Gehäuse drucken, danach bei JLCPCB hochladen und das verbindliche Total ansehen | Motion One | Stefan |
