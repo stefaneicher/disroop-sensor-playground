@@ -106,7 +106,9 @@ Beispiel: eine neue Notify-Characteristic `EF68040X`.
 
 - **`ci.yml`** läuft bei jedem Push und Pull Request: je Bereich ein Job im Devcontainer-Image, der `./project <bereich> test` aufruft. `bridge` und `android` legen `thingy.exe` und die APK als Artifact ab. Der Job `firmware` baut die Firmware von Motion One mit Zephyr (lokal: `./project hw fw "bash hardware/motion-one/firmware/smoke.sh build/firmware"`), eine Compiler-Warnung bricht ab. Ein Tag `v*` erzeugt daraus ein GitHub-Release.
 - **`pages.yml`** baut bei jedem Push auf `main` die Webseite (`scripts/site.sh`) und bricht bei toten Links ab.
-- **Renovate** schlägt Updates als Pull Request vor.
+- **`security.yml`** prüft bei jedem Pull Request, auf `main` und jeden Montag: CodeQL (Fehlermuster im eigenen Code), govulncheck und OSV-Scanner (bekannte Lücken in fremden Paketen),
+  gitleaks (Zugangsdaten in der ganzen Geschichte; geprüfte Fehlalarme stehen in `.gitleaksignore`) und zizmor (die Workflows selbst). CodeQL-Funde stehen unter «Security → Code scanning». Nicht abgedeckt: Gradle-Pakete der App.
+- **Renovate** schlägt Updates montags als Pull Request vor, Sicherheitsupdates sofort. Neue Versionen warten drei Tage, falls eine Veröffentlichung manipuliert ist. Actions sind auf ihren Commit festgelegt, Renovate hält sie aktuell.
 
 ## Commits
 

@@ -26,7 +26,9 @@ func main() {
 	static := flag.String("static", "", "development: also serve this site (scripts/site.sh), its games then use this relay")
 	flag.Parse()
 
-	relay := NewRelay(strings.Split(*origins, ","), defaultLimits)
+	lim := defaultLimits
+	lim.Proxy = os.Getenv("K_SERVICE") != "" // set by Cloud Run
+	relay := NewRelay(strings.Split(*origins, ","), lim)
 	mux := http.NewServeMux()
 	relay.register(mux)
 	if *static != "" {
@@ -36,7 +38,7 @@ func main() {
 		})
 		mux.Handle("GET /", http.FileServer(http.Dir(*static)))
 	}
-	srv := &http.Server{Addr: *addr, Handler: mux, ReadHeaderTimeout: 10 * time.Second}
+	srv := &http.Server{Addr: *addr, Handler: mux, ReadHeaderTimeout: 10 * time.Second, IdleTimeout: time.Minute, MaxHeaderBytes: 16 << 10}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	go func() {

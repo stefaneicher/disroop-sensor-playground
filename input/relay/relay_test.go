@@ -203,7 +203,7 @@ func TestForeignPagesAreRefused(t *testing.T) {
 }
 
 func TestSlowScreenGetsTheNewestFrameOfEveryPad(t *testing.T) {
-	p := newPeer(nil)
+	p := NewRelay(nil, defaultLimits).newPeer(nil)
 	for i := range 50 {
 		for pad := range 20 {
 			p.send(fmt.Appendf(nil, `{"t":%d}`, i), pad+1, false)
