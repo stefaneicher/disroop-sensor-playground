@@ -115,7 +115,23 @@ async function duell() {
   await host.js(`document.getElementById('d-ready').click()`);
   const racing = `window.skicross.game().mode === 'race'`;
   check((await host.until(racing, 15000)) && (await guest.until(racing, 15000)), 'Duell: beide starten');
-  await sleep(6000);
+  // hard turns on an upright phone: the own racer must never leave the picture
+  const worst = `new Promise((done) => {
+    const key = (type, k) => dispatchEvent(new KeyboardEvent(type, { key: k }));
+    let [n, max, hidden, deep, last] = [0, 0, 0, 0, ''];
+    const tick = () => {
+      const v = window.skicross.see();
+      if (++n > 5) { max = Math.max(max, Math.abs(v.x), Math.abs(v.y)); hidden += v.shown ? 0 : 1; deep = Math.max(deep, v.deep); }
+      if (n % 50 === 1) { key('keyup', last); key('keydown', (last = n % 100 === 1 ? 'ArrowLeft' : 'ArrowRight')); }
+      if (n < 360) return requestAnimationFrame(tick);
+      key('keyup', last);
+      done({ max, hidden, deep });
+    };
+    tick();
+  })`;
+  const seen = await Promise.all([host.js(worst), guest.js(worst)]);
+  check(seen.every((v) => v.max < 0.75 && !v.hidden), 'Duell: der eigene Fahrer bleibt im Bild', seen.map((v) => v.max.toFixed(2)).join(' / '));
+  check(seen.every((v) => v.deep < 0.12), 'Duell: die Ski bleiben auf dem Schnee', `${Math.max(...seen.map((v) => v.deep)).toFixed(2)} m`);
   const look = `(() => { const g = window.skicross.game(); return { t: g.t, me: g.riders.find((r) => r.id === 100), rival: g.riders.find((r) => r.id === 101), bots: g.riders.filter((r) => r.bot).length }; })()`;
   const [a, b] = await Promise.all([host.js(look), guest.js(look)]);
   const off = Math.max(Math.abs(a.me.s - b.rival.s), Math.abs(b.me.s - a.rival.s));
@@ -133,6 +149,98 @@ async function duell() {
   await guest.js(`document.getElementById('r-again').click()`);
   await host.js(`document.getElementById('r-again').click()`);
   check((await host.until(racing, 15000)) && (await guest.until(racing, 15000)), 'Duell: Revanche');
+}
+
+/** Lobby of input/versus.ts: invitation, names, ready. Returns both pages in the running match. */
+async function invite(what, path, hook, size) {
+  const host = await open(`${base}${path}?nohint&q=0.5`, ...size, true, size[0] > size[1] ? 90 : 0);
+  check(await host.until(`!!window.${hook} && !!document.getElementById('m-versus')`, 60000), `${what}: Menüpunkt auf dem Handy`);
+  await host.js(`document.getElementById('m-versus').click()`);
+  check(await host.until(`/^[A-Z2-9]{4}$/.test(document.getElementById('v-code').textContent) && !!document.querySelector('#v-qr svg')`), `${what}: Raum mit Code`);
+  const url = await host.js(`window.${hook}.versus().pair.url`);
+  const guest = await open(url, ...size, true, size[0] > size[1] ? 90 : 0);
+  check(await guest.until(`window.${hook}?.versus()?.pair?.paired === true`, 60000), `${what}: der Link führt in den Raum`, url);
+  await guest.js(`(() => { const n = document.getElementById('v-name'); n.value = 'Zoë <b>'; n.onchange(); })()`);
+  check(await host.until(`document.getElementById('v-state').textContent === 'Zoë <b> ist da.'`), `${what}: Name kommt an`);
+  await guest.js(`document.getElementById('v-ready').click()`);
+  await host.until(`document.getElementById('v-state').textContent.endsWith('ist bereit.')`);
+  await host.js(`document.getElementById('v-ready').click()`);
+  const on = `window.${hook}.versus().playing && document.getElementById('versus').hidden`;
+  check((await host.until(on)) && (await guest.until(on)), `${what}: beide spielen`);
+  return { host, guest, on, url };
+}
+
+/** The line breaks, the guest loads the page again: the match waits and goes on. */
+async function comeBack(what, { host, guest, on, url }, hook) {
+  await guest.js(`for (const ws of window.sockets) ws.close()`);
+  check(await host.until(`/wartet/.test(document.getElementById('v-state').textContent) && !document.getElementById('versus').hidden`), `${what}: nach einem Abbruch wartet das Spiel`);
+  check((await host.until(on)) && (await guest.until(on)), `${what}: und geht weiter`);
+  await guest.send('Page.navigate', { url: 'about:blank' });
+  await host.until(`window.${hook}.versus().away`);
+  await guest.send('Page.navigate', { url });
+  check((await guest.until(on, 60000)) && (await host.until(on)), `${what}: Seite neu geladen, wieder dabei`);
+}
+
+const PILOT = `window.pilot = setInterval(() => {
+  const g = window.tennis.game(), key = (type) => dispatchEvent(new KeyboardEvent(type, { key: ' ' }));
+  const now = g.phase === 'serve' ? g.server === 'player' && g.tossAge > 0.44 && g.tossAge < 0.6 : g.expect?.who === 'player' && g.expect.t - g.t < 0.14 && g.expect !== window.done;
+  if (now && !window.wait) { window.wait = true; window.done = g.expect; key('keydown'); key('keyup'); setTimeout(() => { window.wait = false; }, 500); }
+}, 8)`;
+
+/** Tennis on two phones: both hit the ball, each sees the own side in front. */
+async function tennisduell() {
+  const both = await invite('Tennis-Duell', 'index.html', 'tennis', [390, 780]);
+  const { host, guest } = both;
+  for (const p of [host, guest]) await p.js(PILOT);
+  const hit = `/^\\d+ km/.test(document.getElementById('sw-kmh').textContent)`;
+  check((await host.until(hit, 40000)) && (await guest.until(hit, 40000)), 'Tennis-Duell: beide treffen den Ball');
+  check(await guest.js(`document.getElementById('sc-me').textContent === 'Du' && document.getElementById('sc-other').textContent === 'Handy 1' && window.tennis.game().player.z > 5`), 'Tennis-Duell: der Gast steht im eigenen Bild vorne');
+  await comeBack('Tennis-Duell', both, 'tennis');
+  const score = `(() => { const s = window.tennis.game().score; return [...s.points, ...s.games, window.tennis.game().server]; })()`;
+  await host.js(`(() => { const s = window.tennis.game().score; s.games = [2, 1]; s.points = [3, 0]; })()`);
+  const since = Date.now();
+  await guest.until(`window.tennis.game().score.games.join() === '1,2'`);
+  const took = Date.now() - since;
+  const [a, b] = await Promise.all([host.js(score), guest.js(score)]);
+  check(a[0] === b[1] && a[1] === b[0] && a[2] === b[3] && a[3] === b[2] && a[4] !== b[4], 'Tennis-Duell: gleicher Stand, von beiden Seiten', `${a} / ${b}, nach ${took} ms`);
+  await host.js(`window.push = setInterval(() => { const g = window.tennis.game(); if (g.phase === 'over') clearInterval(window.push); else if (g.phase === 'serve') { g.score.games = [2, 1]; g.score.points = [3, 0]; } }, 50)`);
+  check((await host.until(`document.getElementById('v-title').textContent === 'Gewonnen!'`, 90000)) && (await guest.until(`document.getElementById('v-title').textContent === 'Verloren'`)), 'Tennis-Duell: Ergebnis auf beiden', await guest.js(`document.getElementById('v-state').textContent`));
+  await guest.js(`document.getElementById('v-ready').click()`);
+  await host.until(`/ist bereit/.test(document.getElementById('v-state').textContent)`);
+  await host.js(`document.getElementById('v-ready').click()`);
+  check((await host.until(both.on)) && (await guest.until(both.on)) && (await guest.until(`window.tennis.game().score.games.join() === '0,0'`)), 'Tennis-Duell: Revanche');
+}
+
+/** Football on two phones: the guest plays the other team. */
+async function kickduell() {
+  const both = await invite('Fussball-Duell', 'fussball/index.html', 'fussball', [780, 390]);
+  const { host, guest } = both;
+  check(await guest.js(`window.fussball.me() === 1 && window.fussball.match().clubs[1].name === ${JSON.stringify(await host.js(`window.fussball.match().clubs[1].name`))}`), 'Fussball-Duell: der Gast spielt das andere Team');
+  const key = (type, k) => guest.js(`dispatchEvent(new KeyboardEvent('${type}', { key: '${k}' }))`);
+  await key('keydown', 'ArrowLeft');
+  check(await host.until(`window.fussball.match().seats[1].input.x < -0.9`), 'Fussball-Duell: der Gast steuert seine Figur');
+  await key('keyup', 'ArrowLeft');
+  const free = (x) => host.js(`(() => { const m = window.fussball.match(); m.restart = null; m.phase = 'play'; const c = m.seats[1].ctrl; m.players.forEach((p, i) => { if (p !== c) Object.assign(p, { x: 20 - i, z: p.team ? 12 : -20, vx: 0, vz: 0 }); }); Object.assign(c, { x: ${x}, z: 0, vx: 0, vz: 0, act: 0, cd: 0 }); Object.assign(m.ball, { x: ${x} - 0.4, y: 0.11, z: 0, vx: 0, vy: 0, vz: 0 }); m.owner = m.last = c; })()`);
+  await free(0);
+  await guest.until(`window.fussball.match().owner?.team === 1`);
+  await key('keydown', ' ');
+  await key('keyup', ' ');
+  check(await host.until(`window.fussball.match().stats[1].passes > 0`), 'Fussball-Duell: Pass des Gasts');
+  const spots = `window.fussball.match().players.map((p) => [p.x, p.z])`;
+  const [a, b] = await Promise.all([host.js(spots), guest.js(spots)]);
+  const off = Math.max(...a.map((p, i) => Math.hypot(p[0] - b[i][0], p[1] - b[i][1])));
+  check(off < 2, 'Fussball-Duell: beide sehen dasselbe Spiel', `${off.toFixed(2)} m Unterschied`);
+  await comeBack('Fussball-Duell', both, 'fussball');
+  await free(-31);
+  await guest.until(`window.fussball.match().owner?.team === 1`);
+  await host.js(`Object.assign(window.fussball.match().ball, { x: -33.9, y: 0.3, z: 0, vx: -12 }); window.fussball.match().owner = null; window.fussball.match().keeper(0).z = 15`);
+  check((await host.until(`window.fussball.match().score[1] === 1`)) && (await guest.until(`window.fussball.match().score[1] === 1 && document.querySelector('#banner b').textContent === 'TOOOR!'`)), 'Fussball-Duell: Tor für den Gast');
+  check((await host.until(`!!window.fussball.replay()`, 20000)) && (await guest.until(`!!window.fussball.replay()`)), 'Fussball-Duell: Wiederholung auf beiden');
+  await key('keydown', ' ');
+  await key('keyup', ' ');
+  check((await host.until(`!window.fussball.replay()`)) && (await guest.until(`!window.fussball.replay()`)), 'Fussball-Duell: der Gast überspringt sie');
+  await host.js(`(() => { const m = window.fussball.match(); m.half = 2; m.clock = 2 * m.halfS - 1; m.restart = null; })()`);
+  check((await guest.until(`document.getElementById('v-title').textContent === 'Sieg!'`, 60000)) && (await host.until(`document.getElementById('v-title').textContent === 'Verloren'`)), 'Fussball-Duell: Ergebnis auf beiden', await guest.js(`document.getElementById('v-state').textContent`));
 }
 
 /** Skicross: one phone page and 19 bare connections, all steering at 30 Hz. */
@@ -363,7 +471,7 @@ async function skiPhone() {
 
 try {
   for (let i = 0; i < 50 && !(await fetch(`http://localhost:${PORT}/health`).then((r) => r.ok, () => false)); i++) await sleep(100);
-  const parts = { ski: skiPhone, tennis, skicross, duell, stand, duo, kick };
+  const parts = { ski: skiPhone, tennis, skicross, duell, tennisduell, kickduell, stand, duo, kick };
   for (const [name, part] of Object.entries(parts)) if (!opts.only || opts.only === name) await part();
   if (errors.length) check(false, 'keine JS-Fehler', [...new Set(errors)].join(' | '));
 } finally {

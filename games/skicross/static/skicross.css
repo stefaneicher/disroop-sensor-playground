@@ -67,5 +67,7 @@
   #l-day-box, #menu p.small { display: none; }
   #r-list li:nth-child(n+6) { display: none; }
   #result { padding: 8px; gap: 8px; }
+  #places { left: auto; right: 8px; top: 8px; width: 190px; padding: 6px 10px; font-size: .8rem; } /* the steering circle is on the left */
+  #places li { padding: 1px 0; }
   #places li:nth-child(n+5):not(.me) { display: none; }
 }

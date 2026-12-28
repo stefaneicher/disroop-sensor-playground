@@ -1,5 +1,12 @@
 # Journal
 
+## 2026-12-28 – Tennis und Fussball zu zweit am eigenen Handy, Relay gehärtet, Sicherheitsprüfung
+
+- Tennis und Fussball: wie im Skicross spielen zwei Geräte gegeneinander, jedes mit eigenem Bild. Das erste rechnet, das zweite zeigt und schickt die Eingaben. Verbindung und Warteraum stecken in `input/pair.ts` und `input/versus.ts`.
+- Skicross: Der eigene Fahrer bleibt in der Bildmitte (vorher rutschte er im Hochformat bis an den Rand), die Ski sinken neben der Piste nicht mehr ein (vorher bis 37 cm, jetzt höchstens 4 cm).
+- Relay: Grenzen pro Adresse für Verbindungen und falsche Codes, Tagesgrenze für den Verkehr, eigenes Dienstkonto ohne Rechte. Wirkt erst nach dem nächsten Ausrollen.
+- Neuer Workflow `security.yml`, Actions auf Commits festgelegt, Renovate mit Sicherheitsupdates und Wartefrist.
+
 ## 2026-12-26 – Webseite: eine Kopfzeile, Handy-Code direkt ab der Startseite
 
 - Startseite, Motion One und Sensoren haben dieselbe Kopf- und Fusszeile (`console/seite.css`). `scripts/check-kopf.mjs` prüft das bei jedem Bau der Webseite.

@@ -5,9 +5,11 @@ import { MotionLink } from '../../../input/link.ts';
 import type { MotionFrame } from '../../../input/motion.ts';
 import { phoneMenu } from '../../../input/phoneui.ts';
 import { TOUCH } from '../../../input/touch.ts';
+import { Versus } from '../../../input/versus.ts';
 import { showFps } from '../../tennis/src/fps.ts';
 import { newSeason, next, played, restore, table, type Season } from './core/league.ts';
-import { Act, LEVELS, Match, type Level, type MatchEvent } from './core/match.ts';
+import { Act, LEVELS, Match, type Level, type MatchEvent, type Seat, type Team } from './core/match.ts';
+import { Mirror, pack, packEvent, readEvent } from './core/mirror.ts';
 import { BR, HL, HW } from './core/pitch.ts';
 import { club, CLUBS, type Club } from './core/teams.ts';
 import { tilt } from './core/tilt.ts';
@@ -106,13 +108,27 @@ function build(clubs: [Club, Club]): void {
 
 let mode: Mode = 'menu';
 let match!: Match;
+/** Our team: 1 only for the guest of a match on two devices. */
+let me: Team = 0;
+let versus: Versus | null = null;
+let mirror: Mirror | null = null; // at the guest
+const mine = (): Seat | null => match.seats[me];
+/** The buttons: the guest's go to the host, which computes the match. */
+const press = {
+  pass(): void { mirror ? versus!.tell({ type: 'do', what: 'pass' }) : match.pressPass(me); },
+  shot(): void { mirror ? versus!.tell({ type: 'do', what: 'shot' }) : match.pressShot(me); },
+  release(power: number | null = null): void { mirror ? versus!.tell({ type: 'do', what: 'release', power }) : match.releaseShot(power, me); },
+  cancel(): void { mirror ? versus!.tell({ type: 'do', what: 'cancel' }) : (match.charge = null); },
+};
 let joy = 0;
 let tension = 0;
 let time = 0;
 
-function newMatch(playing: boolean, clubs: [Club, Club], final = false): void {
+function newMatch(playing: boolean, clubs: [Club, Club], final = false, two = false): void {
+  me = 0;
+  mirror = null;
   build(clubs);
-  match = new Match({ clubs, seed: Math.floor(Math.random() * 1e9), level: playing ? level : null, final, half: Number(params.get('half')) || 150 });
+  match = new Match({ clubs, seed: Math.floor(Math.random() * 1e9), level: two ? 'profi' : playing ? level : null, versus: two, final, half: Number(params.get('half')) || 150 });
   recorded = 0;
   replay = null;
   $('replay').hidden = true;
@@ -164,19 +180,20 @@ function say(text: string, ms = 1600): void {
 
 const RESTARTS = { kickoff: 'Anstoss', throw: 'Einwurf', corner: 'Eckball', goalkick: 'Abstoss', free: 'Freistoss', penalty: 'Elfmeter' };
 function onEvent(e: MatchEvent): void {
+  if (versus?.playing && !mirror) outbox.push(packEvent(e));
   const loud = mode === 'play';
   if (e.type === 'net') stadium.bulge(e.x, e.y, e.z, e.speed);
   if (e.type === 'goal') {
-    joy = e.team === 0 ? 1 : 0.35;
+    joy = e.team === me ? 1 : 0.35;
     goalFrame = recorded;
-    if (loud) banner(e.team === 0 ? 'TOOOR!' : 'Tor', e.who ? `${e.minute}' ${e.who.info.name}` : `${e.minute}' Eigentor`, 2800);
-    link.beep(e.team === 0 ? 'point' : 'miss');
+    if (loud) banner(e.team === me ? 'TOOOR!' : 'Tor', e.who ? `${e.minute}' ${e.who.info.name}` : `${e.minute}' Eigentor`, 2800);
+    link.beep(e.team === me ? 'point' : 'miss');
   }
   if (!loud) return;
   switch (e.type) {
     case 'kick':
       sound.kick(e.speed);
-      if (e.who === match.ctrl) link.beep('hit');
+      if (e.who === mine()?.ctrl) link.beep('hit');
       if (e.shot) tension = 1;
       break;
     case 'bounce': sound.bounce(e.speed); break;
@@ -206,6 +223,12 @@ function onEvent(e: MatchEvent): void {
 
 function finish(): void {
   const [a, b] = match.score;
+  if (versus?.playing) {
+    const [own, their] = me ? [b, a] : [a, b];
+    if (own > their) joy = 1;
+    setTimeout(() => versus?.done(own > their ? 'Sieg!' : own === their ? 'Unentschieden' : 'Verloren', `${match.clubs[0].short} ${a} : ${b} ${match.clubs[1].short}.`), 2600);
+    return;
+  }
   if (a > b) joy = 1;
   const final = inSeason && next(season).kind === 'final';
   if (inSeason) {
@@ -287,9 +310,13 @@ click('e-again', () => {
 
 const keys = new Set<string>();
 const RUN: Record<string, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
-const live = (): boolean => mode === 'play' && !replay;
+const live = (): boolean => mode === 'play' && !replay && !(versus?.pair && (!versus.playing || versus.away));
 function skipReplay(): boolean {
   if (!replay) return false;
+  if (mirror) {
+    versus!.tell({ type: 'do', what: 'skip' });
+    return true;
+  }
   endReplay();
   return true;
 }
@@ -300,16 +327,19 @@ window.addEventListener('keydown', (e) => {
   if (e.repeat) return;
   const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
   keys.add(k);
+  if (versus?.pair) { // the lobby has buttons, a running match is not left by accident
+    if (!versus.playing || k === 'Escape') return;
+  }
   if (k === 'Escape') {
     if (mode === 'play' || !$('season').hidden || mode === 'end') toMenu();
   } else if (k === 'm') sound.muted = !sound.muted;
   else if (mode === 'play' && (k === ' ' || k === 'Enter' || k === 's') && skipReplay()) keys.delete(k);
-  else if (live() && k === ' ') match.pressPass();
-  else if (live() && (k === 's' || k === 'Enter')) match.pressShot();
+  else if (live() && k === ' ') press.pass();
+  else if (live() && (k === 's' || k === 'Enter')) press.shot();
 });
 window.addEventListener('keyup', (e) => {
   const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
-  if (keys.delete(k) && (k === 's' || k === 'Enter') && live()) match.releaseShot();
+  if (keys.delete(k) && (k === 's' || k === 'Enter') && live()) press.release();
 });
 window.addEventListener('blur', () => keys.clear());
 
@@ -342,13 +372,13 @@ for (const t of ['pointerup', 'pointercancel'] as const) joyBox.addEventListener
 });
 $('t-pass').addEventListener('pointerdown', (e) => {
   e.preventDefault();
-  if (!skipReplay()) match.pressPass();
+  if (!skipReplay() && live()) press.pass();
 });
 $('t-shot').addEventListener('pointerdown', (e) => {
   e.preventDefault();
-  if (!skipReplay()) match.pressShot();
+  if (!skipReplay() && live()) press.shot();
 });
-for (const t of ['pointerup', 'pointercancel', 'pointerleave'] as const) $('t-shot').addEventListener(t, () => match.releaseShot());
+for (const t of ['pointerup', 'pointercancel', 'pointerleave'] as const) $('t-shot').addEventListener(t, () => press.release());
 
 // phone or Thingy: tilt = run, tap = pass, hold and let go or swing = shot
 const ctrl = new MotionController();
@@ -363,28 +393,30 @@ function onFrame(f: MotionFrame): void {
   if (f.button && !down) {
     down = true;
     downAt = f.t;
-    if (live()) match.pressShot();
+    if (live()) press.shot();
   } else if (!f.button && down) {
     down = false;
     // the button of the Thingy does both; the phone tells a tap by itself
     if (!phone && f.t - downAt < 220) {
-      match.charge = null;
+      press.cancel();
       tap();
-    } else if (live()) match.releaseShot();
+    } else if (live()) press.release();
   }
-  if (live()) for (const s of out.swings) if (match.mode === 'attack') match.releaseShot(clamp((s.speedKmh - 40) / 90, 0.3, 1));
+  if (live()) for (const s of out.swings) if (match.modeOf(me) === 'attack') press.release(clamp((s.speedKmh - 40) / 90, 0.3, 1));
 }
 function tap(): void {
   sound.unlock();
-  if (mode === 'menu') start(rival, false);
+  if (mode === 'menu') versus?.pair || start(rival, false);
   else if (mode === 'end') $('e-again').click();
-  else if (!skipReplay()) match.pressPass();
+  else if (versus?.pair && !versus.playing) return;
+  else if (!skipReplay()) press.pass();
 }
 link.start();
 
 let padDown = [false, false];
 function controls(): void {
-  const i = match.input;
+  const i = mine()?.input;
+  if (!i) return;
   if (!live()) return void Object.assign(i, { x: 0, z: 0, sprint: false });
   let [x, z, sprint] = [0, 0, keys.has('Shift')];
   for (const [k, v] of Object.entries(RUN)) if (keys.has(k)) [x, z] = [x + v[0], z + v[1]];
@@ -399,9 +431,9 @@ function controls(): void {
     if (Math.hypot(ax, az) > 0.2) [x, z] = [ax, az];
     sprint ||= !!g.buttons[7]?.pressed || !!g.buttons[5]?.pressed;
     const now = [!!g.buttons[0]?.pressed, !!g.buttons[1]?.pressed || !!g.buttons[2]?.pressed];
-    if (now[0] && !padDown[0]) match.pressPass();
-    if (now[1] && !padDown[1]) match.pressShot();
-    if (!now[1] && padDown[1]) match.releaseShot();
+    if (now[0] && !padDown[0]) press.pass();
+    if (now[1] && !padDown[1]) press.shot();
+    if (!now[1] && padDown[1]) press.release();
     padDown = now;
   }
   Object.assign(i, { x, z, sprint });
@@ -451,6 +483,7 @@ function read(at: number): void {
   ballAt.set(mix(PEOPLE * FIELDS), mix(PEOPLE * FIELDS + 1), mix(PEOPLE * FIELDS + 2));
 }
 function startReplay(): void {
+  versus?.tell({ type: 'replay', on: true });
   const to = Math.min(recorded - 2, goalFrame + 50);
   replay = { at: Math.max(0, recorded - KEEP + 2, goalFrame - 190), to, sg: Math.sign(match.ball.x) || 1, z: match.ball.z };
   $('replay').hidden = false;
@@ -461,7 +494,8 @@ function endReplay(): void {
   replay = null;
   $('replay').hidden = true;
   document.body.classList.remove('replay');
-  match.kickoff();
+  if (!mirror) match.kickoff();
+  versus?.tell({ type: 'replay', on: false });
   cut = true;
 }
 
@@ -543,7 +577,7 @@ function drawRadar(): void {
     radar.fill();
   };
   for (const p of match.players) {
-    if (p === match.ctrl) dot(p.x, p.z, 6.5, '#ffffff');
+    if (p === mine()?.ctrl) dot(p.x, p.z, 6.5, '#ffffff');
     dot(p.x, p.z, 4, match.clubs[p.team].shirt);
   }
   dot(match.ball.x, match.ball.z, 2.6, '#ffffff');
@@ -563,7 +597,7 @@ let draw = (dt: number): void => {
   if (d > 1e-4 && d < 2) ballMesh.rotateOnWorldAxis(new THREE.Vector3(turn.z / d, 0, -turn.x / d), d / BR);
   lastBall.copy(ballAt);
   ballMesh.position.copy(ballAt);
-  const c = match.ctrl;
+  const c = mine()?.ctrl;
   marker.visible = mode === 'play' && !replay && !!c && match.phase === 'play';
   if (c) marker.position.set(c.x, 0.02, c.z);
   moveCamera(dt);
@@ -582,8 +616,9 @@ function hud(now: number): void {
     $('msg').textContent = '';
     msgAt = 0;
   }
-  $('power').hidden = match.charge === null || mode !== 'play';
-  if (match.charge !== null) ($('power').firstElementChild as HTMLElement).style.width = `${match.charge * 100}%`;
+  const charge = mine()?.charge ?? null;
+  $('power').hidden = charge === null || mode !== 'play';
+  if (charge !== null) ($('power').firstElementChild as HTMLElement).style.width = `${charge * 100}%`;
   if (now - hudAt < 120) return;
   hudAt = now;
   $('h-score').textContent = `${match.score[0]} : ${match.score[1]}`;
@@ -594,11 +629,11 @@ function hud(now: number): void {
   $('badge').className = `badge ${src === 'phone' || src === 'ble' ? 'live' : ''}`;
   if (mode !== 'play') return;
   drawRadar();
-  const c = match.ctrl;
+  const c = mine()?.ctrl;
   $('me-name').textContent = c?.info.name ?? '';
   $('me-num').textContent = c ? String(c.info.num) : '';
   $('me-stamina').style.width = `${(c?.stamina ?? 1) * 100}%`;
-  const attack = match.mode === 'attack';
+  const attack = match.modeOf(me) === 'attack';
   $('t-pass').textContent = attack ? 'Pass' : 'Tackling';
   $('t-shot').textContent = attack ? 'Schuss' : 'Wechsel';
 }
@@ -607,12 +642,20 @@ function step(dt: number): void {
   time += dt;
   if (replay) {
     replay.at += dt * 60 * (replay.at > goalFrame - 75 ? 0.35 : 0.75);
-    if (replay.at >= replay.to) endReplay();
+    if (replay.at >= replay.to) {
+      if (mirror) replay.at = replay.to; // the host goes on
+      else endReplay();
+    }
     return;
   }
-  for (const e of match.step(dt)) onEvent(e);
-  record();
-  if (match.phase === 'goal') {
+  if (mirror) {
+    mirror.step(dt);
+    record();
+  } else {
+    for (const e of match.step(dt)) onEvent(e);
+    record();
+  }
+  if (match.phase === 'goal' && !mirror) {
     if (match.t > 4.2) {
       if (mode === 'play') startReplay();
       else {
@@ -626,6 +669,70 @@ function step(dt: number): void {
   if (match.phase === 'play') joy = Math.max(0, joy - dt * 0.35);
 }
 
+// ---- two devices, one match ----------------------------------------------------------------
+
+let outbox: Record<string, unknown>[] = []; // for the guest
+let sentAt = 0;
+
+function shared(now: number): void {
+  const v = versus;
+  if (!v) return;
+  v.tick(now);
+  if (!v.playing) return;
+  v.events(outbox.splice(0));
+  if (now - sentAt < 33) return;
+  sentAt = now;
+  const i = mine()!.input;
+  v.send(mirror ? `${i.x.toFixed(2)},${i.z.toFixed(2)},${i.sprint ? 1 : 0}` : pack(match));
+}
+if (!demo) versus = new Versus(new URL('../', document.baseURI), $('m-season'), {
+  page: '../fussball/',
+  title: 'Fussball zu zweit',
+  invite: 'Spiel gegen mich Fussball:',
+  choice: () => ({ rival: rival.id }),
+  start: ({ other }, host, choice) => {
+    sound.unlock();
+    inSeason = false;
+    const guest = rivals.find((c) => c.id === choice.rival) ?? rivals[0]!;
+    newMatch(true, [CLUBS[0]!, guest], false, true);
+    outbox = [];
+    if (!host) {
+      me = 1;
+      mirror = new Mirror(match);
+    }
+    setMode('play');
+    banner(match.clubs[me].name, `Du spielst nach ${host ? 'rechts' : 'links'}, gegen ${other}`, 3200);
+    joy = 0.6;
+  },
+  frame: (text) => {
+    if (mirror) return mirror.take(text, versus!.latency);
+    const [x, z, sprint] = text.split(',').map(Number);
+    const l = Math.hypot(x!, z!);
+    if (Number.isFinite(l)) Object.assign(match.seats[1]!.input, { x: x! / Math.max(1, l), z: z! / Math.max(1, l), sprint: sprint === 1 });
+  },
+  message: (m) => {
+    if (mirror) {
+      if (m.type === 'events' && Array.isArray(m.list)) {
+        for (const v of m.list.slice(0, 30)) {
+          const e = readEvent(match, v);
+          if (e) onEvent(e);
+        }
+      } else if (m.type === 'replay') {
+        if (m.on === true && !replay && recorded > 60) startReplay();
+        else if (m.on !== true && replay) endReplay();
+      }
+      return;
+    }
+    if (m.type !== 'do') return;
+    if (m.what === 'skip') return void (replay && endReplay());
+    if (replay) return;
+    if (m.what === 'pass') match.pressPass(1);
+    else if (m.what === 'shot') match.pressShot(1);
+    else if (m.what === 'release') match.releaseShot(typeof m.power === 'number' && Number.isFinite(m.power) ? clamp(m.power, 0, 1) : null, 1);
+    else if (m.what === 'cancel') match.seats[1]!.charge = null;
+  },
+});
+
 let last = performance.now();
 let acc = 0;
 function frame(now: number): void {
@@ -635,10 +742,12 @@ function frame(now: number): void {
   controls();
   // fixed steps: the match is the same on every computer
   acc += real;
+  const wait = !!versus?.playing && versus.away;
   while (acc >= 1 / 60 - 1e-4) {
     acc -= 1 / 60;
-    step(1 / 60);
+    if (!wait) step(1 / 60);
   }
+  shared(now);
   sound.crowd(tension, joy, real, mode === 'play');
   draw(real);
   hud(now);
@@ -652,7 +761,7 @@ else void phoneMenu(new URL('../', document.baseURI), link, 'kick', {
   calibrate: (f) => {
     ctrl.feed(f);
     ctrl.calibrate();
-    if (mode === 'menu') start(rival, false);
+    if (mode === 'menu' && !versus?.pair) start(rival, false);
   },
   tap,
 }, 'Kippen = laufen, tippen = Pass, halten und loslassen = Schuss.');
@@ -670,6 +779,8 @@ window.fussball = {
   /** Test hooks: run ahead, look at one player from close by. */
   skip: (s: number) => { for (let i = 0; i < s * 60; i++) step(1 / 60); cut = true; },
   start: () => start(rival, false),
+  versus: () => versus,
+  me: () => me,
   studio: (acts: Partial<Look>[], from: [number, number, number], at: [number, number, number], zoom = 30) => {
     // still picture of posed figures, for looking at the anatomy
     draw = () => {

@@ -437,44 +437,44 @@ function solo(): Rider | null {
 }
 
 let camYaw = 0;
-/** Behind one racer like in Ski, a little higher and further back to see the neighbours. */
+let camUp = 3.1; // camera above the racer
+let camSide = 0; // sideways, so it stays between the nets
+/**
+ * Behind one racer. Direction, height and side move softly, everything else is tied to the racer: whatever happens,
+ * the own racer stays at the same place in the picture (window.skicross.see(), checked in dev/pad-smoke.js).
+ */
 function followCamera(r: Rider, dt: number): void {
   const k = r.state;
   const at = track.sampleAt(k.s);
   const p = track.point(k.s, k.d);
-  const y = k.y + at.bank * k.d;
+  const y = world.skiHeight(k.s, k.d, k.y + at.bank * k.d);
+  const cut = camS === 0 || !Number.isFinite(camYaw + camUp + camSide);
+  const soft = (rate: number): number => (cut ? 1 : 1 - Math.exp(-dt * rate));
   const want = p.heading + k.psi * 0.6;
-  // start, or brought back to the pack: cut instead of flying there
-  const cut = camS === 0 || Math.hypot(camAt.x - p.x, camAt.z - p.z) > 25;
-  const turn = Math.atan2(Math.sin(want - camYaw), Math.cos(want - camYaw));
-  camYaw += turn * (cut ? 1 : 1 - Math.exp(-dt * 4));
-  const fast = Math.min(1, k.v / 30);
-  const dist = Math.max(4.2, Math.min(6.4 + 1.8 * fast, k.s - 1)); // at the start: in front of the gate
+  if (cut) camYaw = want;
+  camYaw += Math.atan2(Math.sin(want - camYaw), Math.cos(want - camYaw)) * soft(4);
+  const dist = Math.max(4.2, Math.min(6.4 + 1.8 * Math.min(1, k.v / 30), k.s - 1)); // at the start: in front of the gate
   const [fx, fz] = [Math.sin(camYaw), -Math.cos(camYaw)];
   const behind = track.sampleAt(Math.max(0, k.s - dist));
-  screen.set(p.x - fx * dist, Math.max(y + 3.1, behind.y + behind.bank * k.d + 2.4), p.z - fz * dist);
-  // stays between the nets, otherwise they hide a racer at the edge
-  const [rx, rz] = [Math.cos(behind.heading), Math.sin(behind.heading)];
-  const side = (screen.x - behind.x) * rx + (screen.z - behind.z) * rz;
+  if (cut) camUp = 3.1;
+  camUp += (Math.max(3.1, behind.y + behind.bank * k.d + 2.4 - y) - camUp) * soft(7);
+  camAt.set(p.x - fx * dist, y + camUp, p.z - fz * dist);
+  // between the nets, otherwise they hide a racer at the edge
+  const side = (camAt.x - behind.x) * Math.cos(behind.heading) + (camAt.z - behind.z) * Math.sin(behind.heading);
   const room = Math.max(0, behind.width / 2 - 2);
-  const over = Math.max(-room, Math.min(room, side)) - side;
-  screen.x += rx * over;
-  screen.z += rz * over;
-  aim.set(p.x + fx * 10, y + 1.2 - at.grad * 6, p.z + fz * 10);
-  if (cut) {
-    camAt.copy(screen);
-    look.copy(aim);
-  } else {
-    // rides along: no lag that grows with the speed
-    camAt.add(aim.clone().sub(aimed));
-    look.add(aim.clone().sub(aimed));
-  }
-  aimed.copy(aim);
-  camAt.lerp(screen, 1 - Math.exp(-dt * 7));
-  look.lerp(aim, 1 - Math.exp(-dt * 9));
+  if (cut) camSide = 0;
+  camSide += (Math.max(-room, Math.min(room, side)) - side - camSide) * soft(6);
+  camAt.x += Math.cos(behind.heading) * camSide;
+  camAt.z += Math.sin(behind.heading) * camSide;
+  // a jump shows: the view goes up only half as far as the racer
+  const ground = at.y + at.bank * k.d;
+  const seen = (k.air ? ground + (y - ground) * 0.5 : y) + 0.9;
+  look.set(p.x + fx * 4, 0, p.z + fz * 4);
+  const away = Math.hypot(p.x - camAt.x, p.z - camAt.z);
+  const down = Math.atan2(seen - camAt.y, away) + Math.atan((camera.aspect < 1 ? 0.08 : 0.24) * Math.tan((camera.fov * Math.PI) / 360));
+  look.y = camAt.y + Math.tan(down) * Math.hypot(look.x - camAt.x, look.z - camAt.z);
   camS = Math.max(0.01, k.s);
 }
-const aimed = new THREE.Vector3();
 
 function updateCamera(dt: number): void {
   const one = solo();
@@ -527,7 +527,7 @@ function draw(dt: number): void {
     const f = figure(r);
     const at = track.sampleAt(k.s);
     const p = track.point(k.s, k.d);
-    const y = k.y + at.bank * k.d;
+    const y = world.skiHeight(k.s, k.d, k.y + at.bank * k.d);
     f.pitch += ((k.air ? Math.atan2(k.vy, Math.max(1, k.v)) : -Math.atan(at.grad)) - f.pitch) * (1 - Math.exp(-dt * 16));
     f.tuck += ((k.v > 4 ? r.input.tuck : 0) - f.tuck) * (1 - Math.exp(-dt * 8));
     f.model.root.position.set(p.x, y, p.z);
@@ -768,6 +768,14 @@ window.skicross = {
   game: () => ({ mode, t: race.t, time, riders: race.riders.map((r) => ({ id: r.id, name: r.name, bot: r.bot, s: r.state.s, d: r.state.d, v: r.state.v, place: r.place, time: r.state.t, remote: !!r.remote, steer: r.input.steer })) }),
   players: () => [...players.values()],
   duel: () => duel && { code: duel.code, url: duel.url, host: duel.host, paired: duel.paired, latency: duel.latency, problem: duel.problem, heat },
+  /** Where the own racer is in the picture (-1..1 when visible) and how far from the camera. */
+  see: () => {
+    const f = figures.get(LOCAL);
+    if (!f) return null;
+    const p = f.model.root.position;
+    const mid = p.clone().setY(p.y + 0.9).project(camera);
+    return { mode, x: mid.x, y: mid.y, dist: camera.position.distanceTo(p), deep: world.depth(p), shown: f.model.root.visible && mid.z < 1 };
+  },
   room: () => ({ code: crowd?.code ?? '', pad: crowd?.padUrl ?? '', outdated: crowd?.outdated ?? false }),
   /** Test hooks: a field of `n` computer racers, and a jump ahead in the race. */
   fill: (n: number) => {

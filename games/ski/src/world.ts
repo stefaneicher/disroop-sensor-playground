@@ -130,6 +130,7 @@ interface TrainGroup {
 export const groundOf = (def: CourseDef): 'lauberhorn' | 'streif' => def.ground ?? (def.id === 'streif' ? 'streif' : 'lauberhorn');
 
 export class World {
+  private piste!: THREE.Mesh;
   readonly scene = new THREE.Scene();
   readonly sun = new THREE.DirectionalLight(0xffeccf, 3.3);
   private readonly assets: SkiAssets;
@@ -222,6 +223,18 @@ export class World {
     return new THREE.Vector3(x, this.real ? this.realHeight(p.y + p.bank * Math.max(-hw, Math.min(hw, dd)), x, z, Math.abs(dd) - hw) + this.wall(s, dd, Math.abs(dd) - hw) : p.y + this.lift(s, d, hw), z);
   }
 
+  /** Height of the skis: beside the piste the snow rises, a skier who is carried over the edge must not sink into it. */
+  skiHeight(s: number, d: number, y: number): number {
+    const p = this.track.sampleAt(s);
+    return Math.abs(d) < p.width / 2 ? y : Math.max(y, this.groundAt(s, d).y);
+  }
+
+  /** Test hook: how deep a point lies below the snow as it is drawn. */
+  depth(at: THREE.Vector3): number {
+    const hit = new THREE.Raycaster(new THREE.Vector3(at.x, at.y + 4, at.z), new THREE.Vector3(0, -1, 0), 0, 8).intersectObject(this.piste)[0];
+    return hit ? hit.point.y - at.y : 0;
+  }
+
   /** Snow wall where the run is cut into the slope: height above the ground at distance `out` outside the edge. */
   private wall(s: number, d: number, out: number): number {
     if (out <= 0) return 0;
@@ -299,6 +312,7 @@ export class World {
     const m = snowMaterial(this.assets, this.edges());
     const mesh = new THREE.Mesh(g, m);
     mesh.receiveShadow = true;
+    this.piste = mesh;
     this.scene.add(mesh);
     if (this.real) for (const tile of landscape(this.real, tr, m)) this.cullable(tile);
     else this.scene.add(this.startPlateau(m));

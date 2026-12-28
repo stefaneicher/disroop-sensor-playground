@@ -40,3 +40,9 @@ Gebaut und geprüft wird mit `./project tennis test`. `games/tennis/dev/fussball
 Das Familienspiel [`kids-flutlicht-kick`](../kids-flutlicht-kick/README.md) ist ein eigenes Spiel und bleibt, wie es ist.
 
 Gemessen am Entwicklungs-PC (1280 × 720, 2026-12-26): 60 Bilder pro Sekunde bei 0,55 bis 0,73 Mio. Dreiecken pro Bild. Wird es langsam, sinkt die Auflösung von selbst.
+
+## Zu zweit, jeder am eigenen Gerät
+
+«Zu zweit, jeder am eigenen Handy» öffnet ein Spiel für zwei; das andere Handy kommt mit Link (`?duell=<code>`), QR-Code oder Code dazu. Das erste Gerät spielt den FC Bergsee nach rechts, das zweite den gewählten Gegner nach links. Beide Teams sind gleich stark.
+
+Das erste Gerät rechnet das Spiel (`src/core/match.ts`, `versus: true`), das zweite zeigt es (`src/core/mirror.ts`) und schickt Laufrichtung und Knöpfe. Ist ein Gerät weg, wartet das Spiel.

@@ -64,7 +64,7 @@ export type GameEvent =
   | { type: 'toss'; who: Who }
   | { type: 'bounce'; p: V3 }
   | { type: 'net' }
-  | { type: 'fault'; double: boolean }
+  | { type: 'fault'; double: boolean; reason?: string }
   | { type: 'point'; winner: Who; reason: string }
   | { type: 'game' | 'set' | 'match'; winner: Who };
 
@@ -80,6 +80,15 @@ interface Expect {
 export interface Pos {
   x: number;
   z: number;
+}
+
+/** Name of the person at this device in a match for two devices. */
+export const YOU = 'Du';
+
+export function pointMessage(names: Record<Who, string> | null, winner: Who, reason: string, over: boolean): string {
+  const name = names?.[winner] ?? (winner === 'player' ? YOU : 'CPU');
+  if (over) return name === YOU ? 'Match gewonnen!' : names ? `${name} gewinnt!` : 'Match verloren';
+  return `${reason}: Punkt für ${name === YOU ? 'dich' : name}`;
 }
 
 export class Game {
@@ -99,7 +108,8 @@ export class Game {
   private rng: Rng;
   private phaseT = 0;
   private faults = 0;
-  private tossT = -1;
+  /** Time of the toss, -1 = the ball is still in the hand. */
+  tossT = -1;
   private inServe = false;
   private lastHitter: Who | null = null;
   private bounces = 0;
@@ -514,7 +524,7 @@ export class Game {
   private fault(ev: GameEvent[], reason: string): void {
     this.faults++;
     const double = this.faults >= 2;
-    ev.push({ type: 'fault', double });
+    ev.push({ type: 'fault', double, reason });
     if (double) {
       this.faults = 0;
       this.endPoint(other(this.server), 'Doppelfehler', ev);
@@ -535,9 +545,8 @@ export class Game {
     this.score = r.score;
     ev.push({ type: 'point', winner, reason });
     if (r.event !== 'point') ev.push({ type: r.event, winner });
-    this.message = `${reason}: ${this.names ? `Punkt für ${this.names[winner]}` : winner === 'player' ? 'Punkt für dich' : 'Punkt für CPU'}`;
     this.phase = r.event === 'match' ? 'over' : 'point';
-    if (r.event === 'match') this.message = this.names ? `${this.names[winner]} gewinnt!` : winner === 'player' ? 'Match gewonnen!' : 'Match verloren';
+    this.message = pointMessage(this.names, winner, reason, r.event === 'match');
     this.phaseT = this.t;
   }
 }
