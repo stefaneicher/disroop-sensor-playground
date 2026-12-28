@@ -59,6 +59,7 @@ Stand 2026-12-25: Ski und Tennis laufen mit simulierten Handys (`./project relay
 - [ ] (Tennis, Fussball) Zu zweit am eigenen Handy (gebaut 2026-12-28, mit zwei simulierten Handys geprüft): mit zwei echten Handys über Mobilfunk testen.
 - [ ] (Skicross) Eigener Fahrer unsichtbar (User, 2026-12-28): Kamera hält ihn jetzt in der Bildmitte, Ski sinken am Rand nicht mehr ein. Die Ursache liess sich ohne echtes Handy nicht sicher nachstellen, deshalb dort prüfen.
 - [ ] (Relay/Sicherheit) Gehärtetes Relay neu ausrollen (`scripts/relay-deploy.sh`): Grenzen pro Adresse, eigenes Dienstkonto ohne Rechte. Vorher gelten sie nicht.
+- [ ] (Android/Sicherheit) Kotlin in `security.yml` aufnehmen, sobald CodeQL Kotlin 2.5 unterstützt (Stand 2026-12-28: bis 2.4). Es braucht dann einen Build statt `build: none`.
 - [ ] (GitHub/Sicherheit) In den Einstellungen des Repos einschalten: Dependabot alerts, Secret scanning mit Push protection, Schutz für `main`.
 - [x] (Skicross) Mehrspieler-Skicross bis 20 Handys: Warteraum, Rennen, Strecke, Rangliste (2026-12-25). Offen: Test mit echten Handys, Relay neu ausrollen, optional Turnier.
 - [x] (Ski, 2026-12-24: 0,62 Mio., Smoke prüft das Ziel) Im Ziel am Lauberhorn 2,47 Mio. Dreiecke pro Bild (Budget 0,9 Mio.): Zuschauer in der Ferne vereinfachen, sonst ruckelt es auf Handys. Der Smoke prüft nur zwei Stellen, das Ziel aufnehmen.

@@ -40,7 +40,7 @@ jobs:
         include:
           - { language: go, build: autobuild }
           - { language: javascript-typescript, build: none }
-          - { language: java-kotlin, build: none }
+          # Kotlin fehlt: CodeQL kann erst 2.4, die App nutzt 2.5 (TODO.md)
           - { language: c-cpp, build: none }
           - { language: python, build: none }
           - { language: actions, build: none }
