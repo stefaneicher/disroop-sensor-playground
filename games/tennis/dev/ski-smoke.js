@@ -1,5 +1,5 @@
-// Headless Chromium check of Ski (games/tennis/dist/ski): renders both courses, no JS errors, the autopilot descends.
-// Usage (repo root): node games/tennis/dev/ski-smoke.js [--shots docs/img]  (writes ski-lauberhorn.png, ski-streif.png, ski-cockpit.png, ski-tv.png)
+// Headless Chromium check of Ski (games/tennis/dist/ski): renders the courses, no JS errors, the autopilot descends.
+// Usage (repo root): node games/tennis/dev/ski-smoke.js [--shots docs/img]  (writes ski-lauberhorn.png, ski-streif.png, ski-stelvio.png, ski-cockpit.png, ski-tv.png)
 import { createServer } from 'node:http';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { extname, join, normalize, dirname } from 'node:path';
@@ -36,6 +36,7 @@ const SHOTS = [
   { name: 'ski-hundschopf', q: 'course=lauberhorn&at=1240&cam=chase' },
   { name: 'ski-start', q: 'course=lauberhorn&at=20&cam=chase' },
   { name: 'ski-streif', q: 'course=streif&at=1400&cam=chase' },
+  { name: 'ski-stelvio', q: 'course=stelvio&at=2130&cam=chase' },
   { name: 'ski-cockpit', q: 'course=streif&at=900&cam=cockpit' },
   { name: 'ski-tv', q: 'course=lauberhorn&at=2100&cam=tv' },
   { name: 'ski-ziel', q: 'course=lauberhorn&at=3640&cam=chase' },
@@ -44,7 +45,7 @@ const SHOTS = [
 const browser = await launchBrowser({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required'] });
 const errors = [];
 try {
-  for (const shot of opts.shots ? SHOTS : SHOTS.filter((s) => ['ski-lauberhorn', 'ski-hundschopf', 'ski-ziel'].includes(s.name))) {
+  for (const shot of opts.shots ? SHOTS : SHOTS.filter((s) => ['ski-lauberhorn', 'ski-hundschopf', 'ski-ziel', 'ski-stelvio'].includes(s.name))) {
     const page = await browser.newPage();
     await page.send('Runtime.enable');
     page.on('Runtime.exceptionThrown', (e) => errors.push(e.exceptionDetails.exception?.description ?? e.exceptionDetails.text));

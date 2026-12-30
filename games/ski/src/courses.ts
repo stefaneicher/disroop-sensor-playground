@@ -1,5 +1,6 @@
-/** Lauberhorn (Wengen) and Hahnenkamm/Streif (Kitzbühel): section tables from the published course descriptions (see docs/SKI.md). */
+/** Lauberhorn (Wengen), Hahnenkamm/Streif (Kitzbühel) and Stelvio (Bormio): section tables from the published course descriptions (see docs/SKI.md). */
 import { LAUBERHORN_BANK, LAUBERHORN_LINE } from './lauberhorn-line.ts';
+import { STELVIO_BANK, STELVIO_LINE } from './stelvio-line.ts';
 import { STREIF_BANK, STREIF_LINE } from './streif-line.ts';
 import type { CourseDef } from './track.ts';
 
@@ -12,6 +13,7 @@ export const LAUBERHORN: CourseDef = {
   runout: 100,
   line: LAUBERHORN_LINE,
   bank: LAUBERHORN_BANK,
+  source: '© swisstopo',
   goldTime: 142.6,
   drag: 1.4,
   skyline: 'bernese',
@@ -74,6 +76,7 @@ export const STREIF: CourseDef = {
   drag: 1.45,
   line: STREIF_LINE,
   bank: STREIF_BANK,
+  source: '© Land Tirol (CC BY 4.0)',
   skyline: 'kaiser',
   sections: [
     { name: 'Startschuss', length: 165, slope: 45, turn: 0, width: 28, nets: 'high', info: 'Von 0 auf 85 km/h in 8,5 Sekunden.', props: [{ kind: 'startHouse', at: 0.02, side: 0 }] },
@@ -101,4 +104,37 @@ export const STREIF: CourseDef = {
   ],
 };
 
-export const COURSES: CourseDef[] = [LAUBERHORN, STREIF];
+export const STELVIO: CourseDef = {
+  id: 'stelvio',
+  title: 'Stelvio',
+  place: 'Bormio · Italien',
+  facts: ['Länge 3442 m', 'Start 2268 m · Ziel 1245 m', 'Höhenunterschied 1023 m', 'Starthang 63 % steil', 'Olympiasieg 1:51,61 (von Allmen 2026)', 'im Schnitt 111 km/h'],
+  drop: 1023,
+  runout: 110,
+  goldTime: 111.6,
+  drag: 1.98,
+  line: STELVIO_LINE,
+  bank: STELVIO_BANK,
+  source: '© Regione Lombardia (CC BY 4.0)',
+  skyline: 'ortles',
+  sections: [
+    { name: 'Startschuss', length: 200, slope: 47, turn: 0, width: 30, nets: 'high', info: '63 % steil: in wenigen Sekunden auf über 100 km/h.', props: [{ kind: 'startHouse', at: 0.02, side: 0 }] },
+    { name: 'Salto La Rocca', length: 180, slope: 42, turn: 0, width: 32, nets: 'high', jump: { at: 0.31, drop: 3.4, gap: 24 }, info: 'Der erste Sprung, rund 30 m weit.', props: [{ kind: 'stand', at: 0.75, side: 1, size: 50 }] },
+    { name: 'Canalino Sertorelli', length: 280, slope: 33, turn: 0, width: 28, nets: 'high', info: 'Schnelle Rinne durch den Wald, voller Wellen.' },
+    { name: 'Salto Fontana Lunga', length: 100, slope: 20, turn: 0, width: 26, nets: 'high', jump: { at: 0.1, drop: 2.6, gap: 18 }, info: 'Sprung über den Tunnel, rund 20 m weit.' },
+    { name: 'Querung Valdisotto', length: 140, slope: 20, turn: 0, width: 24, nets: 'high', info: 'Quer durch den Hang nach Westen. Tempo mitnehmen!' },
+    { name: "Pian dell'Orso", length: 160, slope: 24, turn: 0, width: 28, nets: 'high', info: 'Lange Rechtskurve auf 1960 m. Wer hier patzt, ist weiter unten zu langsam.', props: [{ kind: 'stand', at: 0.7, side: -1, size: 50 }] },
+    { name: 'Waldschneise', length: 240, slope: 33, turn: 0, width: 32, nets: 'high' },
+    { name: 'Carcentina', length: 400, slope: 41, turn: 0, width: 34, nets: 'high', info: 'Die berüchtigte Diagonale: Der Hang zieht dich von der Linie weg.' },
+    { name: 'Ciuk', length: 270, slope: 22, turn: 0, width: 34, info: 'Kurz flach beim Weiler Ciuk. Hocke halten.', props: [{ kind: 'stand', at: 0.6, side: -1, size: 60 }] },
+    { name: 'Salto San Pietro', length: 80, slope: 45, turn: 0, width: 28, nets: 'high', jump: { at: 0.44, drop: 7, gap: 34 }, info: 'Der grosse Sprung: 45 m weit in die Steilwand.', props: [{ kind: 'stand', at: 0.3, side: -1, size: 50 }] },
+    { name: 'Muro San Pietro', length: 140, slope: 40, turn: 0, width: 28, nets: 'high', info: 'Nach der Landung drückt dich die Kompression in den Schnee.' },
+    { name: "Sali dell'Ermellino", length: 235, slope: 14, turn: 0, width: 30, info: 'Gleitstück vor der letzten Wand.' },
+    { name: 'La Konta', length: 425, slope: 38, turn: 0, width: 36, nets: 'high', info: 'Im Schatten, eisig, mit brennenden Beinen.', props: [{ kind: 'stand', at: 0.45, side: 1, size: 70 }] },
+    { name: 'Bosco Basso', length: 170, slope: 27, turn: 0, width: 40, nets: 'high' },
+    { name: 'Feleit', length: 160, slope: 26, turn: 0, width: 48, nets: 'high', info: 'Zielhang direkt über den Dächern von Bormio.', props: [{ kind: 'stand', at: 0.5, side: 1, size: 130 }, { kind: 'stand', at: 0.5, side: -1, size: 130 }, { kind: 'finish', at: 1.0, side: 0 }] },
+    { name: 'Auslauf', length: 110, slope: 24, turn: 0, width: 50, props: [{ kind: 'stand', at: 0.5, side: 1, size: 90 }, { kind: 'stand', at: 0.5, side: -1, size: 90 }] },
+  ],
+};
+
+export const COURSES: CourseDef[] = [LAUBERHORN, STREIF, STELVIO];

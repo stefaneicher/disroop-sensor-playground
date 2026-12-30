@@ -167,7 +167,8 @@ export function landscape(t: Terrain, track: Track, material: THREE.Material): T
             if (c.out < 70) {
               const p = edgeHeight(track, c.s, x, z);
               const under = c.out < 12 ? Math.min(p, shoulder(p, y, c.out)) : shoulder(p, y, c.out);
-              y += (under - 2.6 - y) * (1 - smooth(RIBBON - 14, RIBBON + 4, c.out)) * (1 - smooth(0, 9, c.beyond));
+              const deep = c.out < 12 ? 4 : 2.6; // 8 m triangles must not cut through the snow where the run drops behind a jump
+              y += (under - deep - y) * (1 - smooth(RIBBON - 14, RIBBON + 4, c.out)) * (1 - smooth(0, 9, c.beyond));
             }
           }
           const gx = (t.height(x + step, z) - t.height(x - step, z)) / (2 * step);

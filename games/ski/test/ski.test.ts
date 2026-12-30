@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { COURSES } from '../src/courses.ts';
 import { LAUBERHORN_BASE } from '../src/lauberhorn-line.ts';
+import { STELVIO_BASE } from '../src/stelvio-line.ts';
 import { STREIF_BASE } from '../src/streif-line.ts';
 import { Track } from '../src/track.ts';
 import { autopilot, startSkier, stepSkier, type World } from '../src/physics.ts';
@@ -45,8 +46,10 @@ const PLACES = [
   [['Start Lauberhornschulter', 0, 2315], ['Russisprung', 0.3, 2180], ['Panoramakurve', 0, 2000], ['Hundschopf', 0.3, 1975], ['Minsch-Kante', 0.6, 1915], ['Canadian Corner', 0.35, 1890], ['Alpweg', 0.2, 1860], ['Wasserstation (Tunnel)', 0.5, 1770], ['Hanneggschuss', 0.07, 1590]],
   // start and finish are published, the Seidlalm stands at 1250 m on the map
   [['Startschuss', 0, 1665], ['Seidlalmsprung', 0.48, 1245], ['Auslauf', 0, 805]],
+  // heights from the official course map (Pista Stelvio) and the 2026 Olympic start
+  [['Startschuss', 0, 2268], ['Salto La Rocca', 0.42, 2147], ['Canalino Sertorelli', 0, 2100], ["Pian dell'Orso", 0.1, 1960], ['Carcentina', 0.5, 1760], ['Ciuk', 0.25, 1650], ['La Konta', 0, 1490], ['Auslauf', 0, 1245]],
 ] as const;
-for (const [n, base] of [LAUBERHORN_BASE, STREIF_BASE].entries()) test(`${COURSES[n]!.id}: key sections lie at their real altitude on the surveyed line`, () => {
+for (const [n, base] of [LAUBERHORN_BASE, STREIF_BASE, STELVIO_BASE].entries()) test(`${COURSES[n]!.id}: key sections lie at their real altitude on the surveyed line`, () => {
   const t = new Track(COURSES[n]!);
   const alt = (name: string, at: number): number => {
     const k = t.def.sections.findIndex((s) => s.name === name);

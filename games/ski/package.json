@@ -2,5 +2,5 @@
   "name": "playground-ski",
   "private": true,
   "type": "module",
-  "description": "Ski: Lauberhorn und Streif (three.js). Gebaut und geprüft über ./project tennis"
+  "description": "Ski: Lauberhorn, Streif und Stelvio (three.js). Gebaut und geprüft über ./project tennis"
 }

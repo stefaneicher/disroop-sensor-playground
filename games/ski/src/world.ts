@@ -6,7 +6,7 @@ import type { SkiAssets } from './assets.ts';
 import { rockMaterial, snowMaterial, treeCard, treeMaterials } from './materials.ts';
 import { buildScenery, CLEAR_AIR, followCamera, SKY_HORIZON, type Scenery } from './scenery.ts';
 import { edgeHeight, forest, houses, landscape, railway, RIBBON, shaded, shoulder, type Terrain } from './terrain.ts';
-import type { CourseDef, Prop, Track } from './track.ts';
+import type { CourseDef, Hill, Prop, Track } from './track.ts';
 
 export const FOG = SKY_HORIZON;
 const NET_MARGIN = 1.5;
@@ -127,7 +127,15 @@ interface TrainGroup {
 }
 
 /** Whose hill the course runs on. */
-export const groundOf = (def: CourseDef): 'lauberhorn' | 'streif' => def.ground ?? (def.id === 'streif' ? 'streif' : 'lauberhorn');
+export const groundOf = (def: CourseDef): Hill => def.ground ?? (def.id === 'skicross' ? 'lauberhorn' : def.id);
+
+/** Print on the banners along the nets. */
+const BANNERS: Record<CourseDef['id'], string[]> = {
+  lauberhorn: ['LAUBERHORN', 'WENGEN', 'disroop', 'WENGEN'],
+  streif: ['HAHNENKAMM', 'KITZBÜHEL', 'disroop', 'STREIF'],
+  stelvio: ['STELVIO', 'BORMIO', 'disroop', 'BORMIO'],
+  skicross: ['SKICROSS', 'WENGEN', 'disroop', 'WENGEN'],
+};
 
 export class World {
   private piste!: THREE.Mesh;
@@ -254,7 +262,11 @@ export class World {
 
   private buildTerrain(): void {
     const tr = this.track;
-    const n = tr.samples.length;
+    const first = tr.samples[0]!;
+    // the real run goes on uphill behind the start until it meets the ground: the camera stands there
+    const behind = this.real ? [18, 14, 10, 6, 3].map((b) => ({ ...first, s: -b, x: first.x - Math.sin(first.heading) * b, z: first.z + Math.cos(first.heading) * b })) : [];
+    const rows = [...behind, ...tr.samples];
+    const n = rows.length;
     const cols = 2 * (this.real ? OFFS_REAL : OFFS).length + 5;
     const pos = new Float32Array(n * cols * 3);
     const col = new Float32Array(n * cols * 3);
@@ -262,7 +274,8 @@ export class World {
     const piste = new Float32Array(n * cols * 3);
     const c = new THREE.Color();
     for (let i = 0; i < n; i++) {
-      const p = tr.samples[i]!;
+      const p = rows[i]!;
+      const back = Math.min(1, Math.max(0, -p.s) / 14);
       const hw = p.width / 2;
       this.columns(hw).forEach((d, j) => {
         const dd = this.clampInside(d, p.curv);
@@ -273,7 +286,7 @@ export class World {
         const wx = pos[k * 3]!;
         const wz = pos[k * 3 + 2]!;
         // the outermost column dives under the landscape
-        pos[k * 3 + 1] = (this.real ? this.realHeight(p.y + p.bank * Math.max(-hw, Math.min(hw, dd)), wx, wz, Math.abs(dd) - hw) + this.wall(p.s, dd, Math.abs(dd) - hw) - (o > RIBBON ? 5 : 0) : p.y + this.lift(p.s, d, hw)) - 0.02;
+        pos[k * 3 + 1] = (this.real ? this.realHeight(p.y + p.bank * Math.max(-hw, Math.min(hw, dd)) + (back && (this.real.height(wx, wz) - p.y) * back * back * (3 - 2 * back)), wx, wz, Math.abs(dd) - hw) + this.wall(p.s, dd, Math.abs(dd) - hw) - (o > RIBBON || p.s < -14 ? 5 : 0) : p.y + this.lift(p.s, d, hw)) - 0.02;
         if (o === 0) {
           c.copy(SNOW);
         } else {
@@ -535,7 +548,7 @@ export class World {
   private buildBands(): void {
     const tr = this.track;
     const [c, g] = canvas(1024, 64);
-    const words = tr.def.id === 'skicross' ? ['SKICROSS', 'WENGEN', 'disroop', 'WENGEN'] : tr.def.id === 'lauberhorn' ? ['LAUBERHORN', 'WENGEN', 'disroop', 'WENGEN'] : ['HAHNENKAMM', 'KITZBÜHEL', 'disroop', 'STREIF'];
+    const words = BANNERS[tr.def.id];
     words.forEach((w, i) => {
       g.fillStyle = ['#c8102e', '#f4f6f8', '#111827', '#facc15'][i]!;
       g.fillRect(i * 256, 0, 256, 64);
@@ -808,8 +821,7 @@ export class World {
     this.poseCrowd(crowd, 0, ball.center);
     // flags and an advertising board along the net
     const flagPole = new THREE.CylinderGeometry(0.04, 0.04, 5, 5).translate(0, 2.5, 0);
-    const swiss = groundOf(this.track.def) === 'lauberhorn';
-    const flagTex = swiss ? textCanvas('✚', 96, 64, '#d52b1e', '#fff', 52) : austria();
+    const flagTex = { lauberhorn: () => textCanvas('✚', 96, 64, '#d52b1e', '#fff', 52), streif: austria, stelvio: italy }[groundOf(this.track.def)]();
     for (let i = 0; i < 4; i++) {
       const s = s0 - span / 2 + (i + 0.5) * (span / 4);
       const p = tr.sampleAt(Math.max(0, Math.min(tr.length - 2, s)));
@@ -1277,6 +1289,15 @@ const CHAIR = (() => {
   ];
   return mergeColoured(parts).translate(0, 1.6, 0);
 })();
+
+function italy(): THREE.CanvasTexture {
+  const [c, g] = canvas(96, 64);
+  ['#008c45', '#f4f5f0', '#cd212a'].forEach((hex, i) => {
+    g.fillStyle = hex;
+    g.fillRect(i * 32, 0, 32, 64);
+  });
+  return tex(c);
+}
 
 function austria(): THREE.CanvasTexture {
   const [c, g] = canvas(96, 64);
