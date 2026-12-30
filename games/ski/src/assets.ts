@@ -1,8 +1,10 @@
 /** Photo textures and real mountain relief (games/ski/static/assets, sources in games/ski/README.md). Loaded once before the first course is built. */
 import * as THREE from 'three';
 import { LAUBERHORN_BASE } from './lauberhorn-line.ts';
+import { STELVIO_BASE } from './stelvio-line.ts';
 import { STREIF_BASE } from './streif-line.ts';
 import { Terrain, type Landmarks } from './terrain.ts';
+import type { Hill, Skyline } from './track.ts';
 
 /** Real terrain around the course: SIZE × SIZE samples, north up, centred on the race hill. */
 export interface Relief {
@@ -21,9 +23,9 @@ export interface SkiAssets {
   rock: THREE.Texture;
   rockN: THREE.Texture;
   trees: THREE.Texture;
-  relief: Record<'bernese' | 'kaiser', Relief>;
+  relief: Record<Skyline, Relief>;
   /** Real ground of the courses that have one. */
-  terrain: Record<'lauberhorn' | 'streif', Terrain>;
+  terrain: Record<Hill, Terrain>;
 }
 
 // the skicross page uses the same photos and terrain
@@ -61,12 +63,13 @@ export async function loadAssets(maxAniso: number): Promise<SkiAssets> {
     t.anisotropy = Math.min(8, maxAniso);
     return t;
   };
-  const [sky, snowN, rock, rockN, trees, bernese, kaiser, lauberhorn, streif] = await Promise.all([
+  const [sky, snowN, rock, rockN, trees, bernese, kaiser, ortles, lauberhorn, streif, stelvio] = await Promise.all([
     photo('sky', true), photo('snow-n', false), photo('rock', true), photo('rock-n', false), photo('trees', true, false),
-    relief('relief-bernese', 14000), relief('relief-kaiser', 19000), ground('lauberhorn', LAUBERHORN_BASE), ground('streif', STREIF_BASE),
+    relief('relief-bernese', 14000), relief('relief-kaiser', 19000), relief('relief-ortles', 16000),
+    ground('lauberhorn', LAUBERHORN_BASE), ground('streif', STREIF_BASE), ground('stelvio', STELVIO_BASE),
   ]);
   sky.wrapT = THREE.ClampToEdgeWrapping;
   sky.generateMipmaps = false; // the seam at the back of the panorama would show as a line
   sky.minFilter = THREE.LinearFilter;
-  return { sky, snowN, rock, rockN, trees, relief: { bernese, kaiser }, terrain: { lauberhorn, streif } };
+  return { sky, snowN, rock, rockN, trees, relief: { bernese, kaiser, ortles }, terrain: { lauberhorn, streif, stelvio } };
 }

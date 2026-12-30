@@ -25,7 +25,7 @@ Alle Sensorwerte laufen per Bluetooth LE live ins Terminal, in ein Web-Dashboard
 
 <img src="img/ski-lauberhorn.png" width="640" alt="Ski: Lauberhorn-Abfahrt mit Netzen, Toren und Publikum">
 
-*Abfahrt auf Lauberhorn und Streif, der Thingy ist der Lenker: kippen = lenken, Nase runter = Hocke, Ruck = Sprung. http://127.0.0.1:8052/ski oder in der Android-App über „⛷ Ski“. Mehr in [docs/SKI.md](SKI.md).*
+*Abfahrt auf Lauberhorn, Streif und Stelvio, der Thingy ist der Lenker: kippen = lenken, Nase runter = Hocke, Ruck = Sprung. http://127.0.0.1:8052/ski oder in der Android-App über „⛷ Ski“. Mehr in [docs/SKI.md](SKI.md).*
 
 > **Thingy:52-Pfad: keine Firmware, kein Flashen, kein Debugger.** Für den Thingy wird keine eigene Firmware gebaut. Der Thingy läuft unverändert mit der Nordic-Werksfirmware (v2.x). Bridge und Android-App sind **BLE-Clients**:
 > - **Empfangen:** Sie abonnieren die GATT-Notifications des Thingy (Sensordaten) und dekodieren sie.
@@ -50,7 +50,7 @@ Das separate Motion-One-Teilprojekt enthält dagegen eigene Firmwareentwürfe.
 - **Lied:** „Highway to Hell“ (Refrain, 24 Noten) über den Thingy-Lautsprecher. Die LED-Farbe folgt der Tonhöhe. Starten und stoppen geht per Taster am Thingy, im Dashboard oder in der App.
 - **NFC:** `thingy.exe nfc` schreibt einen Android Application Record auf den NFC-Tag des Thingy. Hältst du das Handy an den Thingy, öffnet sich die App.
 - **Android-App** `ch.disroop.sensorplayground`: verbindet sich direkt per BLE und zeigt dieselben Werte. Sie hat einen eingebauten Simulator.
-- **Tennis** (`games/tennis/`, eigenes Programm): Tennis-Spiel mit three.js, der Thingy ist der Schläger. Schwung = Schlag, Neigen = laufen. Die Bridge liefert die Bewegung mit 100 Hz per WebSocket und spielt das Spiel unter `/tennis/` aus. Ohne Thingy mit Tastatur oder im Simulator spielbar. Dazu **Ski** (`games/ski/`): Lauberhorn und Streif in 3D, siehe [docs/SKI.md](SKI.md).
+- **Tennis** (`games/tennis/`, eigenes Programm): Tennis-Spiel mit three.js, der Thingy ist der Schläger. Schwung = Schlag, Neigen = laufen. Die Bridge liefert die Bewegung mit 100 Hz per WebSocket und spielt das Spiel unter `/tennis/` aus. Ohne Thingy mit Tastatur oder im Simulator spielbar. Dazu **Ski** (`games/ski/`): Lauberhorn, Streif und Stelvio in 3D, siehe [docs/SKI.md](SKI.md).
 - **Simulator** (`--sim`) für Demos, Tests und CI ohne Hardware.
 - **Alles im Docker-Devcontainer:** Lokal wird ausser Docker nichts installiert.
 

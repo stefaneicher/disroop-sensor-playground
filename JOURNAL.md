@@ -1,5 +1,13 @@
 # Journal
 
+## 2026-12-30 – Ski: Stelvio (Bormio) als dritte Strecke
+
+- Neue Abfahrt Stelvio mit echtem Gelände (Regione Lombardia, OpenStreetMap), Start auf 2268 m, Ziel auf 1245 m, Bormio im Tal und die Cresta di Reit dahinter.
+- Der Autopilot fährt sie in 110,6 s ohne Sturz und mit allen Toren, der Olympiasieg 2026 war 111,6 s.
+- Geprüft mit einer Kamerafahrt über die ganze Strecke neben dem Luftbild.
+- Schnee auf allen Strecken: Das Foto für die Oberfläche war einseitig beleuchtet und kippte den Hang zur Sonne oder von ihr weg. Neben der Piste sah man darum eine harte Kante. Der Versatz ist jetzt abgezogen.
+- Der Boden sticht an Streif und Stelvio hinter Sprüngen nicht mehr durch die Piste, und hinter dem Start klafft kein Loch mehr.
+
 ## 2026-12-28 – Tennis und Fussball zu zweit am eigenen Handy, Relay gehärtet, Sicherheitsprüfung
 
 - Tennis und Fussball: wie im Skicross spielen zwei Geräte gegeneinander, jedes mit eigenem Bild. Das erste rechnet, das zweite zeigt und schickt die Eingaben. Verbindung und Warteraum stecken in `input/pair.ts` und `input/versus.ts`.

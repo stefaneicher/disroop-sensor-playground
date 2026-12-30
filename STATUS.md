@@ -28,7 +28,7 @@ Von oben nach unten in empfohlener Reihenfolge.
 
 - **Webseite:** eine Seite von oben nach unten (Spiele, Mission, Steuerung, Bausteine), Motion One mit 3D-Modell im Vollbild und verlinkten Belegen, Sensoren, überall dieselbe Kopfzeile
 - **Handy als Controller:** QR-Code scannen und spielen, Relay bei Google Cloud in Zürich
-- **Ski:** Lauberhorn und Streif mit echtem Gelände, Fahrer mit richtiger Hocke
+- **Ski:** Lauberhorn, Streif und Stelvio mit echtem Gelände, Fahrer mit richtiger Hocke
 - **Skicross:** bis zu 20 Handys auf einem Bildschirm, Warteraum, Rennen und Rangliste laufen von selbst
 - **Stand-Modus:** Ski mit Warteschlange und Tagesrangliste, Tennis zu zweit auf geteiltem Bildschirm, beides ohne Bedienung
 - **Flutlicht-Kick:** Fussball sieben gegen sieben im Stadion, mit Saison, Wiederholung und Handy-Steuerung

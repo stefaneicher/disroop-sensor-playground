@@ -1,12 +1,13 @@
 /**
- * Distant scenery: a photographed sky and the real mountains around the two courses (Eiger, Mönch and Jungfrau for the
- * Lauberhorn, Wilder Kaiser for the Streif) from public elevation data. Snow, rock and forest are decided per pixel from
+ * Distant scenery: a photographed sky and the real mountains around the courses (Eiger, Mönch and Jungfrau for the
+ * Lauberhorn, Wilder Kaiser for the Streif, Reit and Ortler group for the Stelvio) from public elevation data. Snow, rock and forest are decided per pixel from
  * slope, height and a rock photo; sun shadows are baked. Both follow the camera (infinitely far).
  */
 import * as THREE from 'three';
 import { buildSky } from '../../tennis/src/gfx/sky.ts';
 import { RELIEF_SIZE as N, type Relief, type SkiAssets } from './assets.ts';
 import { LAUBERHORN_BASE } from './lauberhorn-line.ts';
+import { STELVIO_BASE } from './stelvio-line.ts';
 import { STREIF_BASE } from './streif-line.ts';
 import type { Track } from './track.ts';
 
@@ -16,10 +17,11 @@ export const CLEAR_AIR = 0x9fbde2;
 const DOME_R = 6500;
 const R0 = 1000; // inner and outer radius of the mountain ring in scene metres
 const R1 = 5600;
-/** Real courses: centre of the relief in the world of the course (metres east / south), its height 0, and the arc of the famous wall (degrees) that gets a share of the columns. */
+/** Real courses: centre of the relief in the world of the course (metres east / south), its height 0, and the arc of the famous wall (degrees) that gets a share of the columns. Tree and snow line in metres. */
 const PLACE = {
-  bernese: { at: [854, -867], base: LAUBERHORN_BASE, wall: [90, 220], share: 0.65 }, // Eiger to Breithorn
-  kaiser: { at: [-730, 1170], base: STREIF_BASE, wall: [310, 380], share: 0.45 }, // Wilder Kaiser in the north
+  bernese: { at: [854, -867], base: LAUBERHORN_BASE, wall: [90, 220], share: 0.65, trees: 1950, snow: 3200, rock: 0x8d8781 }, // Eiger to Breithorn
+  kaiser: { at: [-730, 1170], base: STREIF_BASE, wall: [310, 380], share: 0.45, trees: 1650, snow: 2400, rock: 0xb9b3a8 }, // Wilder Kaiser in the north
+  ortles: { at: [0, 0], base: STELVIO_BASE, wall: [315, 425], share: 0.5, trees: 2150, snow: 3000, rock: 0xaaa49b }, // Cresta di Reit above Bormio, Ortler group
 } as const;
 /** Inner edge of the mountains around the real ground, metres. */
 const REAL_HOLE = 1900;
@@ -100,7 +102,7 @@ function reliefTexture(h: Float32Array, cell: number, sun: THREE.Vector3): THREE
 
 function buildMountains(track: Track, sunDir: THREE.Vector3, assets: SkiAssets): THREE.Mesh {
   const bernese = track.def.skyline === 'bernese';
-  const r: Relief = bernese ? assets.relief.bernese : assets.relief.kaiser;
+  const r: Relief = assets.relief[track.def.skyline];
   const scale = R1 / r.half; // the whole landscape is shrunk evenly around the camera: angles stay true
   const real_ = !!track.def.line; // north is north: no turning, no exaggeration
   const tall = real_ ? 1 : bernese ? 1.12 : 1.9; // the Kaiser is 15 km away and would be a thin line
@@ -170,9 +172,9 @@ function buildMountains(track: Track, sunDir: THREE.Vector3, assets: SkiAssets):
       // slope (as cosine) that still holds snow, at the tree line and high up: the north faces above Wengen are bare rock
       holds: { value: real_ ? new THREE.Vector2(0.8, 0.7) : new THREE.Vector2(0.7, 0.54) },
       toHeight: { value: new THREE.Vector2(1 / (scale * tall), r.centre - above / tall) },
-      treeLine: { value: bernese ? 1950 : 1650 },
-      snowLine: { value: bernese ? 3200 : 2400 },
-      rockTint: { value: new THREE.Color(bernese ? 0x8d8781 : 0xb9b3a8) },
+      treeLine: { value: place.trees },
+      snowLine: { value: place.snow },
+      rockTint: { value: new THREE.Color(place.rock) },
     },
     vertexShader: /* glsl */ `
       varying vec3 vP;

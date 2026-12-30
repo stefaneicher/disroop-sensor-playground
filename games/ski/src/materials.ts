@@ -41,9 +41,10 @@ export function snowMaterial(a: SkiAssets, edges: number[] = []): THREE.MeshStan
         diffuseColor.rgb = mix(diffuseColor.rgb, texture2D(rockMap, vec2(vW.x + vW.z, vW.y * 1.4) / 6.0).rgb * 0.85, bare);`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(mix(roughness, 0.42, ice), 0.95, bare);')
       .replace('#include <normal_fragment_maps>', /* glsl */ `
-        vec2 fine = texture2D(normalMap, vSn / 2.6).xy * 2.0 - 1.0;                    // photo of real snow
-        vec2 drift = texture2D(normalMap, vSn.yx / 17.0 + 0.37).xy * 2.0 - 1.0;         // the same as wind drifts
-        vec2 grain = texture2D(normalMap, vSn / vec2(1.7, 23.0) + vec2(0.0, sn(vSn * 0.5) * 0.02)).xy * 2.0 - 1.0;         // scraped along the run
+        const vec2 lean = vec2(0.152, 0.155); // the photo was lit from one side: its mean tilt would turn the whole slope to or from the sun
+        vec2 fine = texture2D(normalMap, vSn / 2.6).xy * 2.0 - 1.0 - lean;                    // photo of real snow
+        vec2 drift = texture2D(normalMap, vSn.yx / 17.0 + 0.37).xy * 2.0 - 1.0 - lean;         // the same as wind drifts
+        vec2 grain = texture2D(normalMap, vSn / vec2(1.7, 23.0) + vec2(0.0, sn(vSn * 0.5) * 0.02)).xy * 2.0 - 1.0 - lean;         // scraped along the run
         vec2 bump = mix(clamp(fine, -0.35, 0.35) * 0.75 + clamp(drift, -0.3, 0.3) * 0.9, clamp(fine, -0.25, 0.25) * 0.5 + clamp(grain, -0.35, 0.35) * 1.0, onRun) * (1.0 - ice * 0.7);
         normal = normalize(tbn * vec3(bump, 1.0));`)
       .replace('#include <emissivemap_fragment>', /* glsl */ `#include <emissivemap_fragment>

@@ -1,4 +1,4 @@
-/** Ski: Lauberhorn and Streif downhill, steered by tilting the Thingy:52 (roll = steer, nose down = tuck, shock = jump). */
+/** Ski: Lauberhorn, Streif and Stelvio downhill, steered by tilting the Thingy:52 (roll = steer, nose down = tuck, shock = jump). */
 import * as THREE from 'three';
 import { skyLight } from '../../tennis/src/gfx/sky.ts';
 import { MotionController } from '../../../input/controller.ts';
@@ -172,7 +172,7 @@ function loadCourse(i: number): void {
   $('m-course-v').textContent = def.title;
   $('m-facts').innerHTML = def.facts.map((f) => `<li>${f}</li>`).join('');
   $('m-source').hidden = !def.line;
-  $('m-source-v').textContent = def.id === 'streif' ? '© Land Tirol (CC BY 4.0)' : '© swisstopo';
+  $('m-source-v').textContent = def.source ?? '';
   $('course-label').textContent = def.title;
 }
 

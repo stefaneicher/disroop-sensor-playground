@@ -4,7 +4,7 @@
 |---|---|
 | [`tennis/`](tennis/README.md) | Tennis gegen die CPU |
 | [`skicross/`](skicross/README.md) | Rennen für bis zu 20 Handys auf einem Bildschirm |
-| [`ski/`](ski/README.md) | Abfahrt am Lauberhorn und auf der Streif |
+| [`ski/`](ski/README.md) | Abfahrt am Lauberhorn, auf der Streif und der Stelvio |
 | [`fussball/`](fussball/README.md) | Flutlicht-Kick, sieben gegen sieben mit Saison |
 | `kids-*/` | 21 Familienspiele, je eine Datei, siehe [Kinder-Spielplatz](../docs/KONZEPT_KINDER_SPIELPLATZ.md) |
 

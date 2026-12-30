@@ -48,10 +48,14 @@ export interface Section {
   info?: string;
 }
 
+/** Hills with real ground. */
+export type Hill = 'lauberhorn' | 'streif' | 'stelvio';
+export type Skyline = 'bernese' | 'kaiser' | 'ortles';
+
 export interface CourseDef {
-  id: 'lauberhorn' | 'streif' | 'skicross';
+  id: Hill | 'skicross';
   /** Real ground of another course this one runs on. */
-  ground?: 'lauberhorn' | 'streif';
+  ground?: Hill;
   title: string;
   place: string;
   /** Official numbers (shown in the menu). */
@@ -66,7 +70,9 @@ export interface CourseDef {
   /** Reference time of a clean run in seconds (for the ghost/medal thresholds). */
   goldTime: number;
   /** Mountain skyline: names of the peaks seen from the course. */
-  skyline: 'bernese' | 'kaiser';
+  skyline: Skyline;
+  /** Whose height model it is, shown in the menu. */
+  source?: string;
   /** Real centre line (x, height, z every 5 m). Slopes and turns come from it, the section values are ignored. */
   line?: readonly number[];
   /** Cross slope along the line: rise per metre towards the right. */
