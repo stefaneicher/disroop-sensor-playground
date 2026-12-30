@@ -1,9 +1,10 @@
 /** 3D world of a downhill course: terrain ribbon along the centre line, trees, nets, gates, buildings, crowds, lifts, panorama, snowfall. */
 import * as THREE from 'three';
+import { TOUCH } from '../../../input/touch.ts';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { canvas, radialTexture, rand, tex } from '../../tennis/src/gfx/textures.ts';
 import type { SkiAssets } from './assets.ts';
-import { rockMaterial, snowMaterial, treeCard, treeMaterials } from './materials.ts';
+import { snowTime, rockMaterial, snowMaterial, treeCard, treeMaterials } from './materials.ts';
 import { buildScenery, CLEAR_AIR, followCamera, SKY_HORIZON, type Scenery } from './scenery.ts';
 import { edgeHeight, forest, houses, landscape, railway, RIBBON, shaded, shoulder, type Terrain } from './terrain.ts';
 import type { CourseDef, Hill, Prop, Track } from './track.ts';
@@ -21,6 +22,8 @@ const FOG_END_REAL = 7000; // clear winter day over the real valley
 const CHUNK = 160;
 const CROWD_NEAR = 26; // m from the camera: detailed spectators inside, simple ones beyond
 const CROWD_SHADOW = 90; // m: groups further away cast no shadow
+/** Half the side of the square that has real shadows, metres. */
+const SHADE = 85;
 export const SUN = new THREE.Vector3(20, 40, 77); // noon in January at the Lauberhorn: south-south-east, 27° high
 const OFFPISTE = new THREE.Color(0xf1f5fb);
 
@@ -155,6 +158,8 @@ export class World {
   /** Trees, rocks and spectators that can hide the skier from a camera: vertical cylinders. */
   private readonly blockers: { x: number; z: number; r: number; top: number; s: number }[] = [];
   readonly gateObjs: { pole: THREE.Mesh[]; flag: THREE.Mesh[] }[] = [];
+  /** Start wand at shin height: the racer pushes it open. */
+  private wand: THREE.Object3D | null = null;
   private clock = 0;
   private readonly dummy = new THREE.Object3D();
   private readonly culled: { obj: THREE.Object3D; c: THREE.Vector3; r: number }[] = [];
@@ -175,10 +180,10 @@ export class World {
     sc.environmentIntensity = 0.62;
     this.sun.position.copy(SUN);
     this.sun.castShadow = true;
-    this.sun.shadow.mapSize.set(2048, 2048);
+    this.sun.shadow.mapSize.setScalar(TOUCH ? 2048 : 4096);
     this.sun.shadow.bias = -0.0005;
     this.sun.shadow.normalBias = 0.05;
-    Object.assign(this.sun.shadow.camera, { left: -45, right: 45, top: 45, bottom: -45, near: 1, far: 240 });
+    Object.assign(this.sun.shadow.camera, { left: -SHADE, right: SHADE, top: SHADE, bottom: -SHADE, near: 1, far: 480 });
     sc.add(this.sun, this.sun.target);
 
     this.scenery = buildScenery(track, SUN, assets);
@@ -414,7 +419,7 @@ export class World {
 
   /** Buildings, the Wengernalp railway with its train and the chair lifts at their real places. */
   private buildLandmarks(t: Terrain): void {
-    for (const h of houses(t, this.track)) this.cullable(h);
+    for (const h of houses(t, this.track, groundOf(this.track.def) === 'stelvio')) this.cullable(h);
     this.buildHillCrowd(t);
     const k = this.track.def.sections.findIndex((s) => s.props?.some((p) => p.kind === 'tunnel'));
     const under = k < 0 ? null : this.track.sampleAt(this.track.starts[k]! + 0.4 * this.track.def.sections[k]!.length);
@@ -1065,8 +1070,15 @@ export class World {
     const startBanner = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 1.1), new THREE.MeshBasicMaterial({ map: textCanvas('START', 512, 88, '#c8102e', '#fff', 62), side: THREE.DoubleSide }));
     startBanner.position.set(0, 3.7, 0.35);
     startG.add(startBanner);
-    // rail between two single starters; in Skicross it would stand in the middle of the row
-    if (def.id !== 'skicross') startG.add(box(0.2, 0.9, 5.2, mat(0x222831), 0, 0.45, 0.0).translateZ(0));
+    // two rails to push off from and the wand that starts the clock; Skicross starts in a row without them
+    if (def.id !== 'skicross') {
+      const steel = mat(0x222831);
+      for (const x of [-0.85, 0.85]) startG.add(box(0.12, 0.8, 0.12, steel, x, 0.4, 1.6), box(0.08, 0.08, 3.2, steel, x, 0.8, 3.2), box(0.12, 0.8, 0.12, steel, x, 0.4, 4.6));
+      this.wand = new THREE.Group();
+      this.wand.position.set(-0.85, 0.5, 1.6);
+      this.wand.add(box(1.15, 0.035, 0.035, mat(0xd62828), 0.57, 0, 0));
+      startG.add(this.wand);
+    }
     const hut = new THREE.Group();
     hut.add(box(8, 4, 6, wood, 0, 2, 0), box(8.6, 0.4, 6.6, mat(0xf2f6fb, 0.95), 0, 4.2, 0));
     hut.position.set(-(hw + 6), 0, 2);
@@ -1158,8 +1170,17 @@ export class World {
   update(dt: number, focus: THREE.Vector3, camera: THREE.Camera, sSkier: number): { cheer: number; crowdNear: number } {
     this.clock += dt;
     followCamera(this.scenery, camera);
-    this.sun.position.copy(focus).add(SUN);
-    this.sun.target.position.copy(focus);
+    // the shadows reach further ahead than back; steps of whole shadow pixels keep the edges from crawling
+    const ahead = this.dummy.position.copy(focus).sub(camera.position).setY(0);
+    const middle = ahead.setLength(ahead.lengthSq() > 1 ? SHADE * 0.6 : 0).add(focus);
+    const further = this.track.sampleAt(Math.min(this.track.length, sSkier + SHADE * 0.6));
+    middle.y = (focus.y + further.y) / 2;
+    const step = (2 * SHADE) / this.sun.shadow.mapSize.x * 8;
+    middle.divideScalar(step).round().multiplyScalar(step);
+    this.sun.target.position.copy(middle);
+    this.sun.position.copy(middle).addScaledVector(SUN, 2.4);
+    snowTime.value = this.clock % 3600;
+    if (this.wand) this.wand.rotation.y = -1.45 * Math.min(1, Math.max(0, (sSkier - 1.6) / 1.4));
     // snow
     const p = this.snow.geometry.getAttribute('position') as THREE.BufferAttribute;
     const a = p.array as Float32Array;

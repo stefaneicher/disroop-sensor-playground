@@ -1,5 +1,6 @@
 /**
- * Ski tracks: two carved grooves behind the racer, laid as flat quads on the snow and fading with age. A ring buffer
+ * Ski tracks: two carved grooves behind the racer, laid as flat quads on the snow and fading with age. The shader
+ * shapes each strip: a shaded trench with a bright rim of pushed-up snow on both sides. A ring buffer
  * of SEG segments per ski; a new segment every STEP metres. Jumps and teleports break the track.
  */
 import * as THREE from 'three';
@@ -8,7 +9,7 @@ import { STANCE } from './skier.ts';
 const SEG = 360;
 const STEP = 0.7;
 const HALF_GAP = STANCE;
-const WIDTH = 0.05;
+const WIDTH = 0.13;
 const LIFE_M = SEG * STEP;
 
 export class SkiTracks {
@@ -28,9 +29,21 @@ export class SkiTracks {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(this.pos, 3).setUsage(THREE.DynamicDrawUsage));
     g.setAttribute('color', new THREE.BufferAttribute(this.col, 4).setUsage(THREE.DynamicDrawUsage));
+    const across = new Float32Array(verts);
+    for (let i = 0; i < verts; i++) across[i] = [-1, 1, -1, 1, 1, -1][i % 6]!;
+    g.setAttribute('across', new THREE.BufferAttribute(across, 1));
     const m = new THREE.MeshBasicMaterial({
       vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2,
     });
+    m.onBeforeCompile = (s) => {
+      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float across;\nvarying float vAcross;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvAcross = across;');
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vAcross;').replace('#include <color_fragment>', /* glsl */ `#include <color_fragment>
+        float side_ = abs(vAcross);
+        float trench = 1.0 - smoothstep(0.30, 0.48, side_);
+        float rim = smoothstep(0.42, 0.60, side_) * (1.0 - smoothstep(0.66, 1.0, side_));
+        diffuseColor.rgb = mix(vec3(0.95, 0.97, 1.0), diffuseColor.rgb * (0.62 + 0.3 * smoothstep(-0.4, 0.4, vAcross)), trench);
+        diffuseColor.a *= max(trench * 1.5, rim * 0.95);`);
+    };
     this.mesh = new THREE.Mesh(g, m);
     this.mesh.frustumCulled = false;
     this.mesh.renderOrder = 1;

@@ -235,7 +235,7 @@ export function forest(t: Terrain, track: Track): TreeSpot[] {
 }
 
 /** Wooden houses with snowy gable roofs at their real places and sizes. */
-export function houses(t: Terrain, track: Track): THREE.InstancedMesh[] {
+export function houses(t: Terrain, track: Track, plaster = false): THREE.InstancedMesh[] {
   const [c, g] = canvas(256, 128);
   g.fillStyle = '#fff';
   g.fillRect(0, 0, 256, 128);
@@ -259,11 +259,14 @@ export function houses(t: Terrain, track: Track): THREE.InstancedMesh[] {
   roof.setAttribute('position', new THREE.Float32BufferAttribute([-e, 0, -e, e, 0, -e, e, 1, 0, -e, 1, 0, -e, 0, e, e, 0, e], 3));
   roof.setIndex([0, 2, 1, 0, 3, 2, 4, 5, 2, 4, 2, 3, 0, 4, 3, 1, 2, 5]);
   roof.computeVertexNormals();
-  const palette = [0x5b3a22, 0x6b4426, 0x7a5230, 0x4a3020, 0xd9d2c4, 0xc9bda6];
+  // timber in the Alps north of the border, plaster in Bormio with timber mostly on the small barns
+  const timber = [0x5b3a22, 0x6b4426, 0x7a5230, 0x4a3020, 0xd9d2c4, 0xc9bda6];
+  const washed = [0xc9b68e, 0xb89a68, 0xcfc4ac, 0xa87f52, 0xb98a70, 0x9c9484, 0xc4a870, 0x6b4426];
   const tiles = new Map<string, { wall: THREE.Matrix4; roof: THREE.Matrix4; c: THREE.Color }[]>();
   const q = new THREE.Quaternion();
   const up = new THREE.Vector3(0, 1, 0);
   const r = rand(5);
+  const pick = (from: number[]): number => from[Math.floor(r() * from.length)]!;
   for (const [x, z, w, d, a] of t.landmarks.houses) {
     if (nearest(track, x, z).out < Math.max(w, d) / 2 + 5) continue;
     let y = Infinity;
@@ -280,7 +283,7 @@ export function houses(t: Terrain, track: Track): THREE.InstancedMesh[] {
     tiles.get(key)!.push({
       wall: new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), q, new THREE.Vector3(w, h, d)),
       roof: new THREE.Matrix4().compose(new THREE.Vector3(x, y + h - 0.3, z), q, new THREE.Vector3(w, Math.min(4.5, d * 0.33), d)),
-      c: new THREE.Color(palette[Math.floor(r() * palette.length)]!),
+      c: new THREE.Color(pick(plaster && w * d > 60 ? washed : timber)).multiplyScalar(0.88 + r() * 0.2),
     });
   }
   const out: THREE.InstancedMesh[] = [];
