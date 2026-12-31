@@ -39,9 +39,9 @@ export class Spray {
     // powder: a fine jet at the edge that spreads into a thin cloud
     m.onBeforeCompile = (s) => {
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float age;\nattribute float fine;\nvarying float vAge;\nvarying float vFine;')
-        .replace('gl_PointSize = size;', 'vAge = age; vFine = fine; gl_PointSize = size * mix(0.035 + 0.03 * age, 0.35 + 2.3 * sqrt(age), fine);');
+        .replace('gl_PointSize = size;', 'vAge = age; vFine = fine; gl_PointSize = size * mix(0.035 + 0.03 * age, 0.2 + 1.1 * sqrt(age), fine);');
       s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vAge;\nvarying float vFine;')
-        .replace('#include <map_particle_fragment>', '#include <map_particle_fragment>\ndiffuseColor.a *= mix(3.0 * (1.0 - vAge * vAge), 1.5 * smoothstep(0.0, 0.1, vAge) * (1.0 - vAge) * (1.0 - vAge), vFine);\n// powder is lit from above and blue below\nfloat up_ = 1.0 - gl_PointCoord.y;\ndiffuseColor.rgb *= mix(vec3(1.0), mix(vec3(0.70, 0.79, 0.93), vec3(1.08, 1.05, 1.0), up_), vFine);');
+        .replace('#include <map_particle_fragment>', '#include <map_particle_fragment>\ndiffuseColor.a *= mix(3.0 * (1.0 - vAge * vAge), 0.6 * smoothstep(0.0, 0.1, vAge) * (1.0 - vAge) * (1.0 - vAge), vFine);\n// powder is lit from above and blue below\nfloat up_ = 1.0 - gl_PointCoord.y;\ndiffuseColor.rgb *= mix(vec3(1.0), mix(vec3(0.70, 0.79, 0.93), vec3(1.08, 1.05, 1.0), up_), vFine);');
     };
     this.points = new THREE.Points(g, m);
     this.points.frustumCulled = false;
@@ -50,7 +50,7 @@ export class Spray {
   /** `share`: part of the full amount, when many racers use the pool. */
   emit(k: SprayFrom, dt: number, share = 1): void {
     const carve = Math.abs(k.lean) * Math.min(1, k.v / 25) + Math.abs(k.psi);
-    const rate = k.air ? 0 : Math.min(1100, carve * k.v * 26 + k.v * 7) * share;
+    const rate = k.air ? 0 : Math.min(1100, carve * k.v * 15 + k.v * 0.9) * share;
     const n = Math.floor(rate * dt + Math.random());
     const [sin, cos] = [Math.sin(k.heading), Math.cos(k.heading)];
     const side = -Math.sign(k.lean || 1);
@@ -63,7 +63,7 @@ export class Spray {
       const back = 0.5 + Math.random() * (0.6 + k.v * dt); // spread over the way of this frame, not in clumps
       const out = (0.4 + Math.random() * (0.8 + carve * 6)) * side;
       this.pos.set([k.x + cos * foot - sin * back, k.y + 0.04 + k.grad * back, k.z + sin * foot + cos * back], at * 3);
-      this.vel.set([cos * out + sin * k.v * 0.3 + (Math.random() - 0.5), 0.4 + Math.random() * (1.1 + carve * 3), sin * out - cos * k.v * 0.3 + (Math.random() - 0.5)], at * 3);
+      this.vel.set([cos * out + sin * k.v * 0.3 + (Math.random() - 0.5), 0.4 + Math.random() * (0.5 + carve * 2.4), sin * out - cos * k.v * 0.3 + (Math.random() - 0.5)], at * 3);
       this.life[at] = fine ? 0.8 + Math.random() * 0.4 : 0.3 + Math.random() * 0.35;
     }
   }

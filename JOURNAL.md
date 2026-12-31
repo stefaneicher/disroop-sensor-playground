@@ -1,5 +1,10 @@
 # Journal
 
+## 2026-12-31 – Ski: spiegelndes Eis, weniger Pulver
+
+- Auf eisigen Abschnitten spiegeln sich Bäume, Netze, Tore und Fahrer (La Konta, Steilhang, Traverse, Kernen-S, Ziel-S). Langsame Geräte lassen das weg.
+- Der Schnee stäubte viel zu stark. Geradeaus staubt es jetzt fast nicht mehr, nur in Kurven und beim Bremsen.
+
 ## 2026-12-30 – Ski: Stelvio (Bormio) als dritte Strecke
 
 - Neue Abfahrt Stelvio mit echtem Gelände (Regione Lombardia, OpenStreetMap), Start auf 2268 m, Ziel auf 1245 m, Bormio im Tal und die Cresta di Reit dahinter.

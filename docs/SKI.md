@@ -57,7 +57,8 @@ Quellen: © swisstopo (swissALTI3D, swissTLM3D), © Land Tirol (Geländemodell, 
 - Kulisse (`scenery.ts`): echte Berge aus Höhendaten (Berner Alpen, Wilder Kaiser, Ortlergruppe), Fels/Schnee/Wald nach Hang und Höhe, dazu ein Himmelsfoto, das auch das Licht liefert.
 - Material (`materials.ts`): Schnee, Fels und Tannen aus Fotos. Quellen und Lizenzen: [games/ski](../games/ski/README.md).
 - Filmbild (`post.ts`): Die Szene wird in HDR gezeichnet, danach kommen Dunst im Tal, Bewegungsunschärfe (der Fahrer bleibt scharf), Überstrahlen, Nachschärfen, Farbabstimmung sowie Randabdunklung und Korn dazu. Einzeln abschalten zum Vergleichen: `?off=haze,blur,bloom,sharp,grade,lens`, alles aus mit `?low`.
-- Schnee: blaues Licht im Schatten, warme Schattenkanten, glitzernde Kristalle, vom Wind getriebener Schnee, Spuren mit Rand, Pulverwolke hinter den Ski. Echte Schatten reichen 85 m weit um den Fahrer.
+- Schnee: blaues Licht im Schatten, warme Schattenkanten, glitzernde Kristalle, vom Wind getriebener Schnee, Spuren mit Rand. Pulver stäubt nur in Kurven und beim Bremsen. Echte Schatten reichen 85 m weit um den Fahrer.
+- Spiegelndes Eis (`mirror.ts`): Wo ein Abschnitt `icy` hat, wird die Umgebung in halber Auflösung ein zweites Mal gespiegelt gezeichnet. Welche Stellen eisig sind, ist geschätzt (La Konta, Steilhang, Traverse, Kernen-S, Ziel-S und andere), am Griff der Kanten ändert es nichts. Handys bekommen es erst, wenn das Spiel sechs Sekunden flüssig läuft; wird es zu langsam, fällt es als Erstes weg. Abschalten: `?off=mirror`.
 - Fahrer (`skier.ts`): durchgehende Haut über einem Skelett, Hocke mit Händen vor dem Gesicht und gebogenen Abfahrtsstöcken unter den Armen.
  
   Bäume, Netzpfosten und Randstangen sind in Abschnitte von 160 m geteilt, damit Frustum-Culling (auch im Schattenpass) wirkt; alles hinter dem Nebel (2400 m) wird nicht gezeichnet.

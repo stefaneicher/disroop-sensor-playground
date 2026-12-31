@@ -15,6 +15,7 @@ import { AlarmGate, checkSkiLimits, SKI_PITCH_DOWN_LIMIT_DEG, SKI_PITCH_UP_LIMIT
 import { SkierModel } from './skier.ts';
 import { Stick, stickKeys, stickUi } from './stick.ts';
 import { SkiTracks } from './tracks.ts';
+import { iceMirror, Mirror } from './mirror.ts';
 import { Post } from './post.ts';
 import { Quality } from './quality.ts';
 import { Spray } from './spray.ts';
@@ -60,11 +61,16 @@ function resize(): void {
 }
 
 /** `?off=blur,bloom` leaves out single effects, `?low` all of them. */
-const quality = new Quality(maxScale, !params.has('low') && Post.supported(renderer));
+const quality = new Quality(maxScale, !params.has('low') && Post.supported(renderer), !TOUCH);
+let mirror: Mirror | null = null;
 let post = quality.effects ? new Post(renderer, SMOOTH ? 4 : 0, SUN, params.get('off')?.split(',')) : null;
 
 function adaptQuality(real: number): void {
   if (fixedScale || document.hidden || !quality.frame(real)) return;
+  if (!quality.mirror) {
+    mirror?.dispose();
+    mirror = null;
+  }
   if (!quality.effects) {
     post?.dispose();
     post = null;
@@ -664,6 +670,9 @@ function frame(now: number): void {
   sfx.update(sk.v, Math.abs(sk.lean) + Math.abs(sk.psi) + Math.abs(brakeAcross()), fx.crowdNear, sk.air);
   updateHud();
   renderer.info.reset();
+  const ice = quality.mirror && !params.get('off')?.includes('mirror') ? world.mirror(sk.s, sk.d) : null;
+  if (ice && world.sun.shadow.map) (mirror ??= new Mirror()).render(renderer, world.scene, camera, ice.at, ice.n, ice.strength, [...world.notMirrored(camera.position), spray.points, skiTracks.mesh]);
+  else iceMirror.on.value = 0;
   if (post) post.render(world.scene, camera, tmp.copy(model.root.position).setY(model.root.position.y + 0.8), camMode === 'cockpit' ? 0 : 0.95, real);
   else renderer.render(world.scene, camera);
   requestAnimationFrame(frame);

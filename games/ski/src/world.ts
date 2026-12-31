@@ -160,6 +160,8 @@ export class World {
   readonly gateObjs: { pole: THREE.Mesh[]; flag: THREE.Mesh[] }[] = [];
   /** Start wand at shin height: the racer pushes it open. */
   private wand: THREE.Object3D | null = null;
+  /** Everything made of snow. */
+  private readonly ground: THREE.Object3D[] = [];
   private clock = 0;
   private readonly dummy = new THREE.Object3D();
   private readonly culled: { obj: THREE.Object3D; c: THREE.Vector3; r: number }[] = [];
@@ -265,6 +267,31 @@ export class World {
     return shoulder(piste, this.real!.height(x, z), out) + (fbm(x * 0.11, z * 0.11) - 0.5) * Math.min(out, 14) * 0.05;
   }
 
+  /** Share of blank ice at distance `s`, with soft ends. */
+  private icy(s: number): number {
+    let sum = 0;
+    for (let x = -12; x <= 12; x += 6) sum += this.track.def.sections[this.track.sectionAt(Math.max(0, Math.min(this.track.length, s + x)))]!.icy ?? 0;
+    return sum / 5;
+  }
+
+  /** Plane of the snow over the next metres, or null where no ice is in view. */
+  mirror(s: number, d: number): { at: THREE.Vector3; n: THREE.Vector3; strength: number } | null {
+    const strength = Math.max(this.icy(s), this.icy(s + 25), this.icy(s + 50));
+    if (strength < 0.05) return null;
+    const a = this.track.point(Math.max(0, s - 2), d);
+    const b = this.track.point(Math.min(this.track.length, s + 16), d);
+    const p = this.track.sampleAt(s);
+    const along = new THREE.Vector3(b.x - a.x, b.y - a.y, b.z - a.z);
+    const right = new THREE.Vector3(Math.cos(p.heading), p.bank, Math.sin(p.heading));
+    const at = this.track.point(s, d);
+    return { at: new THREE.Vector3(at.x, at.y, at.z), n: right.cross(along).normalize(), strength: 1 };
+  }
+
+  /** What the ice need not show: the snow itself, falling flakes, and everything small and far away. */
+  notMirrored(from: THREE.Vector3): THREE.Object3D[] {
+    return [...this.ground, this.snow, ...this.culled.filter((o) => o.c.distanceTo(from) - o.r > 130).map((o) => o.obj), ...this.crowds.filter((c) => c.body.boundingSphere && c.body.boundingSphere.center.distanceTo(from) - c.body.boundingSphere.radius > 130).flatMap((c) => [c.body, c.head, c.bodyLo, c.headLo])];
+  }
+
   private buildTerrain(): void {
     const tr = this.track;
     const first = tr.samples[0]!;
@@ -325,6 +352,7 @@ export class World {
     g.setAttribute('color', new THREE.BufferAttribute(col, 3));
     g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
     g.setAttribute('piste', new THREE.BufferAttribute(piste, 3));
+    g.setAttribute('icy', new THREE.BufferAttribute(Float32Array.from({ length: n * cols }, (_, k) => this.icy(rows[Math.floor(k / cols)]!.s)), 1));
     g.setIndex(idx);
     g.computeVertexNormals();
     const m = snowMaterial(this.assets, this.edges());
@@ -332,8 +360,12 @@ export class World {
     mesh.receiveShadow = true;
     this.piste = mesh;
     this.scene.add(mesh);
-    if (this.real) for (const tile of landscape(this.real, tr, m)) this.cullable(tile);
-    else this.scene.add(this.startPlateau(m));
+    this.ground.push(mesh);
+    for (const o of this.real ? landscape(this.real, tr, m) : [this.startPlateau(m)]) {
+      this.ground.push(o);
+      if (this.real) this.cullable(o);
+      else this.scene.add(o);
+    }
   }
 
   /** Take-off edges, marked with a blue line across the run. */
