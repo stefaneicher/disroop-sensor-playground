@@ -1,9 +1,16 @@
 # Journal
 
+## 2026-12-31 – Ski: spiegelndes Eis, weniger Pulver
+
+- Auf eisigen Abschnitten spiegeln sich Bäume, Netze, Tore und Fahrer (La Konta, Steilhang, Traverse, Kernen-S, Ziel-S). Langsame Geräte lassen das weg.
+- Der Schnee stäubte viel zu stark. Geradeaus staubt es jetzt fast nicht mehr, nur in Kurven und beim Bremsen.
+
 ## 2026-12-30 – Ski: Stelvio (Bormio) als dritte Strecke
 
 - Neue Abfahrt Stelvio mit echtem Gelände (Regione Lombardia, OpenStreetMap), Start auf 2268 m, Ziel auf 1245 m, Bormio im Tal und die Cresta di Reit dahinter.
 - Der Autopilot fährt sie in 110,6 s ohne Sturz und mit allen Toren, der Olympiasieg 2026 war 111,6 s.
+- Bessere Grafik auf allen drei Abfahrten, Vorbild war das Video [«12 Words That Turned Boxes Into a Realistic Game»](https://www.youtube.com/shorts/Iab0PfYsIdQ): fehlende Techniken einzeln benennen und zuschalten. Neu sind Filmbild (HDR, Dunst, Bewegungsunschärfe, Überstrahlen, Farben), Schneelicht, Glitzern, Windfahnen, weitere Schatten, geformte Spuren und Pulverwolke. Ein Bild rechnet rund 20 % länger; auf langsamen Geräten schaltet das Spiel selbst zurück.
+- Start mit Startstange, die aufschwingt, statt des Balkens in der Fahrspur. Bormio hat verputzte Häuser.
 - Geprüft mit einer Kamerafahrt über die ganze Strecke neben dem Luftbild.
 - Schnee auf allen Strecken: Das Foto für die Oberfläche war einseitig beleuchtet und kippte den Hang zur Sonne oder von ihr weg. Neben der Piste sah man darum eine harte Kante. Der Versatz ist jetzt abgezogen.
 - Der Boden sticht an Streif und Stelvio hinter Sprüngen nicht mehr durch die Piste, und hinter dem Start klafft kein Loch mehr.

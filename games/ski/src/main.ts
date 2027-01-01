@@ -15,6 +15,9 @@ import { AlarmGate, checkSkiLimits, SKI_PITCH_DOWN_LIMIT_DEG, SKI_PITCH_UP_LIMIT
 import { SkierModel } from './skier.ts';
 import { Stick, stickKeys, stickUi } from './stick.ts';
 import { SkiTracks } from './tracks.ts';
+import { iceMirror, Mirror } from './mirror.ts';
+import { Post } from './post.ts';
+import { Quality } from './quality.ts';
 import { Spray } from './spray.ts';
 import { SkiSfx } from './sfx.ts';
 import { Track, type CourseDef } from './track.ts';
@@ -34,59 +37,49 @@ const $ = (id: string): HTMLElement => document.getElementById(id)!;
 const stage = $('stage');
 
 // preserveDrawingBuffer only for the smoke test, which reads the canvas back; it costs a full-screen copy per frame
-const renderer = new THREE.WebGLRenderer({ antialias: window.devicePixelRatio < 1.5 && !params.has('low'), powerPreference: 'high-performance', preserveDrawingBuffer: params.has('preserve') });
+const SMOOTH = window.devicePixelRatio < 1.5 && !params.has('low');
+const renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: params.has('preserve') });
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 0.96;
+renderer.info.autoReset = false; // the counts cover all passes of a frame
 stage.prepend(renderer.domElement);
 const camera = new THREE.PerspectiveCamera(62, 16 / 9, 0.3, 9000);
 
 /** Render scale: starts at min(dpr, 1.5) and adapts to the measured frame time (fixed with ?q=0.5..2). */
 const fixedScale = Number(params.get('q')) || 0;
 const maxScale = fixedScale || Math.min(window.devicePixelRatio || 1, 1.5);
-let scale = maxScale;
 
 function resize(): void {
   const w = stage.clientWidth;
   const h = stage.clientHeight;
-  renderer.setPixelRatio(scale);
+  renderer.setPixelRatio(quality.scale);
   renderer.setSize(w, h, false);
   camera.aspect = w / Math.max(1, h);
   camera.updateProjectionMatrix();
 }
+
+/** `?off=blur,bloom` leaves out single effects, `?low` all of them. */
+const quality = new Quality(maxScale, !params.has('low') && Post.supported(renderer), !TOUCH);
+let mirror: Mirror | null = null;
+let post = quality.effects ? new Post(renderer, SMOOTH ? 4 : 0, SUN, params.get('off')?.split(',')) : null;
+
+function adaptQuality(real: number): void {
+  if (fixedScale || document.hidden || !quality.frame(real)) return;
+  if (!quality.mirror) {
+    mirror?.dispose();
+    mirror = null;
+  }
+  if (!quality.effects) {
+    post?.dispose();
+    post = null;
+  }
+  resize();
+}
+
 new ResizeObserver(resize).observe(stage);
 resize();
-
-let slowFor = 0;
-let fastFor = 0;
-let frameAvg = 1 / 60;
-let warmup = 2.5;
-/** Never below this: under ~65 % the picture turns to mush, a few FPS less look better. */
-const MIN_SCALE = Math.min(maxScale, 0.65);
-/**
- * Lowers the resolution after 1 s below ~42 FPS, raises it again after 3 s at ~55 FPS or more (a 60 Hz screen never
- * shows more than 60). The first seconds (shader compilation, uploads) are ignored, they used to pin the scale at 40 %.
- */
-function adaptQuality(real: number): void {
-  if (fixedScale || document.hidden) return;
-  if (warmup > 0) {
-    warmup -= real;
-    return;
-  }
-  frameAvg += (real - frameAvg) * 0.1;
-  slowFor = frameAvg > 1 / 42 ? slowFor + real : 0;
-  fastFor = frameAvg < 1 / 55 && scale < maxScale ? fastFor + real : 0;
-  if (slowFor > 1 && scale > MIN_SCALE) {
-    scale = Math.max(MIN_SCALE, +(scale - 0.1).toFixed(2));
-    slowFor = 0;
-    resize();
-  } else if (fastFor > 3 && scale < maxScale) {
-    scale = Math.min(maxScale, +(scale + 0.1).toFixed(2));
-    fastFor = 0;
-    resize();
-  }
-}
 
 const sfx = new SkiSfx();
 const ctrl = new MotionController();
@@ -163,7 +156,7 @@ function loadCourse(i: number): void {
   track = new Track(def);
   phys = { track, gates: track.gates() };
   world = new World(track, assets, env);
-  warmup = 2.5; // building the new course stalls a few frames
+  quality.warmup = 2.5; // building the new course stalls a few frames
   world.scene.add(model.root, spray.points, skiTracks.mesh);
   buildGhost();
   profile();
@@ -227,7 +220,7 @@ function press(): void {
 }
 
 const link = new MotionLink(onFrame);
-showFps(() => `${Math.round(scale * 100)} %`);
+showFps(() => `${Math.round(quality.scale * 100)} %`);
 link.start();
 let stand: Stand | null = null; // ?stand: many phones, one after the other
 if (!params.has('stand')) void phoneMenu(new URL('../', document.baseURI), link, 'ski', {
@@ -676,7 +669,12 @@ function frame(now: number): void {
   if (fx.cheer > 0) sfx.cheer(0.9);
   sfx.update(sk.v, Math.abs(sk.lean) + Math.abs(sk.psi) + Math.abs(brakeAcross()), fx.crowdNear, sk.air);
   updateHud();
-  renderer.render(world.scene, camera);
+  renderer.info.reset();
+  const ice = quality.mirror && !params.get('off')?.includes('mirror') ? world.mirror(sk.s, sk.d) : null;
+  if (ice && world.sun.shadow.map) (mirror ??= new Mirror()).render(renderer, world.scene, camera, ice.at, ice.n, ice.strength, [...world.notMirrored(camera.position), spray.points, skiTracks.mesh]);
+  else iceMirror.on.value = 0;
+  if (post) post.render(world.scene, camera, tmp.copy(model.root.position).setY(model.root.position.y + 0.8), camMode === 'cockpit' ? 0 : 0.95, real);
+  else renderer.render(world.scene, camera);
   requestAnimationFrame(frame);
 }
 
@@ -729,6 +727,8 @@ window.ski = {
     sk.d = 0;
     sk.psi = 0;
     sk.y = track.sampleAt(s).y;
+    sk.vy = -v * track.sampleAt(s).grad;
+    sk.air = false;
     while (sk.nextGate < phys.gates.length && phys.gates[sk.nextGate]!.s < s) sk.nextGate++;
   },
   length: () => track.length,
@@ -738,7 +738,7 @@ window.ski = {
   /** Test hook: free view from the racer, compass bearing in degrees. */
   gaze: (bearing: number, up = 0, height = 12) => (gaze = { a: (bearing * Math.PI) / 180, up, height }),
   look: (x: number, y: number, z: number) => (lookFrom = new THREE.Vector3(x, y, z)),
-  stats: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, scale }),
+  stats: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, scale: quality.scale, effects: !!post }),
   link,
   stand: () => stand && { waiting: stand.queue.waiting, racer: stand.queue.racer, steer: stand.steer },
   /** Test hook: advances the game without drawing. */

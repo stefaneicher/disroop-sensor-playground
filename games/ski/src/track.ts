@@ -46,6 +46,8 @@ export interface Section {
   cut?: -1 | 1;
   /** Short description for the HUD banner. */
   info?: string;
+  /** Share of blank ice, 0..1. */
+  icy?: number;
 }
 
 /** Hills with real ground. */

@@ -1,9 +1,10 @@
 /** 3D world of a downhill course: terrain ribbon along the centre line, trees, nets, gates, buildings, crowds, lifts, panorama, snowfall. */
 import * as THREE from 'three';
+import { TOUCH } from '../../../input/touch.ts';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { canvas, radialTexture, rand, tex } from '../../tennis/src/gfx/textures.ts';
 import type { SkiAssets } from './assets.ts';
-import { rockMaterial, snowMaterial, treeCard, treeMaterials } from './materials.ts';
+import { snowTime, rockMaterial, snowMaterial, treeCard, treeMaterials } from './materials.ts';
 import { buildScenery, CLEAR_AIR, followCamera, SKY_HORIZON, type Scenery } from './scenery.ts';
 import { edgeHeight, forest, houses, landscape, railway, RIBBON, shaded, shoulder, type Terrain } from './terrain.ts';
 import type { CourseDef, Hill, Prop, Track } from './track.ts';
@@ -21,6 +22,8 @@ const FOG_END_REAL = 7000; // clear winter day over the real valley
 const CHUNK = 160;
 const CROWD_NEAR = 26; // m from the camera: detailed spectators inside, simple ones beyond
 const CROWD_SHADOW = 90; // m: groups further away cast no shadow
+/** Half the side of the square that has real shadows, metres. */
+const SHADE = 85;
 export const SUN = new THREE.Vector3(20, 40, 77); // noon in January at the Lauberhorn: south-south-east, 27° high
 const OFFPISTE = new THREE.Color(0xf1f5fb);
 
@@ -155,6 +158,10 @@ export class World {
   /** Trees, rocks and spectators that can hide the skier from a camera: vertical cylinders. */
   private readonly blockers: { x: number; z: number; r: number; top: number; s: number }[] = [];
   readonly gateObjs: { pole: THREE.Mesh[]; flag: THREE.Mesh[] }[] = [];
+  /** Start wand at shin height: the racer pushes it open. */
+  private wand: THREE.Object3D | null = null;
+  /** Everything made of snow. */
+  private readonly ground: THREE.Object3D[] = [];
   private clock = 0;
   private readonly dummy = new THREE.Object3D();
   private readonly culled: { obj: THREE.Object3D; c: THREE.Vector3; r: number }[] = [];
@@ -175,10 +182,10 @@ export class World {
     sc.environmentIntensity = 0.62;
     this.sun.position.copy(SUN);
     this.sun.castShadow = true;
-    this.sun.shadow.mapSize.set(2048, 2048);
+    this.sun.shadow.mapSize.setScalar(TOUCH ? 2048 : 4096);
     this.sun.shadow.bias = -0.0005;
     this.sun.shadow.normalBias = 0.05;
-    Object.assign(this.sun.shadow.camera, { left: -45, right: 45, top: 45, bottom: -45, near: 1, far: 240 });
+    Object.assign(this.sun.shadow.camera, { left: -SHADE, right: SHADE, top: SHADE, bottom: -SHADE, near: 1, far: 480 });
     sc.add(this.sun, this.sun.target);
 
     this.scenery = buildScenery(track, SUN, assets);
@@ -260,6 +267,31 @@ export class World {
     return shoulder(piste, this.real!.height(x, z), out) + (fbm(x * 0.11, z * 0.11) - 0.5) * Math.min(out, 14) * 0.05;
   }
 
+  /** Share of blank ice at distance `s`, with soft ends. */
+  private icy(s: number): number {
+    let sum = 0;
+    for (let x = -12; x <= 12; x += 6) sum += this.track.def.sections[this.track.sectionAt(Math.max(0, Math.min(this.track.length, s + x)))]!.icy ?? 0;
+    return sum / 5;
+  }
+
+  /** Plane of the snow over the next metres, or null where no ice is in view. */
+  mirror(s: number, d: number): { at: THREE.Vector3; n: THREE.Vector3; strength: number } | null {
+    const strength = Math.max(this.icy(s), this.icy(s + 25), this.icy(s + 50));
+    if (strength < 0.05) return null;
+    const a = this.track.point(Math.max(0, s - 2), d);
+    const b = this.track.point(Math.min(this.track.length, s + 16), d);
+    const p = this.track.sampleAt(s);
+    const along = new THREE.Vector3(b.x - a.x, b.y - a.y, b.z - a.z);
+    const right = new THREE.Vector3(Math.cos(p.heading), p.bank, Math.sin(p.heading));
+    const at = this.track.point(s, d);
+    return { at: new THREE.Vector3(at.x, at.y, at.z), n: right.cross(along).normalize(), strength: 1 };
+  }
+
+  /** What the ice need not show: the snow itself, falling flakes, and everything small and far away. */
+  notMirrored(from: THREE.Vector3): THREE.Object3D[] {
+    return [...this.ground, this.snow, ...this.culled.filter((o) => o.c.distanceTo(from) - o.r > 130).map((o) => o.obj), ...this.crowds.filter((c) => c.body.boundingSphere && c.body.boundingSphere.center.distanceTo(from) - c.body.boundingSphere.radius > 130).flatMap((c) => [c.body, c.head, c.bodyLo, c.headLo])];
+  }
+
   private buildTerrain(): void {
     const tr = this.track;
     const first = tr.samples[0]!;
@@ -320,6 +352,7 @@ export class World {
     g.setAttribute('color', new THREE.BufferAttribute(col, 3));
     g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
     g.setAttribute('piste', new THREE.BufferAttribute(piste, 3));
+    g.setAttribute('icy', new THREE.BufferAttribute(Float32Array.from({ length: n * cols }, (_, k) => this.icy(rows[Math.floor(k / cols)]!.s)), 1));
     g.setIndex(idx);
     g.computeVertexNormals();
     const m = snowMaterial(this.assets, this.edges());
@@ -327,8 +360,12 @@ export class World {
     mesh.receiveShadow = true;
     this.piste = mesh;
     this.scene.add(mesh);
-    if (this.real) for (const tile of landscape(this.real, tr, m)) this.cullable(tile);
-    else this.scene.add(this.startPlateau(m));
+    this.ground.push(mesh);
+    for (const o of this.real ? landscape(this.real, tr, m) : [this.startPlateau(m)]) {
+      this.ground.push(o);
+      if (this.real) this.cullable(o);
+      else this.scene.add(o);
+    }
   }
 
   /** Take-off edges, marked with a blue line across the run. */
@@ -414,7 +451,7 @@ export class World {
 
   /** Buildings, the Wengernalp railway with its train and the chair lifts at their real places. */
   private buildLandmarks(t: Terrain): void {
-    for (const h of houses(t, this.track)) this.cullable(h);
+    for (const h of houses(t, this.track, groundOf(this.track.def) === 'stelvio')) this.cullable(h);
     this.buildHillCrowd(t);
     const k = this.track.def.sections.findIndex((s) => s.props?.some((p) => p.kind === 'tunnel'));
     const under = k < 0 ? null : this.track.sampleAt(this.track.starts[k]! + 0.4 * this.track.def.sections[k]!.length);
@@ -1065,8 +1102,15 @@ export class World {
     const startBanner = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 1.1), new THREE.MeshBasicMaterial({ map: textCanvas('START', 512, 88, '#c8102e', '#fff', 62), side: THREE.DoubleSide }));
     startBanner.position.set(0, 3.7, 0.35);
     startG.add(startBanner);
-    // rail between two single starters; in Skicross it would stand in the middle of the row
-    if (def.id !== 'skicross') startG.add(box(0.2, 0.9, 5.2, mat(0x222831), 0, 0.45, 0.0).translateZ(0));
+    // two rails to push off from and the wand that starts the clock; Skicross starts in a row without them
+    if (def.id !== 'skicross') {
+      const steel = mat(0x222831);
+      for (const x of [-0.85, 0.85]) startG.add(box(0.12, 0.8, 0.12, steel, x, 0.4, 1.6), box(0.08, 0.08, 3.2, steel, x, 0.8, 3.2), box(0.12, 0.8, 0.12, steel, x, 0.4, 4.6));
+      this.wand = new THREE.Group();
+      this.wand.position.set(-0.85, 0.5, 1.6);
+      this.wand.add(box(1.15, 0.035, 0.035, mat(0xd62828), 0.57, 0, 0));
+      startG.add(this.wand);
+    }
     const hut = new THREE.Group();
     hut.add(box(8, 4, 6, wood, 0, 2, 0), box(8.6, 0.4, 6.6, mat(0xf2f6fb, 0.95), 0, 4.2, 0));
     hut.position.set(-(hw + 6), 0, 2);
@@ -1158,8 +1202,17 @@ export class World {
   update(dt: number, focus: THREE.Vector3, camera: THREE.Camera, sSkier: number): { cheer: number; crowdNear: number } {
     this.clock += dt;
     followCamera(this.scenery, camera);
-    this.sun.position.copy(focus).add(SUN);
-    this.sun.target.position.copy(focus);
+    // the shadows reach further ahead than back; steps of whole shadow pixels keep the edges from crawling
+    const ahead = this.dummy.position.copy(focus).sub(camera.position).setY(0);
+    const middle = ahead.setLength(ahead.lengthSq() > 1 ? SHADE * 0.6 : 0).add(focus);
+    const further = this.track.sampleAt(Math.min(this.track.length, sSkier + SHADE * 0.6));
+    middle.y = (focus.y + further.y) / 2;
+    const step = (2 * SHADE) / this.sun.shadow.mapSize.x * 8;
+    middle.divideScalar(step).round().multiplyScalar(step);
+    this.sun.target.position.copy(middle);
+    this.sun.position.copy(middle).addScaledVector(SUN, 2.4);
+    snowTime.value = this.clock % 3600;
+    if (this.wand) this.wand.rotation.y = -1.45 * Math.min(1, Math.max(0, (sSkier - 1.6) / 1.4));
     // snow
     const p = this.snow.geometry.getAttribute('position') as THREE.BufferAttribute;
     const a = p.array as Float32Array;
